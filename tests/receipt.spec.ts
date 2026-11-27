@@ -29,7 +29,15 @@ test("receive, trace and protect a posted delivery", async ({
   await page.getByLabel("SKU code").fill("mug-blue");
   await page.getByRole("button", { name: "Create SKU", exact: true }).click();
   await expect(page.locator(".balance strong")).toHaveText("0 each");
+  await page.getByRole("button", {name:"Warehouses",exact:true}).click();
+  await page.getByLabel("Warehouse name").fill("Showroom");
+  await page.getByRole("button",{name:"Add warehouse"}).click();
+  await expect(page.getByRole("listitem").filter({hasText:"Showroom"})).toBeVisible();
+  await page.getByRole("button",{name:"Receipts",exact:true}).click();
   await page.getByRole("button", { name: "Receive stock" }).click();
+  const destination = page.getByRole("combobox",{name:"Receiving warehouse"});
+  await expect(destination.locator("option:checked")).toHaveText("Main");
+  await destination.selectOption({label:"Showroom"});
   await page.getByLabel("Quantity (each)").fill("10");
   await page.getByLabel("Unit inventory cost").fill("120");
   await page.getByLabel("Received date").fill("2020-04-06");
@@ -54,6 +62,7 @@ test("receive, trace and protect a posted delivery", async ({
   await expect(page.locator(".status")).toHaveText("Posted");
   await expect(page.getByText("Receipt posted", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "View stock movements" }).click();
+  await expect(page.locator(".balance")).toContainText("Showroom");
   await expect(page.locator(".balance strong")).toHaveText("10 each");
   await page.getByRole("button", { name: "DEL-001" }).click();
   await expect(page.getByText("2020-04-06", { exact: true })).toBeVisible();

@@ -185,6 +185,12 @@ function Workspace({ membership }: { membership: Membership }) {
     </div>
   );
 }
+function WorkspaceLoadError({ error, retry }: { error: Error; retry: () => void }) {
+  return <main>
+    <p role="alert">{error.name === "TimeoutError" ? "The workspace request timed out." : error.message}</p>
+    <button onClick={retry}>Try again</button>
+  </main>;
+}
 function SessionWorkspace({ name, userId, staff }: { name: string; userId: string; staff: boolean }) {
   const cache = useQueryClient();
   const list = useRead<Membership[]>("organizations");
@@ -229,7 +235,7 @@ function SessionWorkspace({ name, userId, staff }: { name: string; userId: strin
       </header>
       {logout.error && <p role="alert">{logout.error.message}</p>}
       {list.error ? (
-        <p role="alert">{list.error.message}</p>
+        <WorkspaceLoadError error={list.error} retry={() => list.refetch()} />
       ) : !list.data ? (
         <main>Loading organizations…</main>
       ) : choice === "new" && !staff ? (
@@ -252,7 +258,7 @@ function App() {
   const session = useRead<{ user: { id: string; name: string; email: string } } | null>(
     "auth/get-session",
   );
-  if (session.error) return <main role="alert">{session.error.message}</main>;
+  if (session.error) return <WorkspaceLoadError error={session.error} retry={() => session.refetch()} />;
   if (session.isPending) return <main>Loading workspace…</main>;
   return session.data ? (
     <SessionWorkspace

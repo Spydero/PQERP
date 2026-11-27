@@ -96,6 +96,7 @@ test("owner delegates warehouse access and can revoke it from a live Admin sessi
     expect(reset.ok()).toBeTruthy();
     await page.getByRole("button", { name: "Remove access" }).click();
     await expect(page.getByRole("button", { name: "Remove access" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "First sign-in" })).toHaveCount(0);
     expect((await context.request.get("/api/catalog/skus", { headers })).status()).toBe(401);
     await page.getByRole("button", {name:"Access history"}).click();
     await expect(page.getByRole("row").filter({hasText:"Operator access removed"})).toContainText("Delegate");
@@ -116,4 +117,35 @@ test("owner delegates warehouse access and can revoke it from a live Admin sessi
   } finally {
     await context.close();
   }
+});
+
+test("staff can retry sign-in after password setup succeeds and sign-in is interrupted", async ({page, browser, baseURL}) => {
+  await register(page.request, "Owner");
+  const org = await page.request.post("/api/organizations", {data:{name:"Setup recovery", warehouse:"Main", currency:"INR", timezone:"Asia/Kolkata"}});
+  expect(org.ok()).toBeTruthy();
+  const login = randomUUID();
+  const provision = await page.request.post("/api/organizations/members", {
+    headers:{"X-Organization":(await org.json()).id}, data:{name:"Delegate", staffCode:login}
+  });
+  expect(provision.ok()).toBeTruthy();
+  const context = await browser.newContext({baseURL});
+  try {
+    const staff = await context.newPage();
+    await staff.route("**/api/auth/sign-in/email", route => route.fulfill({
+      status:503, json:{message:"Sign-in temporarily unavailable."}
+    }), {times:1});
+    await staff.goto("/");
+    await staff.getByRole("button",{name:"Set up staff password"}).click();
+    const password = randomUUID();
+    await staff.getByLabel("Staff login").fill(login);
+    await staff.getByLabel("One-time setup code").fill((await provision.json()).code);
+    await staff.getByLabel("New password").fill(password);
+    await staff.getByRole("button",{name:"Set password and sign in"}).click();
+    await expect(staff.getByRole("main").getByRole("alert")).toContainText("temporarily unavailable");
+    await expect(staff.getByRole("heading",{name:"Sign in",exact:true})).toBeVisible();
+    await expect(staff.getByLabel("Email or staff login")).toHaveValue(login);
+    await staff.getByLabel("Password",{exact:true}).fill(password);
+    await staff.getByRole("button",{name:"Sign in",exact:true}).click();
+    await expect(staff.getByRole("heading",{name:"Inventory",exact:true})).toBeVisible();
+  } finally { await context.close(); }
 });

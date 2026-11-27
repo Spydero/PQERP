@@ -55,7 +55,7 @@ type Member = {
 export function Members({ org, isOwner, openHistory }: { org: string; isOwner: boolean; openHistory: () => void }) {
   const list = useRead<Member[]>("organizations/members", org);
   const write = useWrite(org);
-  const provision = useWrite<{ staffCode: string; code: string }>(org);
+  const provision = useWrite<{ id: string; staffCode: string; code: string }>(org);
   return (
     <>
       <div className="heading"><h1>Members</h1>
@@ -66,10 +66,11 @@ export function Members({ org, isOwner, openHistory }: { org: string; isOwner: b
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            const form = e.currentTarget;
             provision.mutate({
               path: "organizations/members",
-              body: fields(e.currentTarget),
-            });
+              body: fields(form),
+            }, { onSuccess: () => form.reset() });
           }}
         >
           <label>
@@ -86,7 +87,7 @@ export function Members({ org, isOwner, openHistory }: { org: string; isOwner: b
         </form>
       </section>
       {provision.error && <p role="alert">{provision.error.message}</p>}
-      {provision.data && <section className="panel" role="status"><h2>First sign-in</h2>
+      {provision.data && list.data?.some(m => m.userId === provision.data.id) && <section className="panel" role="status"><h2>First sign-in</h2>
         <p>Give {provision.data.staffCode} this one-time setup code privately. It expires in 24 hours.</p>
         <code>{provision.data.code}</code>
         <p>On the sign-in page, choose Set up staff password.</p>

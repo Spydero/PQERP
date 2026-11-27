@@ -44,11 +44,18 @@ export function ReceiptForm({
               ...data,
               quantity: Number(data.quantity),
               revision: existing?.revision,
-              warehouseId: existing?.warehouseId ?? warehouseId,
             },
           });
         }}
       >
+        <label>
+          Receiving warehouse
+          <select name="warehouseId" defaultValue={existing?.warehouseId ?? warehouseId} required>
+            {org.warehouses.filter(w => w.active).map(w => (
+              <option key={w.id} value={w.id}>{w.name}</option>
+            ))}
+          </select>
+        </label>
         <label>
           SKU
           <select name="skuId" defaultValue={existing?.skuId || sku} required>

@@ -88,15 +88,20 @@ export async function api<T>(
     method,
     credentials: "same-origin",
     cache: "no-store",
+    signal: method === "GET" ? AbortSignal.timeout(15000) : undefined,
     headers: {
       "Content-Type": "application/json",
       ...(org ? { "X-Organization": org } : {}),
     },
     ...(method !== "GET" ? { body: JSON.stringify(body ?? {}) } : {}),
   });
-  const value = await response.json();
-  if (!response.ok) throw new Error(value.message || "Request failed.");
-  return value;
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(error?.message || (response.status >= 500
+      ? `Service unavailable (${response.status}).`
+      : `Request failed (${response.status}).`));
+  }
+  return response.json();
 }
 export function useRead<T>(path: string, org = "", enabled = true) {
   return useQuery({
