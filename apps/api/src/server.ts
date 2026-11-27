@@ -1,0 +1,77 @@
+import { activate, activation } from "./modules/organization/models/staff";
+import express, { type ErrorRequestHandler } from "express";
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
+import { Prisma } from "@prisma/client";
+import { ZodError } from "zod";
+import { db, Problem } from "./http";
+import organizations from "./modules/organization/routes/organizations";
+import catalog from "./modules/catalog/routes/skus";
+import inventory from "./modules/inventory/routes/receipts";
+
+const origin = new URL(process.env.BETTER_AUTH_URL!).origin;
+const auth = betterAuth({
+  databaseHooks: { user: { create: { before: async user => !user.email.toLowerCase().endsWith("@staff.invalid") } } },
+  database: prismaAdapter(db, { provider: "postgresql" }),
+  emailAndPassword: { enabled: true },
+});
+const app = express();
+app.all("/api/auth/{*path}", toNodeHandler(auth));
+app.use("/api", express.json(), async (req, res, next) => {
+  if (
+    !["GET", "HEAD"].includes(req.method) &&
+    ((req.get("origin") && req.get("origin") !== origin) ||
+      !req.is("application/json"))
+  ) {
+    throw new Problem(403, "Request origin or content type rejected.");
+  }
+  if (req.method === "POST" && req.path === "/staff/activate") {
+    res.set("Cache-Control", "no-store").json(await activate(activation.parse(req.body)));
+    return;
+  }
+  const session = await auth.api.getSession({
+    headers: fromNodeHeaders(req.headers),
+  });
+  if (!session) throw new Problem(401, "Sign in to continue.");
+  res.locals.userId = session.user.id;
+  next();
+});
+app.use("/api/organizations", organizations);
+app.use("/api/catalog", catalog);
+app.use("/api/inventory", inventory);
+const errors: ErrorRequestHandler = (err, _req, res, _next) => {
+  if (err instanceof ZodError) {
+    res
+      .status(422)
+      .json({
+        message: err.issues
+          .map((i) => [i.path.join("."), i.message].filter(Boolean).join(": "))
+          .join(", "),
+      });
+    return;
+  }
+  if (
+    err instanceof Prisma.PrismaClientKnownRequestError &&
+    ["P2025", "P2002"].includes(err.code)
+  ) {
+    const missing = err.code === "P2025";
+    res
+      .status(missing ? 404 : 409)
+      .json({
+        message: missing ? "Record not found." : "This record already exists.",
+      });
+    return;
+  }
+  if (!(err instanceof Problem)) console.error(err);
+  res
+    .status(err instanceof Problem ? err.status : 500)
+    .json({
+      message: err instanceof Problem ? err.message : "Request failed.",
+    });
+};
+app.use(errors);
+const port = Number(process.env.PQERP_API_PORT ?? 4100);
+app.listen(port, "127.0.0.1", () =>
+  console.log(`PQERP API listening on port ${port}`),
+);

@@ -1,0 +1,21 @@
+{
+  "name": "@pq/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=../../.env src/server.ts",
+    "generate": "prisma generate",
+    "migrate": "node --env-file=../../.env --env-file-if-exists=../../.local/migrate.env ../../node_modules/prisma/build/index.js migrate deploy"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.x",
+    "better-auth": "^1.4.0",
+    "express": "^5.1.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "prisma": "6.19.x",
+    "tsx": "^4.20.0"
+  }
+}

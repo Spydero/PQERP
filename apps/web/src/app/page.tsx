@@ -1,0 +1,275 @@
+"use client";
+import { useState } from "react";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { useRead, useWrite, type Membership, type Sku } from "../lib/api";
+import { SignIn } from "../views/auth/SignIn";
+import { AccessHistory } from "../views/organization/AccessHistory";
+import { Setup, Members } from "../views/organization/Setup";
+import { Catalog } from "../views/catalog/Catalog";
+import { Inventory } from "../views/inventory/Inventory";
+import {
+  Receipts,
+  ReceiptDetail,
+  ReceiptForm,
+} from "../views/inventory/Receipts";
+
+import { Issues, IssueDetail, IssueForm } from "../views/inventory/Issues";
+
+import { Warehouses } from "../views/organization/Warehouses";
+import { Transfers, TransferDetail, TransferForm } from "../views/inventory/Transfers";
+
+import { Icon, type IconName } from "../views/workspace/Icon";
+
+type Tab = "Access history" | "Transfers" | "Transfer" | "New transfer" | "Warehouses" |
+  "Inventory" | "Catalog" | "Receipts" | "Members" | "Receive" | "Receipt" | "Issues" | "Issue" | "New issue";
+function Workspace({ membership }: { membership: Membership }) {
+  const org = membership.organization;
+  const entryOrg = { ...org, warehouses: org.warehouses.filter(w => w.active) };
+  const manage = membership.role !== "Operator";
+  const catalog = useRead<Sku[]>("catalog/skus", org.id);
+  const [tab, showTab] = useState<Tab>("Inventory");
+  const [selected, select] = useState("");
+  const [receipt, setReceipt] = useState("");
+  const [transfer, setTransfer] = useState("");
+  const [issue, setIssue] = useState("");
+  const [selectedWarehouse, selectWarehouse] = useState(entryOrg.warehouses[0].id);
+  const warehouse = org.warehouses.find((w) => w.id === selectedWarehouse)?.id ?? org.warehouses[0].id;
+  const entryWarehouse = entryOrg.warehouses.find(w => w.id === warehouse)?.id ?? entryOrg.warehouses[0].id;
+  const [cutoff, setCutoff] = useState("");
+  const items = catalog.data ?? [];
+  const sku = selected || items[0]?.id || "";
+  const snapshot = { tab, selected, warehouse, cutoff, receipt, transfer, issue };
+  const [history, setHistory] = useState<(typeof snapshot)[]>([]);
+  function setTab(next: Tab) {
+    if (next === tab) return;
+    const leavingForm = ["Receive", "New transfer", "New issue"].includes(tab);
+    if (!leavingForm) setHistory((previous) => [...previous, snapshot]);
+    showTab(next);
+  }
+  function back() {
+    const previous = history.at(-1);
+    if (!previous) return;
+    setHistory(history.slice(0, -1));
+    showTab(previous.tab);
+    select(previous.selected);
+    selectWarehouse(previous.warehouse);
+    setCutoff(previous.cutoff);
+    setReceipt(previous.receipt);
+    setTransfer(previous.transfer);
+    setIssue(previous.issue);
+  }
+  function open(id: string) {
+    setReceipt(id);
+    setTab("Receipt");
+  }
+  function openTransfer(id: string) {
+    setTransfer(id);
+    setTab("Transfer");
+  }
+  function openIssue(id: string) {
+    setIssue(id);
+    setTab("Issue");
+  }
+  function stock(id: string, warehouseId?: string) {
+    if (warehouseId) selectWarehouse(warehouseId);
+    select(id);
+    setTab("Inventory");
+  }
+  function receive() {
+    setTab(items.length ? "Receive" : "Catalog");
+  }
+  return (
+    <div className="workspace">
+      <aside>
+        <nav aria-label="Workspace">
+        <strong className="navtitle">Workspace</strong>
+        {(
+          [
+            "Inventory",
+            "Catalog",
+            "Receipts",
+            "Issues",
+            "Transfers",
+            ...(membership.role !== "Operator" ? ["Warehouses", "Members"] : []),
+          ] as (Tab & IconName)[]
+        ).map((t) => (
+          <button
+            key={t}
+            aria-current={
+              tab === t ||
+              (t === "Members" && tab === "Access history") ||
+              (t === "Receipts" && ["Receive", "Receipt"].includes(tab)) ||
+              (t === "Transfers" && ["New transfer", "Transfer"].includes(tab)) ||
+              (t === "Issues" && ["New issue", "Issue"].includes(tab))
+                ? "page"
+                : undefined
+            }
+            onClick={() => setTab(t)}
+          >
+            <Icon name={t} />{t}
+          </button>
+        ))}
+        </nav>
+        <div className="location">
+          <Icon name="Warehouses" />
+          <strong>{org.warehouses.find((w) => w.id === warehouse)?.name}</strong>
+          <small>{org.timezone}</small>
+        </div>
+      </aside>
+      <main>
+        {history.length > 0 && <button className="back" onClick={back}><Icon name="Back" />Back</button>}
+        {catalog.error ? (
+          <p role="alert">{catalog.error.message}</p>
+        ) : !catalog.data ? (
+          <p>Loading inventory…</p>
+        ) : (
+          <>
+            {tab === "Inventory" && (
+              <Inventory key={JSON.stringify([sku, warehouse, cutoff])}
+                manage={manage}
+                org={org}
+                items={items}
+                sku={sku}
+                select={select}
+                open={open}
+                receive={receive}
+                issue={() => setTab("New issue")}
+                transfer={() => setTab("New transfer")}
+                openTransfer={openTransfer}
+                openIssue={openIssue}
+                warehouseId={warehouse}
+                selectWarehouse={selectWarehouse}
+                cutoff={cutoff}
+                setCutoff={setCutoff}
+                create={() => setTab("Catalog")}
+              />
+            )}
+            {tab === "Catalog" && (
+              <Catalog org={org.id} items={items} open={stock} />
+            )}
+            {tab === "Receipts" && (
+              <Receipts org={org} open={open} create={receive} />
+            )}
+            {tab === "Receive" && (
+              <>
+                <h1>Receive stock</h1>
+                <ReceiptForm org={entryOrg} items={items} sku={sku} warehouseId={entryWarehouse} open={open} />
+              </>
+            )}
+            {tab === "Receipt" && (
+              <ReceiptDetail
+                manage={manage}
+                key={receipt}
+                org={org}
+                id={receipt}
+                items={items}
+                viewStock={stock}
+              />
+            )}
+            {tab === "Issues" && <Issues org={org} open={openIssue} create={() => setTab("New issue")} canCreate={items.length > 0} />}
+            {tab === "New issue" && <IssueForm org={entryOrg} items={items} skuId={sku} warehouseId={entryWarehouse} open={openIssue} cancel={back} />}
+            {tab === "Issue" && <IssueDetail manage={manage} key={issue} org={org} id={issue} items={items} viewStock={stock} />}
+            {tab === "Transfers" && <Transfers org={org} open={openTransfer} create={() => setTab("New transfer")} canCreate={items.length > 0 && entryOrg.warehouses.length > 1} />}
+            {tab === "New transfer" && <TransferForm org={entryOrg} items={items} skuId={sku} warehouseId={entryWarehouse} open={openTransfer} cancel={back} />}
+            {tab === "Transfer" && <TransferDetail manage={manage} key={transfer} org={org} id={transfer} items={items} viewStock={stock} />}
+            {tab === "Warehouses" && <Warehouses org={org} viewStock={(id) => stock(sku, id)} />}
+            {tab === "Access history" && membership.role === "Owner" && <AccessHistory org={org} />}
+            {tab === "Members" && <Members org={org.id} isOwner={membership.role === "Owner"} openHistory={() => setTab("Access history")} />}
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
+function SessionWorkspace({ name, userId, staff }: { name: string; userId: string; staff: boolean }) {
+  const cache = useQueryClient();
+  const list = useRead<Membership[]>("organizations");
+  const [choice, setChoice] = useState("");
+  const logout = useWrite("", () => cache.clear());
+  const member =
+    list.data?.find((m) => m.organization.id === choice) ?? list.data?.[0];
+  return (
+    <>
+      <header>
+        <strong className="brand"><i aria-hidden="true"><Icon name="Inventory" /></i>PQERP</strong>
+        {!!list.data?.length && (
+          <select
+            aria-label="Organization"
+            value={
+              choice === "new" ? "new" : (member?.organization.id ?? "new")
+            }
+            onChange={(e) => setChoice(e.target.value)}
+          >
+            {list.data.map((m) => (
+              <option value={m.organization.id} key={m.organization.id}>
+                {m.organization.name}
+              </option>
+            ))}
+            {!staff && <option value="new">Create organization</option>}
+          </select>
+        )}
+        <details>
+          <summary><b className="avatar" aria-hidden="true">{name.trim().slice(0, 1)}</b>{name}<Icon name="Down" /></summary>
+          <p>
+            Account ID
+            <br />
+            <code>{userId}</code>
+          </p>
+        </details>
+        <button
+          className="secondary"
+          onClick={() => logout.mutate({ path: "auth/sign-out" })}
+        >
+          Sign out
+        </button>
+      </header>
+      {logout.error && <p role="alert">{logout.error.message}</p>}
+      {list.error ? (
+        <p role="alert">{list.error.message}</p>
+      ) : !list.data ? (
+        <main>Loading organizations…</main>
+      ) : choice === "new" && !staff ? (
+        <main>
+          <button className="back" onClick={() => setChoice(member?.organization.id ?? "")}><Icon name="Back" />Back</button>
+          <Setup onCreated={setChoice} />
+        </main>
+      ) : !member ? (
+        <main><section className="panel narrow"><h1>Organization access</h1>
+          <p>For a staff login, contact your organization’s Owner or Admin.</p>
+          {!staff && <button className="secondary" onClick={() => setChoice("new")}>Create an organization</button>}
+        </section></main>
+      ) : (
+        <Workspace key={member.organization.id + member.role} membership={member} />
+      )}
+    </>
+  );
+}
+function App() {
+  const session = useRead<{ user: { id: string; name: string; email: string } } | null>(
+    "auth/get-session",
+  );
+  if (session.error) return <main role="alert">{session.error.message}</main>;
+  if (session.isPending) return <main>Loading workspace…</main>;
+  return session.data ? (
+    <SessionWorkspace
+      key={session.data.user.id}
+      name={session.data.user.name}
+      staff={session.data.user.email.endsWith("@staff.invalid")}
+      userId={session.data.user.id}
+    />
+  ) : (
+    <SignIn />
+  );
+}
+export default function Page() {
+  const [client] = useState(() => new QueryClient());
+  return (
+    <QueryClientProvider client={client}>
+      <App />
+    </QueryClientProvider>
+  );
+}

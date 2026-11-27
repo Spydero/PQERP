@@ -1,0 +1,5 @@
+BEGIN;
+DROP TABLE "Invitation";
+ALTER TABLE "User" ADD COLUMN "staffCode" TEXT UNIQUE,
+  ADD COLUMN "setupDigest" TEXT UNIQUE, ADD COLUMN "setupExpiresAt" TIMESTAMP(3);
+COMMIT;

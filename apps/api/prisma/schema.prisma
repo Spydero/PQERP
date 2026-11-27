@@ -1,0 +1,255 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+model User {
+  id String @id
+  email String @unique
+  name String
+  staffCode String? @unique
+  setupDigest String? @unique
+  setupExpiresAt DateTime?
+  emailVerified Boolean @default(false)
+  image String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sessions Session[]
+  accounts Account[]
+  memberships Member[]
+  events Audit[]
+}
+model Session {
+  id String @id
+  token String @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId String
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+}
+model Account {
+  id String @id
+  accountId String
+  providerId String
+  userId String
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  accessToken String?
+  refreshToken String?
+  idToken String?
+  accessTokenExpiresAt DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope String?
+  password String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Verification {
+  id String @id
+  identifier String
+  value String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+enum Role {
+  Admin
+  Owner
+  Operator
+}
+model Organization {
+  id String @id @default(cuid())
+  name String
+  currency String
+  timezone String
+  members Member[]
+  warehouses Warehouse[]
+  products Product[]
+  events Audit[]
+}
+model Member {
+  orgId String
+  userId String
+  role Role
+  organization Organization @relation(fields:[orgId],references:[id])
+  user User @relation(fields:[userId],references:[id])
+  @@id([orgId,userId])
+}
+model Warehouse {
+  active Boolean @default(true)
+  entries StockEntry[]
+  controlMovements Movement[]
+  id String @id @default(cuid())
+  orgId String
+  name String
+  organization Organization @relation(fields:[orgId],references:[id])
+  receipts Receipt[]
+  issues Issue[]
+  outgoing Transfer[] @relation("TransferSource")
+  incoming Transfer[] @relation("TransferDestination")
+  @@unique([orgId,id])
+}
+model Product {
+  id String @id @default(cuid())
+  orgId String
+  name String
+  organization Organization @relation(fields:[orgId],references:[id])
+  skus Sku[]
+  @@unique([orgId,id])
+}
+model Sku {
+  entries StockEntry[]
+  id String @id @default(cuid())
+  orgId String
+  productId String
+  code String
+  unit String @default("each")
+  product Product @relation(fields:[orgId,productId],references:[orgId,id])
+  receipts Receipt[]
+  issues Issue[]
+  transfers Transfer[]
+  @@unique([orgId,code])
+  @@unique([orgId,id])
+}
+model Receipt {
+  id String @id @default(cuid())
+  orgId String
+  warehouseId String
+  warehouse Warehouse @relation(fields:[orgId,warehouseId],references:[orgId,id])
+  skuId String
+  sku Sku @relation(fields:[orgId,skuId],references:[orgId,id])
+  quantity Int
+  unit String
+  cost Decimal @db.Decimal(18,4)
+  currency String
+  received DateTime @db.Date
+  reference String
+  creatorId String
+  revision Int @default(1)
+  cancelledAt DateTime?
+  postedAt DateTime?
+  movement Movement?
+  events Audit[]
+  @@unique([orgId,id])
+  @@index([orgId,skuId,warehouseId,received])
+}
+enum IssueReason {
+  DISPLAY_SAMPLE
+  INTERNAL_USE
+  OTHER
+}
+model Issue {
+  id String @id @default(cuid())
+  orgId String
+  warehouseId String
+  warehouse Warehouse @relation(fields:[orgId,warehouseId],references:[orgId,id])
+  skuId String
+  sku Sku @relation(fields:[orgId,skuId],references:[orgId,id])
+  quantity Int
+  unit String
+  issued DateTime @db.Date
+  reason IssueReason
+  note String
+  creatorId String
+  revision Int @default(1)
+  cancelledAt DateTime?
+  postedAt DateTime?
+  movement Movement?
+  events Audit[]
+  @@unique([orgId,id])
+  @@index([orgId,skuId,warehouseId,issued])
+}
+model Transfer {
+  id String @id @default(cuid())
+  orgId String
+  sourceId String
+  destinationId String
+  source Warehouse @relation("TransferSource", fields:[orgId,sourceId],references:[orgId,id])
+  destination Warehouse @relation("TransferDestination", fields:[orgId,destinationId],references:[orgId,id])
+  skuId String
+  sku Sku @relation(fields:[orgId,skuId],references:[orgId,id])
+  quantity Int
+  unit String
+  transferred DateTime @db.Date
+  creatorId String
+  revision Int @default(1)
+  cancelledAt DateTime?
+  postedAt DateTime?
+  movements Movement[]
+  events Audit[]
+  @@unique([orgId,id])
+  @@index([orgId,skuId,sourceId,transferred])
+  @@index([orgId,skuId,destinationId,transferred])
+}
+enum EntryKind {
+  OPENING
+  COUNT
+  ADJUSTMENT
+  REVERSAL
+}
+model StockEntry {
+  id String @id @default(cuid())
+  requestId String
+  payloadHash String
+  orgId String
+  skuId String
+  sku Sku @relation(fields:[orgId,skuId],references:[orgId,id])
+  warehouseId String
+  warehouse Warehouse @relation(fields:[orgId,warehouseId],references:[orgId,id])
+  kind EntryKind
+  effective DateTime @db.Date
+  quantity Int
+  expected BigInt?
+  unit String
+  unitCost Decimal? @db.Decimal(18,4)
+  currency String?
+  reason String
+  actorId String
+  at DateTime @default(now())
+  movements Movement[]
+  @@unique([orgId,requestId])
+  @@index([orgId,warehouseId,skuId,kind,effective])
+}
+model Movement {
+  entryId String?
+  entry StockEntry? @relation(fields:[entryId],references:[id],onDelete:Restrict)
+  warehouseId String?
+  warehouse Warehouse? @relation(fields:[warehouseId],references:[id],onDelete:Restrict)
+  originalId String? @unique
+  original Movement? @relation("movementReversal",fields:[originalId],references:[id],onDelete:Restrict)
+  reversal Movement? @relation("movementReversal")
+  @@index([entryId])
+  transferId String?
+  transfer Transfer? @relation(fields:[transferId],references:[id], onDelete:Restrict)
+  id String @id @default(cuid())
+  receiptId String? @unique
+  receipt Receipt? @relation(fields:[receiptId],references:[id], onDelete:Restrict)
+  issueId String? @unique
+  issue Issue? @relation(fields:[issueId],references:[id], onDelete:Restrict)
+  quantity Int
+}
+model Audit {
+  id String @id @default(cuid())
+  orgId String
+  organization Organization @relation(fields:[orgId],references:[id])
+  actorId String
+  actor User @relation(fields:[actorId],references:[id])
+  at DateTime @default(now())
+  action String
+  target String
+  receiptId String?
+  receipt Receipt? @relation(fields:[orgId,receiptId],references:[orgId,id])
+  issueId String?
+  issue Issue? @relation(fields:[orgId,issueId],references:[orgId,id])
+  revision Int @default(0)
+  changes Json?
+  transferId String?
+  transfer Transfer? @relation(fields:[orgId,transferId],references:[orgId,id])
+  @@unique([transferId,action,revision])
+  @@unique([receiptId,action,revision])
+  @@unique([issueId,action,revision])
+}

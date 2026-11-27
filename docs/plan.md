@@ -1,0 +1,397 @@
+# PQERP central project plan
+
+**Status** — M1 and M2 are implemented locally. M2 covers immediate transfers, reversible warehouse closure, delegated Operator staffing and stock corrections. See the [role matrix](#delegated-operator-access), [stock-control rules](#m2-warehouse-control-rules) and [verification log](#test-run-log). An [M2 staffing follow-up](#company-managed-staff-accounts) is implemented locally. The [staff access history view](#staff-access-history) is implemented and verified locally. M3 introduces purchasing, sales and reservations. Pilot acceptance and production deployment remain open.
+
+## 1. Product direction
+
+Build a unified ERP around a business workflow that starts with a product and ends with a report the operator can trace back to the underlying records.
+
+**Working reference business** — A small online retailer with two warehouses. Use the scenario to test whether the design works. Confirm the actual first audience during discovery.
+
+**Target workflow** — Set up an organization → define products and SKUs → purchase or receive stock → transfer, count, and fulfill → record bills, invoices, and payments → review stock, costs, cash, and exceptions → connect e-commerce channels.
+
+## 2. Product scope
+
+| Area | Planned capabilities | First milestone |
+|---|---|---|
+| Organization and access | Organization membership, sign-in, roles, permission checks, settings | M1 |
+| Catalog | Products, variants, SKUs, base units, categories, identifiers, archiving, unit conversions, kits and bundles | M1, expanded in M3 |
+| Inventory and warehousing | Stock by warehouse, opening balances, receipts, issues, transfers, counts, reasoned adjustments, stock history, and reversals. Reservations in M3. Evaluate bins, lots, serial numbers, expiry, and in-transit stock with operators. | M1–M3 |
+| Audit history | Actor, timestamp, action, affected record, reason where required, and linked source or reversal. Filter and navigate back to the affected record. | M1, expanded with each module |
+| Purchasing and sales | Suppliers and customers, purchase and sales orders, partial receiving and fulfillment, cancellations, returns, bills and invoices | M3–M4 |
+| Inventory valuation | Receipt unit costs, FIFO, moving weighted average, cost of goods sold, inventory value as of a date, and side-by-side comparison | Cost inputs in M1, calculations in M5 |
+| Cash flow | Cash and bank accounts, incoming and outgoing payments, expenses, refunds, transfers, outstanding balances, and operating cash views | M4 |
+| Analysis and reporting | Searchable transaction reports, stock and cash trends, low stock, fill rates, valuation, and gross margin where source data supports it. Date and warehouse filters where applicable. | Basic reports in M1, dashboards in M6 |
+| Integrations | Per-organization webhook connections, external SKU mapping, verified event intake, delivery status, retry and reconciliation. Start with one Shopify workflow. Add outbound subscriptions when there is a use case. | M7 |
+
+## 3. Roadmap and acceptance criteria
+
+| Milestone | Build in this order | Acceptance criteria |
+|---|---|---|
+| **M0 · Discovery and specification** | Confirm first audience and pilot workflow. Compare reference apps. Define terms, roles, transaction states, and posting rules. Write the M1 scenarios. | A walkthrough covers setup, first receipt, stock history, and expected results from a fresh organization. M1 decisions are recorded, and each remaining question has a milestone where it must be resolved. |
+| **M1 · First inventory workflow** | Set up web, API, migrations, and authentication. Create an organization and warehouse, create a product and SKU with a base unit, post a receipt, then show on-hand stock, movement history, and audit history. Capture receipt cost and currency. Add direct stock issues after the receipt slice. | A user can complete the workflow through the UI against PostgreSQL. The balance matches the posted movements. A repeated submission creates one effect, and a user in another organization cannot access the records. |
+| **M2 · Warehouse control** | Second warehouse, immediate transfers, warehouse lifecycle, delegated staffing, opening balances, corrections, physical counts and adjustments delivered locally. | Transfers change both warehouse balances atomically and preserve total units. An adjustment records its reason. A reversal preserves the original record. Concurrent issues cannot spend the same available stock. |
+| **M3 · Purchasing and sales** | Add suppliers, customers, purchase orders, sales orders, reservations, partial receipts and shipments, cancellations, and returns. Add unit conversions and the first bundle behavior when the workflows require them. | A partial order shows what remains open. Shipping releases the associated reservation and posts the issue once. Returns link to their original transactions. Bundle stock effects are traceable to individual components. |
+| **M4 · Billing, payments, and cash flow** | Add invoices, bills, payment allocations, cash and bank accounts, expenses, refunds, and account transfers. Build cash-in/cash-out and outstanding balances reports. | An unpaid invoice shows an outstanding balance. Recording a later payment changes cash on the payment date and reduces the outstanding amount. Refunds and transfers reconcile without double-counting external inflows or outflows. |
+| **M5 · Inventory valuation and margin** | Compare FIFO with moving weighted average using the same movements. Decide the valuation scope, historical ordering, transfer costing, returns, rounding, and how corrections affect reports. Add valuation and COGS views. | A worked scenario with two different receipt costs reproduces both expected results. Transfers, partial issues, returns, and reversals reconcile. The comparison shows which method and cutoff produced each result. |
+| **M6 · Dashboards and analysis** | Define metrics from reconciled reports. Add charts, filters, empty states, drill-downs, and exports where needed. | Users can trace a KPI or chart total to its underlying transactions. The same date and warehouse filters yield consistent totals across dashboards and reports. |
+| **M7 · E-commerce integrations** | Choose one Shopify event and its business effect. Define stock ownership and SKU mapping. Add secure receive endpoints, processing history, retries, and reconciliation. | Repeated deliveries create one business effect. Unknown SKUs and processing failures are visible. An operator can resolve a mapping issue and replay the event safely. |
+| **M8 · Pilot and release** | Complete the full workflow with pilot users. Validate opening balances, onboarding, deployment, migration, backup and restore, monitoring, and support workflows. | A pilot user can onboard and reconcile their stock and cash. A restore has been tested. Core reports, permissions, and integration failures have operational checks. |
+
+### M1 closeout and M2 handoff
+
+| Stage | Delivered or still open |
+|---|---|
+| M0 discovery | Recorded the small-retailer workflow, compared reference products, and defined the first posting rules, permissions and acceptance scenarios. Confirm the first pilot's actual operations before live use. |
+| M1 setup and catalog | Account registration and sign-in, organization setup with a first warehouse, Owner and Operator access, product and SKU creation, and one base unit per SKU. |
+| M1 stock | Draft, review and post receipts and direct issues. See on-hand stock by SKU and warehouse through an effective-date cutoff. Open each signed movement to see the source document and its audit history. A direct issue removes stock for a recorded reason and creates no sale, bill, payment or revenue. |
+| M1 stock protection | A successful retry of the same draft revision returns its original posting. Stock posting and its audit event commit together. Concurrent postings for the same stock key serialize. An issue that would cause a historical shortage stays in draft. |
+| M1 local operations | Verified the receipt and issue workflows, migrated existing receipt movements, and configured the local API with a restricted PostgreSQL login. The application can read and append audit events. Migration ownership uses separate credentials. Pilot verification and production deployment evidence remain open. |
+
+#### Standards applied in M1
+
+| Reference | How PQERP uses it |
+|---|---|
+| NIST SP 800-53 Rev. 5, AC-5 and AC-6 | Define who may prepare and post. Current organization membership and role are checked on posting and replay. M1's routine self-posting policy is a PQERP decision. [NIST control catalog](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) |
+| NIST SP 800-53 Rev. 5, AU-3, AU-8 and AU-9 | Record the actor, action, source, material edits and server time. Protect business audit events from modification or deletion by the runtime database role. [NIST control catalog](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) |
+| GS1 EPCIS 2.0, section 7.4.1 | Keep the local date goods moved separate from the server posting time. Partner event exchange requires a separate EPCIS mapping and conformance check. [GS1 EPCIS standard](https://ref.gs1.org/standards/epcis/2.0.1/) |
+| IETF RFC 9110, section 9.2.2 | Define retry behavior explicitly for the posting operation. An authorized retry of the same saved revision returns the original result and produces one stock effect. [HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2) |
+
+These are scoped engineering controls and design references. The [standards guide](../output/pdf/pqerp-inventory-standards.pdf) records the separate conditions for statutory and accounting use.
+
+#### M2 implementation · Second warehouse and immediate transfers
+
+Owners and Admins create additional warehouses under **Warehouses**. Owners, Admins and Operators can save, edit, review, and post single-SKU drafts under **Transfers**. From **Inventory**, select either signed movement to reopen the transfer and its audit history. See the M2 decisions and test run log below.
+
+| Acceptance case | Expected result |
+|---|---|
+| Transfer 3 of 7 mugs from Main to Showroom | A saved draft leaves Main at 7 and Showroom at 0. Posting leaves Main at 4 and Showroom at 3. Total remains 7. Both signed rows open the same transfer. |
+| Retry, interrupted write or conflicting posts | A retry creates one pair of movements. A failed transaction leaves both balances as they were. Concurrent issues and transfers against the same source cannot spend the same stock. Concurrent transfers in opposite directions must use a consistent lock order. |
+| Invalid locations, quantities or dates | Refuse identical source and destination warehouses, cross-organization records, invalid quantities and future dates. A transfer that would make a source closing balance negative remains a draft. Report the first failing date. |
+
+#### Delegated Operator access
+
+**Implemented locally · 28 Nov 2026.** Keep the three existing roles. Use SAP Business One’s direct user setup as the onboarding reference. PQERP delegates routine staffing and reserves Admin appointments for Owners. PQERP grants the following rights within each organization. The [vendor comparison](#staff-administration-research) records the alternatives considered.
+
+| Members action | Owner | Admin | Operator |
+|---|---|---|---|
+| Create an Operator account or remove an Operator’s access | Yes | Yes | No |
+| Add an Admin, promote an Operator, demote an Admin or remove an Admin’s access | Yes | No | No |
+| Read staff access history | Yes | No | No |
+| Change or remove the Owner through Members | No | No | No |
+
+In **Members**, an Admin creates a named Operator account. Show removal only for Operator memberships. The API must enforce the same rules on direct requests and check both the acting member and the target’s current membership inside the write transaction. Removing access affects only the selected organization. Commit the membership change and its audit event together, identifying the organization, actor, affected user, action and time.
+
+| Acceptance case | Expected result |
+|---|---|
+| Admin adds and later removes an Operator | The Operator can use stock workflows after joining. After removal, the next request from an already-open stock screen is denied. Prior postings and audit attribution remain accessible to authorized members. |
+| Admin tries to assign the Admin role or change or remove an Owner or Admin | The API denies the mutation. Membership and successful-change audit history remain unchanged. An Operator cannot use staff-management actions. |
+| An Owner promotes the target after the Admin opens Members | When the Admin submits the old removal action, the API observes the target’s current Admin role and refuses removal. Also verify that demoting or removing the acting Admin blocks their next staffing action. |
+| The same people belong to two organizations | Removing an Operator in one organization preserves their access in the other. An Admin grant in one organization confers no staffing authority in the other. |
+
+Verify the Owner’s existing promotion, demotion and removal workflows alongside the new Admin path in the browser and API. Warehouse deactivation uses a separate permission and the acceptance criteria below.
+
+#### Company-managed staff accounts
+
+The Owner creates a staff login in **Members**, selects Admin or Operator, and hands the employee their login and a one-time setup code. Admins can create Operators. Each login belongs to one organization. The employee chooses a password at first use and enters the existing workspace.
+
+| Acceptance case | Expected result |
+|---|---|
+| Provision | Create the identity, organization membership and audit event together. Reject duplicate login codes. The employee supplies no email address or warehouse. |
+| First sign-in | A code expires after 24 hours and succeeds only once. The employee uses their staff login and password for subsequent sessions. |
+| Recover access | An authorized manager issues a fresh code. Existing credentials, sessions and prior codes cease to grant access. |
+| Offboard | End the staff login’s access and retain its identity on inventory and audit records. Existing personal accounts keep their other memberships when removed from one company. |
+
+See the [onboarding change log](onboarding-change-log.md) for the transition and verification.
+
+#### Staff access history
+
+**Implemented locally · 28 Nov 2026.** Members provides a read-only **Members → Access history** view of those events for the current Owner of the selected organization. Show who performed each action, the affected staff identity, the timestamp and the role change where applicable. Include creation, first password setup, credential resets, role changes and removal. Keep passwords and setup codes private.
+
+| Acceptance case | Expected result |
+|---|---|
+| An Owner reviews a removed login | Creation and removal remain visible with actor and time, even if the employee never activated the login. Current Members lists active memberships. |
+| An Admin creates or removes an Operator | The Owner sees the event. Hide the history view from Admins and Operators and deny their direct API reads, including requests for their own actions. |
+| A person owns one organization and is an Operator in another | Check the current role in the requested organization on every read. Return only that organization’s staff events and deny the history request in the organization where the person is an Operator. |
+
+#### M2 warehouse-control rules
+
+The pilot uses three built-in roles. Operators handle routine receipts, issues and transfers, including posting their own drafts. Owners and Admins handle exceptions. Operators who discover a mistaken warehouse or posting contact either role. Warehouse management retains each location’s ID and history. The [warehouse lifecycle research](#warehouse-lifecycle-research) records the precedents.
+
+| Workflow | Implemented pilot rule |
+|---|---|
+| Mistaken or closed warehouse | Under **Warehouses → Manage warehouse**, rename a typo or deactivate an unused location. Every SKU must be at zero, all receipt, issue and transfer drafts touching it must be resolved, and one other active location must remain. Inactive warehouses remain in history. An Owner or Admin reactivates before any new correction. Each status change records the actor and time. |
+| Abandoned draft | An Owner or Admin cancels the reviewed receipt, issue or transfer revision with a reason. Post and Cancel are mutually exclusive. A cancellation creates zero movements and retains the document. Resume by creating a new draft. |
+| Opening stock | An Owner or Admin enters one baseline per SKU and warehouse before its first posting. Use nonnegative whole units, local effective date, approved source record reference, and nonnegative unit cost in organization currency. Approval is evidenced by the source reference and the authenticated posting actor. Zero records a baseline without a movement. Later postings must be dated on or after the baseline. |
+| Reversal | An Owner or Admin enters a reason and date on or after the original movement. Both transfer legs reverse together or neither commits. Each reversing movement links to its original. A reversal is allowed once and must preserve nonnegative historical closing stock at every affected warehouse. |
+| Count | An Owner or Admin records observed stock at the end of the selected business date, reviews the expected balance and signed variance, then posts. A change to the SKU’s warehouse ledger requires a fresh review. Zero variance still records the count. Every subsequent posting touching that SKU and warehouse must fall after the completed count date. Post a late correction on an open day and cite the original event in its reason. |
+| Adjustment | An Owner or Admin reviews a signed, nonzero whole quantity with a reason. Negative adjustments use daily closing-balance checks. A retry of a reviewed entry returns the same document. |
+| Periods | The pilot uses per-SKU, per-warehouse count cutoffs. Confirm whether an organization-wide period close is required before live use. Formal valuation remains in M5. |
+
+**Later dependencies:** M3 orders, returns and reservations will add open work to the warehouse closure check. M4 billing and cash can retain their current scope. M5 valuation and M6 reporting must include historical activity for inactive warehouses. M7 location mappings need an explicit outcome for an event targeting an inactive warehouse. Pilot walkthrough, deployment role checks and recovery evidence remain open for release.
+
+### M0 walkthrough for the first inventory slice
+
+**UI inspiration.** The two dashboard screenshots suggest a light layout with left-hand navigation, clear page headings, and a prominent primary action. One idea for the SKU screen is to show the selected warehouse and on-hand quantity above a compact movement table. An operator could see the signed quantity and open the source receipt from the same row. These are optional design ideas.
+
+The agreed scope starts with an empty organization and ends when an operator can explain a warehouse balance by opening its source receipt. Stock changes only on posting. The walkthrough uses the proposed defaults below wherever the decision register still calls for owner input.
+
+| Step | What the user does | What is saved and what the user sees |
+|---|---|---|
+| Set up | Sign in, create an organization, select its stock-cost currency and business time zone, and create the Main warehouse. | Save the organization, creator’s owner membership, currency, business time zone, and warehouse. Catalog and movement history start empty. |
+| Create SKU | Create product “Travel mug” with SKU code `MUG-BLUE` and base unit “each”. | Save the organization-owned product and its linked SKU, code, and base unit. Record who created it and when. Main shows 0 each. Creating the SKU generates no movement. |
+| Receive | Start a receipt, select Main and MUG-BLUE, enter the delivery date, quantity and unit cost, optionally copy the packing-slip reference, and save the draft. | Save a stable receipt ID, organization, warehouse, draft status, creator, received date, optional delivery reference, and a line with SKU, quantity, base unit, unit cost, and organization currency. Reopening the draft restores those values. Saving or editing it has no stock effect. |
+| Post | Review the draft and select **Post receipt**. | Check current membership, posting permission, draft values, and organization ownership of every linked record. In one transaction mark the receipt posted, freeze its lines, record posting actor, time, and effective date, append a positive movement per line linked to that receipt line, and record the linked posting audit event. A failed transaction leaves the draft and stock as they were. |
+| View on-hand | Open MUG-BLUE and select Main. | Read the sum of signed posted movements for this organization, warehouse, and SKU through the selected cutoff. Show quantity and base unit. Viewing the balance creates no stock record. |
+| Trace receipt | Open movement history from the balance and select the receipt on a movement. | Keep the same SKU, warehouse, and cutoff. Each receipt row shows the effective date, signed quantity, base unit, and source receipt ID. Its link opens the posted receipt with original quantity, cost, currency, posting actor, time, and linked audit event. Navigation is read-only. |
+
+**Roles and posting authority (proposed).** Owner and Operator are built-in roles. Both can create SKUs, prepare receipt drafts, post receipts, and view balances, movements, and source receipts. The Owner also manages organization setup, members, and role assignments. Propose adding a custom role editor only when the pilot identifies a job that the built-in roles cannot cover. Viewing stock, creating SKUs, preparing drafts, and posting receipts are separate grants. Only members with posting permission can post, including when they prepared the draft themselves. The API checks the member’s current permissions on each request.
+
+**Receipt dates and audit (proposed M1 policy).** A member with receipt-posting permission may record a missed delivery using the actual received date. Save this date on the editable draft. Reject future receipt dates at posting. The received date determines which day includes the movement in stock history. The server separately stamps the actual posting time. Preserve both dates, the actor, and the receipt link in the posting audit event. Posted dates and quantities are immutable. Correct a posted error through a linked adjustment or reversal when that workflow arrives in M2.
+
+**Cutoffs and corrections.** Interpret “today” and closing stock using the organization’s business time zone. Save the effective local date and the server posting instant in UTC. A closing balance for Monday sums movements effective through Monday, including late receipts now known. The audit timestamp establishes which movements were known when a prior report ran. If the pilot closes periods, propose an inclusive closed-through date: a posting effective on or before it is refused for every role. Preserve the actual delivery date and escalate the exception for an approved open-period correction. Agree that correction workflow before using period locks in production. Before live stock is entrusted to the system, demonstrate a linked correction of a mistaken receipt, including the reason, actor, original receipt and resulting balance.
+
+**Audit and evidence.** The warehouse movement explains the quantity. The linked, read-only posting event identifies the organization, source receipt, actor, action, outcome and server time. Authorized users can follow the receipt to its movements and audit event in either direction. Preserve the original unit, quantity, cost, currency and dates on posting. Denied posting attempts belong in restricted access logs with actor, time and outcome. They create no successful posting event. A packing-slip reference helps staff investigate a possible double entry across separate drafts.
+
+**Repeat submission.** Post against the saved draft ID. If an authorized caller double-clicks Post, retries after losing the response, or posts concurrently from two tabs, return the same posted receipt and original posting details. Exactly one transition, one set of movements, and one posting audit event may commit. Reject attempts to change posted values. A separately created draft represents a separate receipt even when its line values match.
+
+#### M1 acceptance scenarios for this slice
+
+Use an isolated, newly created organization. The walkthrough below uses INR as example data. Each failure case starts from the stated balance and draft state.
+
+| Scenario | Action | Expected result |
+|---|---|---|
+| Fresh setup and catalog | Follow setup and create MUG-BLUE in Main. Try creating another SKU with code ` mug-blue ` in the same organization. | Exactly one SKU exists under the proposed code rule. The duplicate is rejected. On-hand is 0 each and history is empty. |
+| Draft and post | As an operator, save 10 each at INR 125.50 per each. Reopen it, then post. | While draft, balance is 0. After posting, Main shows 10 each. History shows one +10 row. Its link opens the same receipt with INR 125.50 per each, operator, posting time, and one linked posting event. |
+| Repeat after timeout or concurrent click | Starting at 0 with one saved 10-each draft, post the same ID from two tabs, then retry after a lost response. | Every successful response identifies the same receipt. Reload shows 10 each, one +10 row, and one posting event. Editing the posted quantity to 12 fails and leaves all three results intact. |
+| Separate delivery | From 10 each, create a new receipt for 4 each at INR 130.00 and post it. | Main shows 14 each. The +10 and +4 rows open distinct receipts with their respective costs. If the second delivery was received the following day, the first day’s closing balance is 10 each. |
+| Invalid quantity or cost | From 10 each, try to post a receipt for 0 each, then one with negative cost. | Each submission identifies the invalid field. Balance remains 10, with only the original movement and posting event. |
+| Missed delivery | Starting at 0, an Operator records 10 each received Monday and posts on Tuesday. Retry the same receipt, then try to edit the posted date. | Before posting, the recorded balance was 0. After posting, the Monday closing balance recalculates to 10 and Tuesday on-hand is 10. History contains one +10 movement effective Monday. The linked audit event identifies the Operator and Tuesday posting time. The retry adds nothing and the date edit is rejected. |
+| Permission revoked after opening a draft | An Operator opens a 3-each draft. The Owner removes their membership before they post from the still-open tab. | The API denies posting, records the denial, and leaves the draft, ledger and posting-event count unchanged. The Owner can reopen the draft and post it once. |
+| Stale review | Two staff open a draft for 10 each. One saves 12. The other posts the version reviewed at 10. | Reject the stale submission and show the current draft. After reviewing 12, posting creates one +12 movement. |
+| Atomic failure | From zero stock, interrupt posting a 10-each draft after the movement write and before the audit event commits. Reopen the receipt and retry. | Before retry: draft, 0 on hand, no committed movement or posting event. After retry: posted, 10 on hand, one movement and one posting event. |
+| Date boundary | Set business time zone to Asia/Kolkata. At 00:15 Tuesday local time, post a Tuesday receipt, then attempt a Wednesday receipt. | Tuesday is accepted even though UTC is still Monday. Wednesday is refused and its draft has no stock effect. |
+| Closed period (if selected for launch) | Close through Monday. On Tuesday attempt to post a receipt effective Monday, then post a distinct delivery effective Tuesday. | The first draft stays unposted with a cutoff explanation. Tuesday’s delivery posts normally. Monday’s closing balance stays fixed. |
+| Organization boundary | A member of another organization requests the first organization’s balance, history, and receipt by ID and tries to post its draft. | No protected records are returned. Posting is denied and neither organization’s stock or receipt state changes. |
+
+### M1 direct stock issues
+
+An operator takes three blue travel mugs from Main for a showroom display. Start with a posted receipt for 10 each. In Inventory, select MUG-BLUE, choose **Issue stock**, enter 3 each, the date the mugs left Main, and the reason code “Display / sample” with the note “Showroom display”. Save and reopen the draft, review it, then choose **Post issue**. Main now shows **7 each**. Its history shows +10 from the receipt and −3 from the issue. Open the −3 row to see the saved issue ID, Main, SKU, base unit, quantity issued, reason, effective date, posting actor and server time, and the draft and posting history. Returning to stock retains the warehouse, SKU and cutoff.
+
+**Ledger and source records.** The [direct issues migration](../apps/api/prisma/migrations/202611270003_direct_issues/migration.sql) preserves existing receipts. It enforces exactly one source per movement and a positive sign for receipts or negative sign for issues. The [stock model](../apps/api/src/modules/inventory/models/stock.ts) reads both sources within the same organization, warehouse, SKU and optional cutoff. The inventory history opens the matching source document.
+
+**Draft and authority.** Keep one warehouse and one SKU per issue. Require a positive whole quantity in the SKU’s base unit, a valid local issue date and a reason code. Start with Display / sample, Internal use and Other. Allow a short note and require a nonblank explanation for Other. Preserve the selected reason and note on the posted source. Orders, reservations, transfers, counts, reversals and valuation belong to their existing milestones. Use the existing view, draft and post grants. Owners and Operators may post their own or another member’s issue draft, including a late entry under the same posting grant. Check current organization membership and grants on every read, edit, post and replay. Scope source IDs, SKU and warehouse to that organization.
+
+**Audit and commit.** Create revision 1 and a linked creation event together. For each successful material save, increment the revision once and append one linked edit event in the same transaction. Record the issue, organization, editor, server time, resulting revision and before/after for each changed field (SKU, warehouse, quantity, issue date, reason code and note). Distinguish changed record IDs even if display names match. Equivalent normalized values keep the revision and history intact. Failed or stale edits add no event. Posting the reviewed revision freezes it and commits the actual posting instant, one negative movement effective on the issue date, and one linked posting event identifying the actor and revision. Drafts have zero stock effect. Denied requests use the existing restricted access log.
+
+**Stock and date rule.** Use the organization’s local business day and inclusive daily closing balances. Reject future issue dates at posting. For a late issue, compute closing stock on its effective day and every subsequent movement day through today for the same organization, warehouse and SKU. Subtract the proposed quantity from each closing balance. If any result falls below zero, identify the first failing date, available quantity and requested quantity, and leave the saved draft available for correction. Zero is allowed. Group same-day movements by effective date. The effective date determines the closing stock reported with information available today. The server assigns the UTC posting instant and derives the actor from the authenticated session. A late entry carries the ordinary issue reason. Add a period lock before live use if the pilot formally signs off inventory periods.
+
+**Audit protection.** Give the production application database role only the read and append privileges it needs on the business audit table. Use a separate database owner for migrations. Preserve original events when a correction is posted. This implements a scoped control aligned with NIST AU-8 and AU-9. Any broader compliance assessment depends on the pilot’s jurisdiction, operations and deployment.
+
+**Concurrent posting.** Within one database transaction, lock the issue and check its reviewed revision. An authorized replay of the posted revision returns the original result before any new availability check. For a new posting, serialize stock writers for the same organization, warehouse and SKU using a database lock shared across documents and movement types. Acquire it before reading the committed balances and hold it through commit. A lock on one draft alone cannot protect two different drafts. On conflict, refresh the draft or available stock and explain what the operator can correct.
+
+#### Direct issue acceptance and coverage
+
+Each row starts with independent data. Run the API cases with pytest against the real Express API and isolated PostgreSQL, following the authenticated fixture in [test_receipt_audit.py](../tests/test_receipt_audit.py). Use separate sessions and synchronized requests for races. For every refused post, read back the draft, movement history, balance and audit events. Only successful postings may change them.
+
+| Case | Action and observable result | Required coverage |
+|---|---|---|
+| Trace 10 → 7 | Receive 10 Monday, save the 3-mug display issue effective Tuesday. Reload shows Draft, balance 10. Post and reload. Monday closes at 10 with only the receipt. Tuesday closes at 7 with exactly +10 and −3. Both source links open the correct document. The issue shows “Showroom display”, posting details and one posting event. | pytest checks both cutoffs, signed rows, source IDs and audit. Playwright drives the entire walkthrough, opens both sources and checks the filter on return. Repeat the receipt checks on a database containing a receipt posted before migration. |
+| Attributable edits | Owner saves 2 for Internal use. Operator changes it to 3 for Display / sample in one save. Reopening shows revision 2, one edit attributed to the Operator with time and both before/after pairs. Saving an equivalent trimmed note adds nothing. Posting retains the edit history. | pytest covers every editable field, no-op and rejected edits. Browser opens the saved draft and verifies both differences and the editor before and after posting. |
+| Validation and stale review | Reject missing or unknown reason codes, Other with a blank note, and zero, negative or fractional quantities. Reject tomorrow’s issue at posting in the organization’s zone. A second editor holding revision 1 after revision 2 was saved cannot edit or post it (409). Reloading allows review and posting of revision 2. Subsequent edits fail. | pytest covers invalid saves, future dates, local midnight, stale edits/posts and immutability. Browser covers stale review, reload and successful resubmission. |
+| Insufficient and exact stock | From 10, attempt 11. Show 10 available, 11 requested and the failing date. The draft remains editable, with no movement or posting event. Edit to 10 and post once. Closing stock is zero. Stock of another SKU or warehouse cannot cover a shortage. | pytest covers scoped balances and zero boundary. Browser checks the shortage message, saved draft and recovery to zero. |
+| Replay and atomic failure | From 10, submit one 3-each draft twice concurrently and retry its reviewed revision after discarding the response. All successes return the same ID, actor and posting time. Balance is 7 with one debit and one posting event. Replaying an exact-stock issue also succeeds at zero. Force an audit write failure during a fresh post. The draft and original balance survive and a retry commits once. | pytest covers parallel and sequential API replay and stale revisions. Use the existing [transaction integration test](../tests/posting.integration.ts) pattern for fault injection. Browser reloads after a lost response and verifies the single posted source and balance. |
+| Two distinct issues | From 10, race two distinct drafts for 6 each against the same stock. Exactly one posts. The other reports 4 available and stays draft. Final stock is 4 with one −6. Repeat with two drafts for 3 each. Both post once and final stock is 4. | pytest races independent connections against PostgreSQL and checks both source states and event counts. |
+| Historical shortage | Monday receive 10, Wednesday issue 8, Friday receive 10. Today’s balance is 12. A Tuesday issue of 3 would leave Tuesday at 7, Wednesday at −1 and Friday at 9. Reject it and identify Wednesday (2 available). Tuesday, Wednesday and Friday still close at 10, 2 and 12. Edit to 2 and post on Friday. The revised closings are 8, 0 and 10, with a Tuesday movement and Friday posting audit. | pytest also checks an issue dated before the first receipt and a same-day receipt and issue. Browser verifies the historical shortage date and the unchanged cutoff balance. |
+| Late entry and audit integrity | Receive 10 on Monday. Before Friday’s post, read Tuesday’s close of 10. Post 3 on Friday effective Tuesday. Tuesday now closes at 7. The issue links to a Friday posting event with the authenticated actor. Retrying preserves the original event and timestamp. | Browser verifies both dates and balances. pytest verifies that client-supplied actor or posting time cannot override server values. A PostgreSQL integration check using production-equivalent application privileges attempts UPDATE, DELETE and TRUNCATE on the audit table and verifies all are denied and the original events survive. |
+| Receipt racing an issue | From zero, race a receipt of 10 and an issue of 3 effective the same day. If the receipt commits first, both post and stock is 7. If the issue checks first, it stays draft, the receipt leaves 10, and retrying the issue gives 7. | Exercise both lock orders against PostgreSQL with separate transactions. Reconcile the signed rows, documents and posting events after retry. |
+| Access and isolation | Revoke an Operator after opening a draft. Posting from that tab is denied. The Owner can post it once. A member of a different organization cannot list, read, edit, post or replay the issue, read its audit, or use its SKU or warehouse IDs. | pytest covers scoped reads/writes, revoked access and replay. Browser checks denial from the open tab and confirms the Owner sees the unchanged draft. |
+
+Run the existing receipt pytest, [Playwright workflow](../tests/receipt.spec.ts) and posting integration tests alongside the new coverage. Use real posted receipts to establish stock in each scenario. Keep the prior test run log as evidence for receipts only.
+
+## 4. Business rules to design around
+
+### Stock, units, and audit
+
+- Track quantity per organization, SKU, and warehouse. Keep a base unit per SKU and preserve the conversion used on a posted transaction once alternate units are supported.
+- Draft documents can be edited. Posting creates durable stock movements. Balances derive from those movements. A stored balance, if introduced for efficient reads, must reconcile to the movement history.
+- Record both sides of an immediate transfer together. Correct posted operations with linked reversals or adjustments, with clear rules for cases where later activity prevents a simple reversal.
+- Keep the stock ledger and audit history linked. The ledger explains quantities and movements. The audit history also covers actions such as SKU edits, permission changes, and integration reprocessing.
+- Proposed first-release rules are warehouse-level stock, immediate transfers, and no negative on-hand quantities. For M1 receipt dates, apply the recommended posting policy in section 3. Define opening-balance dates separately before implementing opening stock.
+
+### Valuation and cash
+
+- For the M1 receipt, define **unit inventory cost** as the cost per base unit. Exclude recoverable purchase taxes and include non-recoverable purchase taxes attributable to the goods. Show this meaning beside the input. For example, given INR 100 per mug plus INR 18 GST, with no other costs or discounts, the expected cost is INR 100 if the tax is fully recoverable or INR 118 if wholly non-recoverable. In both cases receiving 10 mugs posts +10 each. The INR 18 is illustrative. Preserve earlier posted costs as entered because earlier receipts did not record tax treatment. [Ind AS 2, paragraph 11](https://www.mca.gov.in/Ministry/pdf/INDAS2.pdf)
+- For Indian supplier bills in M4, link bill lines to receipts and capture taxable value, applicable GST components, rates and amounts, and invoice total from the supplier document. Determine credit eligibility separately. A receipt cost alone cannot reconstruct the tax invoice. [CGST Rules, Rule 46](https://cbic-gst.gov.in/pdf/amended-01012022-CGST-Rules-2017-Part-A.pdf)
+- Capture the original unit cost, currency, quantity, and effective date of costed receipts early so later costing can use historical inputs. Use explicit decimal precision for quantities and money.
+- Compare FIFO and **moving weighted average** on the same posted history. Decide separately whether users need an official valuation policy, and how that policy would affect posted financial records.
+- Keep distinct dates for stock movement, invoicing, and payment. Use actual receipts and disbursements for the first cash-flow view. Derive unpaid balances from bills, invoices, and their allocations.
+- Treat formal double-entry accounting, statutory statements and tax workflows, multi-currency settlement, and cash forecasting as explicit scope decisions. The first cash release covers operational cash tracking.
+
+### Analytics and charts
+
+| Metric or view | First definition to validate | Drill-down |
+|---|---|---|
+| On-hand stock | Net posted quantity by SKU and warehouse as of a cutoff | Stock movements |
+| Available stock | On-hand less active reservations once reservations are implemented | Open reservations and stock movements |
+| Stock valuation | Remaining inventory at a cutoff, under the selected calculation method | Receipts, cost history, and issues |
+| Cash trend | External cash received and paid in each period, with internal transfers handled separately | Payments, expenses, and refunds |
+| Outstanding balances | Open amounts on invoices and bills after payments and credits | Original documents and allocations |
+| Gross margin | Recognized sales less associated cost of goods sold for the selected period | Sales lines, returns, and costing records |
+| Warehouse operations | Low-stock items and fulfillment progress after thresholds and order workflows exist | SKU balances and open orders |
+
+## 5. Implementation and verification
+
+- **Web** — Next.js and TypeScript for screens, forms, reports, dashboards, and graphs.
+- **API data in views** — Use TanStack Query (`@tanstack/react-query`) to fetch and cache data from the Express API. Scope query keys by organization and include the SKU, warehouse, and cutoff when they filter the result. Use mutations for actions such as posting a receipt. On success, refresh the affected receipt, on-hand quantity, and movement history from the API.
+- **API** — Express and TypeScript for validation, authorization, business rules, and integration endpoints. Organize it by business module in a single backend.
+- **Data and identity** — PostgreSQL and Prisma for persistence and migrations. Better Auth for identity and sessions. The API checks organization membership and permissions on each operation.
+- **Project structure** — One repository with separate Next.js and Express apps. Add shared types only when both apps need the same contract. Keep writes behind Express so the UI, imports, and integrations all use the same posting rules.
+- **Integrity** — Use database transactions for related writes and database-backed uniqueness or concurrency controls where overlapping requests could cause duplicates or invalid stock. Exercise those cases against PostgreSQL.
+- **Data policy** — Start each organization empty. Build tables, charts, and summaries from persisted records. Use test records entered by us or created by isolated test fixtures. Keep fixtures and fabricated metrics out of normal startup and the product UI.
+- **Milestone verification** — Demonstrate the happy path through the UI. Exercise invalid inputs, insufficient permissions, duplicate requests, and organization boundaries. Reconcile stock and cash totals to source records. For deployed milestones, record migration, recovery, and monitoring checks that apply.
+
+### MVC structure
+
+Use Model–View–Controller across the two applications. Organize each business module consistently, starting with catalog and inventory. The planned paths below are relative to the repository root.
+
+| Part | Planned location | Responsibility |
+|---|---|---|
+| Views | `apps/web/src/views/<module>/` | Render screens and forms, submit user actions to the API, and display results and errors. Next.js page entries under `apps/web/src/app/` select and compose these views. |
+| Routes and routers | `apps/api/src/modules/<module>/routes/` | Each module exports an Express router. A route maps an HTTP method and path to middleware and a controller action. The API mounts each module router at its base path. |
+| Controllers | `apps/api/src/modules/<module>/controllers/` | Read validated request inputs and authenticated organization context, enforce action permissions, invoke a model operation, and map its result to an HTTP response. |
+| Models | `apps/api/src/modules/<module>/models/` | Own domain rules, organization-scoped queries, and transactional writes through Prisma. The shared database schema and migrations live under `apps/api/prisma/`. |
+
+For example, the receipt view submits the saved draft ID to `POST /api/inventory/receipts/:id/post`. The inventory router dispatches to the receipt controller. After checking posting permission, the controller calls the receipt model with the organization, actor, and receipt ID. The model owns the atomic posting and duplicate-submission rules in section 3. The controller returns the posted receipt, and the view uses its ID to open the source record.
+
+## 6. Discovery plan and reference apps
+
+Use the same scenario in each product where it fits. Create two SKU variants, receive one SKU twice at different costs, move some units to another warehouse, and count a discrepancy. For finance, create an invoice, record payment on a later date, and trace the cash movement. Record what the operator enters, when balances change, and how to explain the result.
+
+- Study warehouses, transfers, adjustments, and move history in [Odoo Inventory](https://www.odoo.com/app/inventory).
+- Study item groups, SKUs, and composite items in [Zoho Inventory](https://www.zoho.com/in/inventory/free-inventory-management-software/).
+- Study stock ledger and valuation behavior in [ERPNext](https://docs.frappe.io/erpnext/fifo-and-moving-average).
+- Study invoices, payment timing, and cash dashboards in [Zoho Books](https://www.zoho.com/in/books/help/home/).
+
+### Research applied to the first inventory slice
+
+| Source and scope | Planning consequence |
+|---|---|
+| GS1 defines GTIN for identifying trade items across organizations. EPCIS distinguishes the time of an event from the time a repository records it. [GS1 GTIN](https://www.gs1.org/standards/id-keys/gtin) · [GS1 EPCIS](https://ref.gs1.org/standards/epcis/) | Use an internal SKU for this pilot. A future barcode or GTIN can map to it. Borrow the two-time distinction for receipt dates and audit timestamps. Confirm with the pilot whether any products need lot, serial, or expiry tracking before finalizing scope. |
+| NIST describes least privilege, audit record content, and protection of audit information in AC-6, AU-3 and AU-9. [NIST SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) | Check current permissions at posting, restrict access to logs, and give business users read-only access to authorized audit history. The pilot decides whether one person may both prepare and post. |
+| HTTP specifies when a client may retry a request. POST requires application-defined retry semantics for this workflow. [RFC 9110 §9.2.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2) | Post a specific saved draft and its reviewed revision. Commit the stock movement and audit event together. Replaying the successful revision returns its original result. A stale or changed revision requires review. |
+| ERPNext’s stock ledger links movements to source vouchers. Microsoft Business Central supports inventory period closure to protect finalized balances. [ERPNext stock ledger](https://docs.frappe.io/erpnext/stock-ledger) · [Business Central inventory periods](https://learn.microsoft.com/en-gb/dynamics365/business-central/design-details-inventory-periods) | Give operators a link from the balance to its source receipt. Allow late receipt entry in open periods. Validate the need for a formal close with the pilot. |
+| IAS 2 addresses inventory cost and cost formulas, including FIFO and weighted average for ordinarily interchangeable items. [IFRS Foundation, IAS 2](https://www.ifrs.org/issued-standards/list-of-standards/ias-2-inventories/) | Preserve original receipt cost inputs in M1. Before M5, confirm the pilot’s accounting framework and treatment of freight, discounts and subsequent cost changes with its accounting owner. |
+
+### Research applied to direct issues
+
+The [inventory standards and verification guide (PDF)](../output/pdf/pqerp-inventory-standards.pdf) maps the agreed controls to release evidence and identifies statutory questions for the pilot.
+
+| Evidence | Recommendation for the pilot |
+|---|---|
+| Oracle Inventory supports miscellaneous issues to departments or projects and reason codes for reporting. [Oracle Inventory User’s Guide](https://docs.oracle.com/cd/E18727-01/doc.121/e13450/T291651T292013.htm) | Use a short reason list so staff can total display or sample issues across warehouses. Keep the note for details such as “November showroom display”. Use this issue when the mugs leave tracked stock. Moving saleable mugs to another tracked location belongs to transfers. |
+| ERPNext links a submitted stock entry to its ledger. Its reconciliation example shows a backdated change being refused because a later issue would run short. [Stock Entry](https://docs.frappe.io/erpnext/stock-entry) · [Historical shortage example](https://docs.frappe.io/erpnext/why-does-my-stock-reconciliation-show-a-wrong-difference-amount-or-not-match-the-general-ledger) | Link each signed movement to its document and validate the entire affected balance history. M1 captures local dates, so use daily closes. A same-day receipt can cover a same-day issue even when the physical order is unknown. |
+| Business Central supports a formal inventory close and records who closed or reopened a period. [Inventory periods](https://learn.microsoft.com/en-gb/dynamics365/business-central/design-details-inventory-periods) | Ask whether the pilot signs off stock at a cutoff. A shortage check protects quantities. A period lock also protects a signed-off positive balance from changing. |
+| NIST SP 800-53 AC-5 leaves the choice of duties to separate to the organization. AC-6 addresses least privilege, AU-3 audit content and AU-9 protection of audit information. [NIST control catalog](https://nvlpubs.nist.gov/nistpubs/specialpublications/NIST.SP.800-53r5.pdf) | Allow self-posting for routine issues if the warehouse already delegates that authority. Preserve the creator, each editor and the poster with their times. Keep business audit history read-only. |
+| GS1 EPCIS distinguishes event time from repository record time. [GS1 ObjectEvent definitions](https://ref.gs1.org/epcis/ObjectEvent) | Borrow that distinction for the local issue date and actual server posting instant. Daily precision is a PQERP pilot choice. |
+
+### Warehouse lifecycle research
+
+| Reference | Documented behavior | Implication for PQERP |
+|---|---|---|
+| SAP Business One | Warehouse setup permits deactivation at zero stock with no open documents and allows reactivation. [SAP warehouse setup](https://help.sap.com/docs/SAP_BUSINESS_ONE/68a2e87fb29941b5bf959a184d9c6727/4506b9927d720487e10000000a155369.html) | Closest precedent for the implemented closure checks. Evaluate every SKU and draft in the warehouse, including both ends of an open transfer. |
+| Zoho Inventory | Warehouse status actions sit in a settings menu. Inactivation can freeze remaining stock. Zoho recommends transferring it first. [Zoho warehouse actions](https://www.zoho.com/en-fr/inventory/kb/warehouses/warehouse-active-inactive.html) | Keep **View stock** visible. Warehouse management actions belong under **Manage warehouse**. Require stock to be moved before closure so goods stay available to operators. |
+| Shopify | At least one location must remain active. A deactivated location can still support some inventory operations, including transfers and returns. [Shopify location management](https://help.shopify.com/en/manual/inventory-and-locations/locations/setup) | Keep one active warehouse. Revisit phased closure if orders, returns or reservations create a need to finish work at a closing location in M3. |
+
+### Staff administration research
+
+| Application | Practice relevant to PQERP |
+|---|---|
+| Shopify | User-management authority depends on the role and store or organization scope. A store user administrator can manage users for assigned stores. This supports scoping a staff change to the organization in which the actor holds authority. [User management requirements](https://help.shopify.com/en/manual/your-account/users/user-management-roles) |
+| SAP Business One | Only a Superuser can grant authorizations through the Authorizations window. Warehouse activation and deactivation also have a specific authorization. These are precedents for separating sensitive grants from daily work. [General authorizations](https://help.sap.com/docs/SAP_BUSINESS_ONE/3c3b1c0fbaa44074936934be48b06b68/dc32958dcacf485f94cf6681ddef2eaf.html) · [Warehouse authorizations, p. 44](https://help.sap.com/doc/04688cec5620478ea24be266ce0a1eda/10.0/en-US/c30f04de51bb4a6b810537a8e6a278d1.pdf) |
+
+## 7. Decision register
+
+| Decision | Status and timing |
+|---|---|
+| Next.js, TypeScript, Express, PostgreSQL, Prisma, and Better Auth | Confirmed stack preference |
+| TanStack Query for fetching API data in the Next.js views | Confirmed |
+| Full MVC structure with explicit views, routers, controllers, and models | Confirmed architecture requirement. Section 5 defines the planned layout and responsibilities. |
+| No hardcoded business records or dashboard data | Confirmed |
+| Small online retailer with two warehouses | Working assumption. Confirm with the first pilot before live use |
+| Built-in roles and optional custom roles | Implemented Owner, Admin and Operator grants. Confirm pilot segregation of duties before adding roles. |
+| Delegated warehouse management (implemented) | Owners can create staff accounts as Operator or Admin, change between these roles, or remove access. Admins have Operator catalog and stock permissions plus warehouse creation, rename and name-history access in that organization. Admins can onboard and offboard Operators. Only Owners appoint and revoke Admins. Staffing changes and their audit events commit together. Owners and Admins can deactivate and reactivate warehouses. |
+| SKU uniqueness, quantity precision, and base-unit rules | Implemented trimmed, uppercase SKU codes unique within an organization and positive whole-unit entries in each. Validate fractional units with the pilot. |
+| Opening balances, adjustment reasons, transfer lifecycle, and backdating | Implemented the opening, count cutoff, reasoned adjustment and reversal rules in the M2 warehouse-control table. |
+| Staff access history (implemented locally) | Only the organization’s Owner may read staff access history. See the [view and API acceptance cases](#staff-access-history). |
+| Staff onboarding (implemented locally) | Managers provision a company login and hand over a one-time setup code. See [company-managed staff accounts](#company-managed-staff-accounts). |
+| Admin management of Operators (implemented) | Delegate organization-scoped Operator onboarding and offboarding to Admins. Owners retain authority over Admin appointments and revocations. See the [approved permission matrix and acceptance cases](#delegated-operator-access). |
+| Warehouse closure permission (implemented) | Owner and Admin share the warehouse status grant. Deactivation checks each SKU balance, open drafts and the last active warehouse. Reactivate before posting a correction. |
+| Bundle assembly versus fulfillment from components | Decide before bundle work in M3 |
+| Currency, cash accounts, payment timing, and accounting scope | Receipt costs use the organization currency and up to four decimal places. Resolve cash and accounting scope before M4. |
+| Costing scope and official valuation policy | Decide before M5 |
+| Shopify event and which system owns each quantity | Decide before M7 |
+
+### Pilot questions after M1
+
+The following questions compare the implemented M1 scope with the pilot’s actual operations. INR remains example data.
+
+| Area | Pilot review |
+|---|---|
+| Pilot and receiving responsibility | Validate the small retailer pilot and confirm whether an Operator may post their own draft. Identify any clerk who must prepare without posting. Confirm whether that role is needed at launch. |
+| SKU identity and units | Compare trimmed SKU codes case-insensitively within each organization. The current catalog uses whole quantities in “each” and exposes no unit editing workflow. Confirm fractional units, barcode scanning, and any mandatory lot, serial or expiry tracking against a real delivery. |
+| Receipt costs | Require a nonnegative unit cost with up to four decimal places and one currency selected at organization setup. Confirm the pilot currency and whether free stock at zero cost is valid. |
+| Effective date and opening stock | M1 permits late receipts under normal posting permission and retains the server posting time. Confirm whether the pilot already closes inventory periods and needs a posting cutoff at launch. Define how late receipts interact with completed counts before implementing count posting. Confirm the business time zone, whether opening stock is needed at launch, and who resolves receipts discovered after a close. |
+
+### Agreed M1 direct issue policy · 27 Nov 2026
+
+| Decision | M1 policy |
+|---|---|
+| Posting authority | Owners and Operators may post their own or another member’s issue draft. Each post and replay checks current membership and permission. |
+| Reason | Require Display / sample, Internal use or Other. Require a note for Other. Preserve the reason, note and draft edit history on the posted issue. |
+| Late issues | Use the actual local issue date and actual UTC posting instant. Permit late entry under the ordinary posting grant when all affected daily closing balances stay nonnegative. |
+| Pilot sign-off | Establish whether the pilot formally closes stock periods before live use. If it does, enforce the inclusive cutoff for receipts and issues and agree the correction procedure before launch. |
+
+Local verification passed for the receipt and direct issue regression suites. See the test run log for scope. The restricted database role is configured and verified locally. Confirm the pilot’s period closure and stock correction needs and verify the production role before live use.
+
+### M2 immediate transfer decisions · 28 Nov 2026
+
+| Decision | Implemented rule |
+|---|---|
+| Warehouse setup | Owners and Admins can add a named warehouse with zero opening stock. Names are trimmed and unique within an organization ignoring case. Warehouse IDs are retained, including for unused locations. Owners and Admins can rename under Manage warehouse. Each distinct rename and its audit event commit together. Linked documents display the current name and preserve the warehouse ID. |
+| Transfer scope and authority | Each draft moves a positive whole quantity of one SKU between distinct warehouses in the same organization. Owners, Admins and Operators may prepare and post their own or another member’s draft. Posting and replay check current membership and the reviewed revision. |
+| Effective date and stock | Both legs use the same organization-local transfer date. Future dates are refused at posting. A late transfer must leave every affected source daily close nonnegative. The first failing date is reported. |
+| Posting and traceability | Lock both warehouse stock keys in ascending warehouse ID order using the same lock as receipts and issues. Commit the posted revision, two equal and opposite movements, and one posting event in one transaction. Either movement opens that transfer. |
+
+## 8. Working across chats
+
+Use this cycle for each milestone or workflow. One chat can cover a full cycle for a small slice. Split a larger slice across chats when planning, implementation, or verification needs its own discussion.
+
+| Stage | Work | Finish when |
+|---|---|---|
+| **Plan** | Define the user workflow, business rules, scope, and acceptance scenarios. Record decisions that affect later work. | The expected behavior is clear enough to implement and verify. |
+| **Implement** | Build the agreed workflow through the UI, API, and database. Keep related changes together. | The complete workflow can be exercised through its normal entry point. |
+| **Debug and test** | Run the acceptance scenarios, investigate failures, fix defects, and rerun the affected checks. | The checks pass or a specific blocker is recorded with evidence. |
+
+Start each chat with this plan, the relevant milestone, and the intended outcome. Close it by recording what was decided, what was verified, and what comes next. Keep setup and test commands in the relevant project documentation once there is runnable code. Add linked module specifications when their details outgrow this plan.
+
+**First implementation** — The local application covers registration, organization and warehouse setup, Owner and Operator membership, product and SKU creation, one SKU line per receipt, versioned drafts, atomic posting, effective-date stock history and linked audit. The implementation uses whole units, nonnegative costs with four decimal places, and late receipts in the organization’s time zone. Closed periods and custom roles remain pilot decisions. The [README](../README.md) covers setup and verification.
+
+**Verification** — The browser workflow and PostgreSQL checks cover draft and posted stock, receipt tracing, cutoffs, invalid values, concurrent retries, stale drafts, membership revocation, tenant isolation and failed audit rollback. The business-date check covers midnight in Asia/Kolkata. Confirm scope for opening balances and corrections before live use. Direct issues now use the same inventory balance and movement history. The test run log records the local verification.
+
+### Test run log
+
+| Date | Environment | Checks run | Result |
+|---|---|---|---|
+| 27 Nov 2026 | Local app, isolated PostgreSQL verification database | 2 pytest cases for saved unit-cost changes, audit attribution, equivalent costs and rejected edits. 1 Playwright scenario for the receipt workflow, historical balance cutoff, retries and access controls. 2 Node integration cases for transaction rollback and the business-date boundary. TypeScript checks for API and web. | All 5 tests passed. TypeScript checks passed. |
+| 27 Nov 2026 | Isolated PostgreSQL and local API and web | 9 pytest cases, 2 Playwright workflows, 6 PostgreSQL integration tests, TypeScript and production web build. The migration preserved the source and quantity of all 17 pre-existing receipt movements. An isolated non-owner role with SELECT and INSERT on Audit was denied UPDATE, DELETE and TRUNCATE. | Passed locally. Production deployment and pilot verification remain open. |
+| Recorded 28 Nov 2026 | Local development database and API | Applied the M1 migration, verified the restarted API connection as the non-owner login, and checked audit reads and appends plus denial of UPDATE, DELETE and TRUNCATE. Verified a separate owner can still run migrations. | Local database roles configured and verified. |
+| 28 Nov 2026 | Production web build, installed Chromium headless shell and isolated PostgreSQL | 3 Playwright workflows, 11 pytest API cases, 7 Node integration tests, API and web TypeScript checks and production build. Verified transfer revision checks, operator permissions and revoked replay, tenant isolation, future dates, backdated shortages, rollback of both legs, concurrent replay, competing issue and opposite-direction transfers. Reran receipt and issue regressions. | Passed. The browser showed Main 7 and Showroom 0 after saving the draft, then Main 4 and Showroom 3 after posting. Both movement links opened transfer `cmwzbu6fz00uhddz2nngckaot`; a database read confirmed −3 and +3 with that ID. |
+| 28 Nov 2026 | Local development database | Applied the M2 migration as the migration owner and granted the restricted API login SELECT, INSERT and UPDATE on Transfer. | Migration and privilege checks passed. |
+| 28 Nov 2026 | Local development and isolated Chromium verification | Verified the live page loads and reloads after an isolated build. Checked mobile warehouse navigation and Back in the transfer walkthrough. After retiring removal, reran the transfer walkthrough and TypeScript checks. | Passed. The directory offered no removal action, an authenticated owner received 404 on the retired endpoint for unused Showroom, and the 7-mug transfer still reconciled. |
+| 28 Nov 2026 | Isolated PostgreSQL, API and production web build | 12 API cases, 3 Chromium workflows, 7 PostgreSQL integration tests, API/web TypeScript checks and production build. Renamed stocked Showroom to Gallery. Verified name history, trimmed and duplicate names, blank input, stale edits, retry, Operator denial and tenant isolation. | Passed. Main retained four mugs and Gallery three. Both signed rows opened the same posted transfer under the updated name. |
+| 28 Nov 2026 | Migrated local development and isolated verification databases | 4 Chromium workflows, 12 API cases, 7 PostgreSQL integration tests, TypeScript and production build. An Owner assigned an Admin, demoted and promoted that member, then removed access. The Admin created and renamed a warehouse and read its history. | Passed. Membership administration and access to a different organization were denied. A demoted Admin’s open rename form was denied on submission. |
+| 28 Nov 2026 | Isolated PostgreSQL verification database, API and production web build | 19 API tests, 5 Chromium workflows, 7 PostgreSQL integration tests, API/web type checks and production build. Verified stale count review, 4 expected versus 3 observed, zero variance, retry, backdating, insufficient stock on transfer reversal, both reversal links, cancellation for all three draft types, simultaneous closures, closure versus draft creation, cancellation versus post, and Admin staffing after a target promotion. | Passed. The 7-mug transfer left Main at 4 and Showroom at 3 with the same transfer on both signed movements. A separate reversal restored Main to 7 and Showroom to 0. |
+| 28 Nov 2026 | Local development database and web proxy | Applied the M2 stock-control migration and verified the restricted API login can read and append StockEntry records and lacks UPDATE permission on the table. Checked the session endpoint via the local web proxy and opened localhost:3000 in a clean Chromium session. The sign-in screen loaded. | Passed locally. Pilot acceptance, the need for formal closed periods, and production deployment remain open. |
+| 28 Nov 2026 | Isolated PostgreSQL and Chromium, local development migration | Verified company-managed staff creation, first sign-in, role boundaries, setup-code expiry and reset, single-use activation and offboarding. Ran 19 API, 5 browser and 8 database tests, type checks and production build. | Passed locally. Verified development provisioning with rollback and compared existing user, membership, warehouse and audit counts. [Onboarding change log](onboarding-change-log.md) |
+| 28 Nov 2026 | Isolated verification database and Chromium, local development data | Verified Owner-only staff history in the UI and API, organization isolation, Admin and Operator denial, Back navigation, filtering and retained staff identity after removal. Confirmed the existing Koko creation and removal events are readable with the local runtime login. | All 5 browser workflows, 19 API tests, 8 database integration tests, type checks and the production build passed. |

@@ -1,0 +1,20 @@
+{
+  "name": "pqerp",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w @pq/web",
+    "dev:api": "npm run dev -w @pq/api",
+    "generate": "npm run generate -w @pq/api",
+    "migrate": "npm run migrate -w @pq/api",
+    "check": "tsc -p apps/api && tsc -p apps/web",
+    "build": "npm run build -w @pq/web"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

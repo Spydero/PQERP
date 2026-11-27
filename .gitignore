@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.next-verify-*/
+.env
+*.tsbuildinfo
+
+.local/
+test-results/
+playwright-report/
+
+.pytest_cache/
+__pycache__/
+
+.DS_Store
+.env.*
+!.env.example

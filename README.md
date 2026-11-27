@@ -1,0 +1,88 @@
+# PQERP
+
+PQERP supports account registration, organizations and operators, SKUs, stock receipts, direct issues and immediate warehouse transfers, dated balances, movement history and audit history. M2 also supports opening stock, counts, reasoned adjustments, linked reversals and reversible warehouse closure. [M1 closeout and M2 acceptance criteria](docs/plan.md#m1-closeout-and-m2-handoff) · [Standards and verification guide](output/pdf/pqerp-inventory-standards.pdf)
+
+## Run locally
+
+Use Node.js 24, npm and PostgreSQL. The prepared workspace uses a restricted login for the API and separate owner credentials for migrations. From the repository root:
+
+1. Copy `.env.example` to `.env`, enter the database connection URL, and set `BETTER_AUTH_SECRET` to a random value generated with `openssl rand -hex 32`. Keep the browser origin at `http://localhost:3000` for local development.
+2. Install dependencies and apply the migration.
+
+   ```sh
+   npm ci
+   npm run generate
+   npm run migrate
+   ```
+
+3. Run `npm run dev:api` and `npm run dev:web` in separate terminals. Open [the local workspace](http://localhost:3000). Keep port 3000 on the development server so a production build can run while the workspace is open. Verification servers with a separate API port use their own build directory. Next.js proxies API and session requests to Express on loopback port 4100.
+
+In the prepared local workspace the development database is already configured. To restart its private PostgreSQL cluster after a reboot, run:
+
+```sh
+pg_ctl -D .local/postgres -l .local/postgres.log -o '-p 55439 -h 127.0.0.1 -k /tmp' start
+```
+
+## Inventory walkthrough
+
+Create an account and organization. Choose a currency, business time zone, and warehouse. Create a product and SKU, choose **Receive stock**, save a draft, and review its quantity, cost, date and reference. **Post receipt** records stock and audit history. Open **View stock movements** and select the source receipt to trace the balance. A date filter shows the closing balance based on received dates.
+
+Under **Members**, enter the employee’s name and a unique staff login. Owners may create Admins or Operators. Admins may create Operators. Select **Create staff account** and give the employee the displayed login and one-time setup code privately. Staff logins use 3–40 letters, digits, dots, underscores or hyphens and are case-insensitive.
+
+For a first login, choose **Set up staff password** on the sign-in page. Enter the staff login, the code and a new password. The employee enters their assigned organization directly. On later visits choose **Sign in** and use the same login and password. Codes expire after 24 hours. **Reset staff password** ends current sessions and issues a replacement code. **Remove access** disables the staff credentials while preserving the employee’s historical posting attribution.
+
+As Owner, open **Members → Access history** to review staffing actions, including changes affecting removed logins. Filter by staff or actor name or login. Times use the organization’s time zone. [Scope and permissions](docs/plan.md#staff-access-history)
+
+As Owner or Admin, use **Inventory → Stock controls** to review and post an opening balance, physical count or signed adjustment for the selected SKU and warehouse. For an opening, enter the approved source record reference and unit cost. A count closes that SKU and location through the selected date. To correct a posting, use **Reverse** on its movement and enter the reason. Reversing a transfer posts both legs together.
+
+If a warehouse was created by mistake, an Owner or Admin can rename or deactivate it under **Warehouses → Manage warehouse**. First transfer any remaining stock and post or cancel open drafts. Keep one active warehouse. Use the **Inactive** filter to reactivate a location. To cancel an unposted document, open it, choose **Cancel draft**, and record the reason.
+
+## Verification
+
+Run `npm run check` and `npm run build` from the repository root. For browser and database tests, use a separate PostgreSQL database. The tests create isolated organizations and inventory documents.
+
+1. Configure a test environment file using the same keys as `.env.example` and the test database URL. Apply the migration using `node --env-file=.local/verify.env node_modules/prisma/build/index.js migrate deploy --schema apps/api/prisma/schema.prisma`.
+2. Start the isolated API and web server in separate terminals:
+
+   ```sh
+   PQERP_API_PORT=4110 BETTER_AUTH_URL=http://localhost:3010 node --env-file=.local/verify.env --import tsx apps/api/src/server.ts
+   PQERP_API_PORT=4110 npm run dev -w @pq/web -- -p 3010 -H 127.0.0.1
+   ```
+
+3. Install the Python test dependencies once and run the inventory API tests:
+
+   ```sh
+   python3 -m venv .local/pytest-env
+   .local/pytest-env/bin/pip install -r tests/requirements.txt
+   PQERP_TEST_URL=http://localhost:3010 .local/pytest-env/bin/python -m pytest -q tests
+   ```
+
+4. Run `npx playwright install chromium`, then `PQERP_TEST_URL=http://localhost:3010 npx playwright test` for the browser workflow. Alternatively, set `CHROMIUM_PATH` to an installed Chromium executable.
+5. Run `node --env-file=.local/verify.env --import tsx --test tests/*.integration.ts` for transaction rollback, the business-date boundary, competing postings and audit grants.
+
+## Direct stock issues
+
+From **Inventory**, choose **Issue stock**, enter the warehouse, SKU, quantity, effective date and reason, then save the draft. Review and post it from **Stock issue**. **Issues** lists saved drafts and posted documents. To trace a balance, open a negative movement in **Movement history**. Late issues use the organization’s business date and must leave every affected daily closing balance at or above zero. A direct issue records goods leaving tracked stock. It creates no sale, invoice, revenue or payment.
+
+## Immediate transfers
+
+As Owner or Admin, open **Warehouses** and add Showroom. With seven mugs in Main, choose **Transfer stock** from Inventory. Select Main as the source and Showroom as the destination, enter three mugs and save the draft. Review the date and both warehouses, then choose **Post transfer**. Main now shows four mugs and Showroom shows three. Open either signed movement to see the same transfer and posting event. Saved drafts are also available under **Transfers**. To rename a warehouse as Owner or Admin, open **Warehouses**, choose the location’s **⋯** button, edit its name and select **Save name**. Reopen **Manage warehouse** to see the name history.
+
+### Audit privileges for deployment
+
+Local development may use a database owner. In a deployment with audit protection, apply migrations as a separate owner and run the API with a dedicated non-owner PostgreSQL login. That login must have no elevated role memberships or ownership of the schema or audit table. The following example assumes a dedicated PQERP database with the default schema and a precreated login named `pqerp_app`. Run these grants after migrations as the database owner.
+
+```sql
+BEGIN;
+GRANT USAGE ON SCHEMA public TO pqerp_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  public."User", public."Session", public."Account", public."Verification",
+  public."Organization", public."Member", public."Warehouse", public."Product",
+  public."Sku", public."Receipt", public."Issue", public."Movement" TO pqerp_app;
+GRANT SELECT, INSERT, UPDATE ON TABLE public."Transfer" TO pqerp_app;
+REVOKE ALL PRIVILEGES ON TABLE public."Audit" FROM PUBLIC, pqerp_app;
+GRANT SELECT, INSERT ON TABLE public."Audit", public."StockEntry" TO pqerp_app;
+COMMIT;
+```
+
+Point the API’s `DATABASE_URL` at the restricted login. For local setup, place the migration owner’s `DATABASE_URL` in the ignored `.local/migrate.env` file with owner-only file permissions. `npm run migrate` reads that file when present. In deployed environments, provide the owner credentials to the migration process only. Repeat the audit-permission check after changing role grants or ownership. The PostgreSQL integration test creates a temporary role to verify the audit grants and requires role-creation privileges on the isolated verification database.
