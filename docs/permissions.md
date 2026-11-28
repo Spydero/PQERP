@@ -49,3 +49,21 @@ Use this matrix when assigning staff roles or testing access. Each grant applies
 The implementation defines the grants and target-role checks. The M2 plan records the decisions and acceptance cases. [API grants](../apps/api/src/http.ts) · [Staff setup and reset](../apps/api/src/modules/organization/models/staff.ts) · [Role changes and removal](../apps/api/src/modules/organization/models/organizations.ts) · [M2 stock control rules](plan.md#m2-warehouse-control-rules)
 
 Shipment reversals reopen the line and reserve up to the restored quantity available at that warehouse. Cancellation releases waiting demand first. A physical count can reveal a shortage against reservations. Resolve the shortage by replenishing or cancelling demand before spending the affected stock.
+
+## Planned Roles & approvals workspace
+
+**Decision · 28 November 2026.** Adopt one organisation-level workspace shared by Inventory, Purchasing, Sales and Finance. The matrix above describes shipped permissions. The following design is scheduled for implementation.
+
+| Tab | Planned behaviour |
+|---|---|
+| Members | Assign one role per person per organisation. Preview the actions that member can perform and the approval conditions that apply. Preserve the Owner membership and existing Admin delegation of Operator staffing. |
+| Roles | Keep protected Owner, Admin and Operator presets. The Owner can copy an eligible preset, name a custom role and select actions grouped by business area. A copied role has its own identity. Renaming it preserves grants and history. Reserve Owner authority independently of the role name and exclude Owner-only grants from copied roles. |
+| Approval rules | Configure which eligible role can approve each covered transaction and whether the preparer needs a different reviewer. Show who can change the policy. M4 defines the payment-specific defaults and checks the reviewed document version at posting. |
+
+For example, the Owner can give a **Bookkeeper** permission to view invoices, draft supplier payments and reconcile bank entries. An Admin reviews and posts the supplier payment. A custom role receives only the actions the Owner selects. The pilot reserves refund posting for Owner/Admin.
+
+**Administration and portability.** Use a visual options editor first. Only the Owner can grant Admin or equivalent authority, change approval thresholds, or relax independent review. Audit role definitions, assignments and policy changes with actor, time and the before/after values. Add versioned JSON export later, followed by validated import. Preview the effective permission changes and affected members before applying an import atomically. The editor and importer use the same server-side grants, protected-role restrictions and audit path.
+
+**Acceptance.** Migrate existing memberships with their present access. Verify cross-organisation isolation, immediate enforcement after revocation, custom role renaming, and protection against granting Owner powers through copying or importing. Test equivalent changes through the editor and JSON import and verify that an invalid import leaves existing access intact.
+
+The visual editor and role copying follow familiar accounting workflows. [Zoho Books custom roles](https://www.zoho.com/in/books/kb/users-and-roles/create-custom-roles.html) · [ERPNext role permissions](https://docs.frappe.io/erpnext/permissions) · [Business Central permission sets](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/upgrade/how-to--import-export-permission-sets-permissions)

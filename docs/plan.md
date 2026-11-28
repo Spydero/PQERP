@@ -337,7 +337,7 @@ The [inventory standards and verification guide (PDF)](../output/pdf/pqerp-inven
 | Full MVC structure with explicit views, routers, controllers, and models | Confirmed architecture requirement. Section 5 defines the planned layout and responsibilities. |
 | No hardcoded business records or dashboard data | Confirmed |
 | Small online retailer with two warehouses | Working assumption. Confirm with the first pilot before live use |
-| Built-in roles and optional custom roles | Implemented Owner, Admin and Operator grants. Confirm pilot segregation of duties before adding roles. |
+| Built-in roles and optional custom roles | Implemented Owner, Admin and Operator grants. Adopt the [shared visual roles editor](permissions.md#planned-roles--approvals-workspace), one named role per membership and later JSON portability. |
 | Delegated warehouse management (implemented) | Owners can create staff accounts as Operator or Admin, change between these roles, or remove access. Admins have Operator catalog and stock permissions plus warehouse creation, rename and name-history access in that organization. Admins can onboard and offboard Operators. Only Owners appoint and revoke Admins. Staffing changes and their audit events commit together. Owners and Admins can deactivate and reactivate warehouses. |
 | SKU uniqueness, quantity precision, and base-unit rules | Implemented trimmed, uppercase SKU codes unique within an organization and positive whole-unit entries in each. Validate fractional units with the pilot. |
 | Opening balances, adjustment reasons, transfer lifecycle, and backdating | Implemented the opening, count cutoff, reasoned adjustment and reversal rules in the M2 warehouse-control table. |
@@ -349,7 +349,7 @@ The [inventory standards and verification guide (PDF)](../output/pdf/pqerp-inven
 | Bundle assembly versus fulfillment from components | Decide before bundle work in M3 |
 | Currency, cash accounts, payment timing, and accounting scope | Receipt costs use the organization currency and up to four decimal places. The [M4 Finance plan](m4-finance.md) defines operational cash scope. Confirm account opening balances and pilot settings before live use. |
 | Cost evidence and official valuation policy | Define the [source records](m4-finance.md#m4-evidence-for-m5-valuation-and-margin) before M4 bill matching. Decide valuation scope and official cost policy before adopting M5 results. |
-| Finance approval and evidence policy | Planned in M4. The pilot owner selects covered transactions, thresholds, reviewer permissions and acceptable evidence before implementation of the policy. M8 verifies the selected settings. See the [milestone map](#finance-controls-milestone-map). |
+| Finance approval and evidence policy | Planned in M4. The [adopted defaults](m4-finance.md#adopted-pilot-approval-defaults) cover staffed and sole-owner operation, with no initial monetary threshold. The pilot owner assigns reviewers before rollout. M8 verifies the selected settings. See the [milestone map](#finance-controls-milestone-map). |
 | Shopify event and which system owns each quantity | Decide before M7 |
 
 ### Pilot questions after M1
@@ -571,7 +571,7 @@ A reversed range correctly triggered validation but hid both date inputs because
 
 ### Proposed pilot controls for approvals and reconciliation
 
-The ₹200 transfer walkthrough verified that the two account entries balance. For live use, Finance also needs to know who authorised the entry and what evidence confirms the money moved. Review the following proposal during pilot sign-off. Current M4 permissions allow Operators to draft and Owners or Admins to post, including their own drafts.
+The ₹200 transfer walkthrough verified that the two account entries balance. For live use, Finance also needs to know who authorised the entry and what evidence confirms the money moved. This initial proposal led to the adopted defaults recorded below. Current M4 permissions allow Operators to draft and Owners or Admins to post, including their own drafts.
 
 - **Approval.** Support sole-owner self-posting and an organisation policy requiring a different authorised person to approve selected transactions. Start the policy discussion with refunds and supplier payments. Record the preparer, approver, decision and time. Where independent approval applies, check it before posting the reviewed transaction.
 - **Reconciliation.** Show a transfer as posted when its account entries are recorded. Let a reviewer match the bank entry to the statement and check the corresponding cash record, then mark the transfer reconciled with the evidence reference, reviewer and time. Acceptance case: reconciling a ₹200 cash deposit links the evidence to the existing transfer exactly once and creates zero additional cash movements.
@@ -580,3 +580,9 @@ The ₹200 transfer walkthrough verified that the two account entries balance. F
 **Scheduling note · 28 November 2026.** Start the M4 transfer preview now. Schedule approval enforcement after the transaction and approver policy is signed off, and evidence matching after the reviewer and evidence rules are agreed. M5 may proceed in parallel using posted cost evidence. M8 verifies the configured controls before live release. [Implementation readiness and manual pilot results](m4-finance.md#planned-finance-controls)
 
 **Screenshot verification before push.** The isolated regression run passed 51 API, 10 database and 16 browser tests. Separate browser runs for dispatch and collection, supplier matching and settlement, and mixed-rate dispatch retry each passed in a fresh test organisation. Eight Finance screenshots were captured and reviewed, including the invoice after its ₹200 receipt. TypeScript checks passed. [Finance walkthrough](../screenshots/README.md#finance)
+
+### Decision log · Roles and approvals · 28 November 2026
+
+Adopt the visual options approach for organisation access. The Owner can assign broad Admin access or create a named, narrower role. Build the shared role definitions, member assignment and effective-access preview in the organisation layer that supports M2 staffing. M4 owns payment approval conditions, transfer review and evidence matching. The transfer preview can proceed independently. Deliver the shared editor before configurable Finance approval enforcement, then add JSON export and import for portability. Use one policy model across all surfaces. [Permissions design and acceptance](permissions.md#planned-roles--approvals-workspace) · [Finance defaults](m4-finance.md#adopted-pilot-approval-defaults)
+
+This decision settles the earlier open choices about covered transactions, initial thresholds, eligible reviewers and evidence for cash deposits. M3 continues to own stock and returns. M5 can proceed with posted cost evidence. M6 reads posting and reconciliation status from M4. M7 imports must respect the same permissions and rules. M8 verifies existing member access after migration, the named pilot reviewers, both approval modes, and restoration of policies and audit history. The current runtime and permission matrix continue to describe the delivered core.
