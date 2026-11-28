@@ -2,6 +2,10 @@
 
 PQERP supports account registration, organizations and operators, SKUs, stock receipts, direct issues and immediate warehouse transfers, dated balances, movement history and audit history. M2 also supports opening stock, counts, reasoned adjustments, linked reversals and reversible warehouse closure. [M1 closeout and M2 acceptance criteria](docs/plan.md#m1-closeout-and-m2-handoff) · [Standards and verification guide](output/pdf/pqerp-inventory-standards.pdf)
 
+## Screenshots
+
+Follow the [illustrated M1–M2 walkthrough](screenshots/README.md) from signup through stock posting, corrections and staff access history.
+
 ## Run locally
 
 Use Node.js 24, npm and PostgreSQL. The prepared workspace uses a restricted login for the API and separate owner credentials for migrations. From the repository root:

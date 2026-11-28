@@ -1,0 +1,181 @@
+# PQERP screenshot walkthrough
+
+A single Northstar Stationery demonstration follows two SKUs from account creation through stock posting, reconciliation and staff offboarding. The records were entered through the local web interface in an isolated verification database. Dates on stock documents are business dates.
+
+## Account and setup
+
+### 01. Sign in
+
+Entry point for owners and provisioned staff.
+
+![Sign in](01-sign-in.png)
+
+### 02. Register the owner
+
+Mira creates a personal account with a demonstration email.
+
+![Register the owner](02-owner-registration.png)
+
+### 03. Create the organization
+
+Northstar starts with Main, INR and the Kolkata business time zone.
+
+![Create the organization](03-organization.png)
+
+### 04. Set up warehouses
+
+Showroom receives transfers. Overflow is an unused location for the closure example.
+
+![Set up warehouses](04-warehouses.png)
+
+### 05. Create the catalog
+
+Both products are stocked in individual units.
+
+![Create the catalog](05-catalog.png)
+
+## Receive, transfer and issue mugs
+
+### 06. Enter the delivery
+
+Seven blue mugs received at Main for INR 125 each.
+
+![Enter the delivery](06-receipt-entry.png)
+
+### 07. Save the receipt draft
+
+The delivery is saved and ready to post.
+
+![Save the receipt draft](07-receipt-draft.png)
+
+### 08. Post the receipt
+
+The document records its source and posting history.
+
+![Post the receipt](08-receipt-posted.png)
+
+### 09. Review the transfer draft
+
+Move three of the seven mugs from Main to Showroom.
+
+![Review the transfer draft](09-transfer-draft.png)
+
+### 10. Post the transfer
+
+One transfer document identifies both warehouse movements.
+
+![Post the transfer](10-transfer-posted.png)
+
+### 11. Verify Main
+
+Main has 4 mugs after the −3 movement.
+
+![Verify Main](11-transfer-source.png)
+
+### 12. Verify Showroom
+
+Showroom has 3 mugs after the +3 movement. Both links open the same transfer.
+
+![Verify Showroom](12-transfer-destination.png)
+
+### 13. Issue a display sample
+
+A one-unit issue removes a mug from Main for display.
+
+![Issue a display sample](13-issue-posted.png)
+
+### 14. Review a reversal
+
+The reversal applies to both transfer movements.
+
+![Review a reversal](14-transfer-reversal.png)
+
+### 15. Trace the correction
+
+Main has 6 mugs. The original transfer and its linked reversal remain visible.
+
+![Trace the correction](15-reversal-posted.png)
+
+## Notebook counts and corrections
+
+### 16. Review opening stock
+
+Enter 10 notebooks at INR 45 each against the approved opening record.
+
+![Review opening stock](16-opening-balance.png)
+
+### 17. Review the physical count
+
+Expected 10, observed 8, variance −2.
+
+![Review the physical count](17-count-review.png)
+
+### 18. Check the count cutoff
+
+An adjustment dated on the count day is refused. Main still has 8 notebooks.
+
+![Check the count cutoff](18-closed-date.png)
+
+### 19. Post on an open date
+
+The +1 correction on 13 November brings Main to 9 notebooks.
+
+![Post on an open date](19-adjustment-posted.png)
+
+### 20. Cancel a duplicate draft
+
+Cancellation retains the reason and creates no stock movement.
+
+![Cancel a duplicate draft](20-cancelled-draft.png)
+
+## Warehouse lifecycle
+
+### 21. Rename a location
+
+Name history records the change from Overflow to Annex.
+
+![Rename a location](21-warehouse-history.png)
+
+### 22. Deactivate the unused location
+
+Annex is retained in the inactive directory.
+
+![Deactivate the unused location](22-inactive-warehouse.png)
+
+### 23. Reactivate the location
+
+Annex is available again in the active directory.
+
+![Reactivate the location](23-reactivated-warehouse.png)
+
+## Staff provisioning and access history
+
+### 24. Create an Admin
+
+Mira creates Dev as an Admin. The Owner can change roles and open access history.
+
+![Create an Admin](24-owner-members.png)
+
+### 25. Activate a staff login
+
+Dev uses the one-time setup code and chooses a password to enter the existing organization. The code is masked.
+
+![Activate a staff login](25-staff-first-login.png)
+
+### 26. Delegate Operator onboarding
+
+Dev creates Nila as an Operator. This view shows the Admin’s staffing actions.
+
+![Delegate Operator onboarding](26-admin-members.png)
+
+### 27. Sign in as the Operator
+
+Nila reaches the existing workspace with routine inventory actions.
+
+![Sign in as the Operator](27-operator-workspace.png)
+
+### 28. Review staff access history
+
+The Owner can trace Nila’s creation, activation, promotion, demotion, password reset and removal.
+
+![Review staff access history](28-staff-history.png)
