@@ -31,7 +31,7 @@ Under **Members**, enter the employee’s name and a unique staff login. Owners 
 
 For a first login, choose **Set up staff password** on the sign-in page. Enter the staff login, the code and a new password. The employee enters their assigned organization directly. On later visits choose **Sign in** and use the same login and password. Codes expire after 24 hours. **Reset staff password** ends current sessions and issues a replacement code. **Remove access** disables the staff credentials while preserving the employee’s historical posting attribution.
 
-As Owner, open **Members → Access history** to review staffing actions, including changes affecting removed logins. Filter by staff or actor name or login. Times use the organization’s time zone. [Scope and permissions](docs/plan.md#staff-access-history)
+As Owner, open **Members → Access history** to review staffing actions, including changes affecting removed logins. Filter by staff or actor name or login. Times use the organization’s time zone. [Organization roles and permissions](docs/permissions.md) · [Staff history acceptance cases](docs/plan.md#staff-access-history)
 
 As Owner or Admin, use **Inventory → Stock controls** to review and post an opening balance, physical count or signed adjustment for the selected SKU and warehouse. For an opening, enter the approved source record reference and unit cost. A count closes that SKU and location through the selected date. To correct a posting, use **Reverse** on its movement and enter the reason. Reversing a transfer posts both legs together.
 

@@ -24,7 +24,7 @@ export function Transfers({ org, open, create, canCreate }: {
         {list.error && <p role="alert">{list.error.message}</p>}
         {list.data?.length === 0 && <p>No stock transfers yet.</p>}
         {list.data?.map((transfer) => (
-          <div className="row" key={transfer.id}>
+          <div className="row document-row" key={transfer.id}>
             <button className="link" onClick={() => open(transfer.id)}>
               {transfer.sku.code} · {transfer.quantity} {transfer.unit} · {transfer.source.name} → {transfer.destination.name}
             </button>
@@ -56,7 +56,7 @@ export function TransferForm({ org, items, skuId, warehouseId, existing, open, c
   return (
     <>
       <h1>{existing ? "Edit transfer draft" : "Transfer stock"}</h1>
-      <section className="panel">
+      <section className="panel document-form">
         <form onSubmit={(event) => {
           event.preventDefault();
           const data = fields(event.currentTarget);
@@ -66,18 +66,20 @@ export function TransferForm({ org, items, skuId, warehouseId, existing, open, c
             body: { ...data, quantity: Number(data.quantity), revision: existing?.revision },
           });
         }}>
-          <label>
-            From warehouse
-            <select name="sourceId" value={sourceId} onChange={(event) => setSourceId(event.target.value)} required>
-              {org.warehouses.filter(w => w.active).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
-            </select>
-          </label>
-          <label>
-            To warehouse
-            <select key={sourceId} name="destinationId" defaultValue={existing?.destinationId} required>
-              {org.warehouses.filter((w) => w.active && w.id !== sourceId).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
-            </select>
-          </label>
+          <div className="grid">
+            <label>
+              From warehouse
+              <select name="sourceId" value={sourceId} onChange={(event) => setSourceId(event.target.value)} required>
+                {org.warehouses.filter(w => w.active).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+              </select>
+            </label>
+            <label>
+              To warehouse
+              <select key={sourceId} name="destinationId" defaultValue={existing?.destinationId} required>
+                {org.warehouses.filter((w) => w.active && w.id !== sourceId).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+              </select>
+            </label>
+          </div>
           <label>
             SKU
             <select name="skuId" defaultValue={existing?.skuId ?? skuId} required>
@@ -153,7 +155,7 @@ export function TransferDetail({ manage, org, id, items, viewStock }: {
       <section className="panel">
         <h2>Audit history</h2>
         {transfer.events.map((event) => (
-          <div className="row" key={event.id}>
+          <div className="row audit-event" key={event.id}>
             <div>
               <strong>{event.action.endsWith(".cancelled") ? "Draft cancelled" : event.action === "transfer.posted" ? "Transfer posted" : event.action === "transfer.edited" ? "Draft edited" : "Draft created"}</strong>
               {event.changes?.map(({ field, before, after }) => (

@@ -65,6 +65,30 @@ test("move three of seven mugs and open the same transfer from either warehouse"
   await page.getByRole("button", { name: /MUG-BLUE.*Main.*Showroom/ }).click();
   await page.getByRole("button", { name: "Post transfer" }).click();
   await expect(page.locator(".status")).toHaveText("Posted");
+  const events = page.locator(".audit-event");
+  await expect(events).toHaveCount(2);
+  for (const width of [1280, 768, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const [created, posted] = await events.evaluateAll(rows => rows.map(row =>
+      Array.from(row.children, cell => {
+        const { x, y, right, bottom } = cell.getBoundingClientRect();
+        return { x, y, right, bottom };
+      })
+    ));
+    expect(posted.map(cell => cell.x)).toEqual(created.map(cell => cell.x));
+    for (const cells of [created, posted]) {
+      const [action, actor, timestamp] = cells;
+      if (width === 390) {
+        expect(actor.y).toBeGreaterThanOrEqual(action.bottom);
+        expect(timestamp.y).toBeGreaterThanOrEqual(actor.bottom);
+      } else {
+        expect(actor.x).toBeGreaterThan(action.right);
+        expect(timestamp.x).toBeGreaterThan(actor.right);
+      }
+      expect(timestamp.right).toBeLessThanOrEqual(width);
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.getByRole("button", { name: "Warehouses", exact: true }).click();
   await page.getByRole("button", { name: "Manage warehouse Showroom" }).click();
   const manage = page.getByRole("dialog", { name: "Manage warehouse" });

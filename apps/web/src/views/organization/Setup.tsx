@@ -96,7 +96,7 @@ export function Members({ org, isOwner, openHistory }: { org: string; isOwner: b
       <section className="panel">
         <h2>Organization members</h2>
         {list.data?.map((m) => (
-          <div className="row" key={m.userId}>
+          <div className="row member-row" key={m.userId}>
             <span>
               {m.user.name} · {m.user.staffCode ?? m.user.email}
             </span>

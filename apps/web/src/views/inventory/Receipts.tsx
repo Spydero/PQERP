@@ -31,8 +31,8 @@ export function ReceiptForm({
     day: "2-digit",
   }).format(new Date());
   return (
-    <section className="panel">
-      <h2>{existing ? "Edit draft" : "Receive stock"}</h2>
+    <section className="panel document-form">
+      {existing && <h1>Edit receipt draft</h1>}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -48,24 +48,26 @@ export function ReceiptForm({
           });
         }}
       >
-        <label>
-          Receiving warehouse
-          <select name="warehouseId" defaultValue={existing?.warehouseId ?? warehouseId} required>
-            {org.warehouses.filter(w => w.active).map(w => (
-              <option key={w.id} value={w.id}>{w.name}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          SKU
-          <select name="skuId" defaultValue={existing?.skuId || sku} required>
-            {items.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.code} · {s.product.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="grid">
+          <label>
+            Receiving warehouse
+            <select name="warehouseId" defaultValue={existing?.warehouseId ?? warehouseId} required>
+              {org.warehouses.filter(w => w.active).map(w => (
+                <option key={w.id} value={w.id}>{w.name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            SKU
+            <select name="skuId" defaultValue={existing?.skuId || sku} required>
+              {items.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.code} · {s.product.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <div className="grid">
           <label>
             Quantity (each)
@@ -91,20 +93,22 @@ export function ReceiptForm({
             <small>Exclude recoverable tax. Include attributable tax you cannot recover.</small>
           </label>
         </div>
-        <label>
-          Received date
-          <input
-            type="date"
-            name="received"
-            defaultValue={existing?.received.slice(0, 10) || date}
-            max={date}
-            required
-          />
-        </label>
-        <label>
-          Packing-slip reference (optional)
-          <input name="reference" defaultValue={existing?.reference} />
-        </label>
+        <div className="grid">
+          <label>
+            Received date
+            <input
+              type="date"
+              name="received"
+              defaultValue={existing?.received.slice(0, 10) || date}
+              max={date}
+              required
+            />
+          </label>
+          <label>
+            Packing-slip reference (optional)
+            <input name="reference" defaultValue={existing?.reference} />
+          </label>
+        </div>
         <button disabled={save.isPending}>Save draft</button>
       </form>
       <p role="alert">{save.error?.message}</p>
@@ -128,8 +132,9 @@ export function Receipts({
         <button onClick={create}>Receive stock</button>
       </div>
       <section className="panel">
+        {list.isPending && <p>Loading receipts…</p>}
         {list.data?.map((r) => (
-          <div className="row" key={r.id}>
+          <div className="row document-row" key={r.id}>
             <button className="link" onClick={() => open(r.id)}>
               {r.reference || r.id}
             </button>
@@ -238,7 +243,7 @@ export function ReceiptDetail({ manage,
       <section className="panel">
         <h2>Audit history</h2>
         {r.events.map((event) => (
-          <div className="row" key={event.id}>
+          <div className="row audit-event" key={event.id}>
             <div>
               <strong>
                 {event.action.endsWith(".cancelled") ? "Draft cancelled" : event.action === "receipt.edited"
@@ -254,7 +259,7 @@ export function ReceiptDetail({ manage,
               ))}
             </div>
             <span>{event.actor.name}</span>
-            <time>
+            <time dateTime={event.at}>
               {new Date(event.at).toLocaleString(undefined, {
                 timeZone: org.timezone,
                 timeZoneName: "short",

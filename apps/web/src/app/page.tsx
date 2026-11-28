@@ -3,9 +3,9 @@ import { useState } from "react";
 import {
   QueryClient,
   QueryClientProvider,
-  useQueryClient,
+  useMutation,
 } from "@tanstack/react-query";
-import { useRead, useWrite, type Membership, type Sku } from "../lib/api";
+import { api, useRead, type Membership, type Sku } from "../lib/api";
 import { SignIn } from "../views/auth/SignIn";
 import { AccessHistory } from "../views/organization/AccessHistory";
 import { Setup, Members } from "../views/organization/Setup";
@@ -192,10 +192,12 @@ function WorkspaceLoadError({ error, retry }: { error: Error; retry: () => void 
   </main>;
 }
 function SessionWorkspace({ name, userId, staff }: { name: string; userId: string; staff: boolean }) {
-  const cache = useQueryClient();
   const list = useRead<Membership[]>("organizations");
   const [choice, setChoice] = useState("");
-  const logout = useWrite("", () => cache.clear());
+  const logout = useMutation({
+    mutationFn: () => api("auth/sign-out", "", "POST"),
+    onSuccess: () => window.location.reload(),
+  });
   const member =
     list.data?.find((m) => m.organization.id === choice) ?? list.data?.[0];
   return (
@@ -228,7 +230,8 @@ function SessionWorkspace({ name, userId, staff }: { name: string; userId: strin
         </details>
         <button
           className="secondary"
-          onClick={() => logout.mutate({ path: "auth/sign-out" })}
+          disabled={logout.isPending}
+          onClick={() => logout.mutate()}
         >
           Sign out
         </button>

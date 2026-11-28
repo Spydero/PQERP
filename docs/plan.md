@@ -1,6 +1,6 @@
 # PQERP central project plan
 
-**Status** — M1 and M2 are implemented locally. M2 covers immediate transfers, reversible warehouse closure, delegated Operator staffing and stock corrections. See the [role matrix](#delegated-operator-access), [stock-control rules](#m2-warehouse-control-rules) and [verification log](#test-run-log). An [M2 staffing follow-up](#company-managed-staff-accounts) is implemented locally. The [staff access history view](#staff-access-history) is implemented and verified locally. M3 introduces purchasing, sales and reservations. Pilot acceptance and production deployment remain open.
+**Status** — M1 and M2 are implemented locally. M2 covers immediate transfers, reversible warehouse closure, delegated Operator staffing and stock corrections. See the [role and controls matrix](permissions.md), [stock-control rules](#m2-warehouse-control-rules) and [verification log](#test-run-log). An [M2 staffing follow-up](#company-managed-staff-accounts) is implemented locally. The [staff access history view](#staff-access-history) is implemented and verified locally. M3 introduces purchasing, sales and reservations. Pilot acceptance and production deployment remain open.
 
 ## 1. Product direction
 
@@ -73,12 +73,7 @@ Owners and Admins create additional warehouses under **Warehouses**. Owners, Adm
 
 **Implemented locally · 28 Nov 2026.** Keep the three existing roles. Use SAP Business One’s direct user setup as the onboarding reference. PQERP delegates routine staffing and reserves Admin appointments for Owners. PQERP grants the following rights within each organization. The [vendor comparison](#staff-administration-research) records the alternatives considered.
 
-| Members action | Owner | Admin | Operator |
-|---|---|---|---|
-| Create an Operator account or remove an Operator’s access | Yes | Yes | No |
-| Add an Admin, promote an Operator, demote an Admin or remove an Admin’s access | Yes | No | No |
-| Read staff access history | Yes | No | No |
-| Change or remove the Owner through Members | No | No | No |
+See the [organization roles and permissions matrix](permissions.md) for staffing, inventory and warehouse actions.
 
 In **Members**, an Admin creates a named Operator account. Show removal only for Operator memberships. The API must enforce the same rules on direct requests and check both the acting member and the target’s current membership inside the write transaction. Removing access affects only the selected organization. Commit the membership change and its audit event together, identifying the organization, actor, affected user, action and time.
 
@@ -325,7 +320,7 @@ The [inventory standards and verification guide (PDF)](../output/pdf/pqerp-inven
 | Opening balances, adjustment reasons, transfer lifecycle, and backdating | Implemented the opening, count cutoff, reasoned adjustment and reversal rules in the M2 warehouse-control table. |
 | Staff access history (implemented locally) | Only the organization’s Owner may read staff access history. See the [view and API acceptance cases](#staff-access-history). |
 | Staff onboarding (implemented locally) | Managers provision a company login and hand over a one-time setup code. See [company-managed staff accounts](#company-managed-staff-accounts). |
-| Admin management of Operators (implemented) | Delegate organization-scoped Operator onboarding and offboarding to Admins. Owners retain authority over Admin appointments and revocations. See the [approved permission matrix and acceptance cases](#delegated-operator-access). |
+| Admin management of Operators (implemented) | Delegate organization-scoped Operator onboarding and offboarding to Admins. Owners retain authority over Admin appointments and revocations. See the [staffing acceptance cases](#delegated-operator-access). |
 | Warehouse closure permission (implemented) | Owner and Admin share the warehouse status grant. Deactivation checks each SKU balance, open drafts and the last active warehouse. Reactivate before posting a correction. |
 | Bundle assembly versus fulfillment from components | Decide before bundle work in M3 |
 | Currency, cash accounts, payment timing, and accounting scope | Receipt costs use the organization currency and up to four decimal places. Resolve cash and accounting scope before M4. |
@@ -403,3 +398,9 @@ Start each chat with this plan, the relevant milestone, and the intended outcome
 - Members now clears the creation form after success and displays the setup code only while its recipient is in the current member list. The browser test removed the member, checked that the code panel disappeared and verified the Owner could still read the removal event.
 - The receipt form now shows the receiving warehouse on creation and draft edit. The browser test opened Receipts with Main selected, chose Showroom, edited the draft cost twice, posted and verified 10 units at Showroom. The separate transfer test verified seven mugs split four and three, with both signed movements opening the same transfer even after Showroom was renamed.
 - Startup reads now have a 15-second timeout and the session and organization loading screens offer a retry on failure. Browser tests recovered from an HTML 502 response and a stalled session request. The local development session endpoint also returned HTTP 200. These simulations establish recovery behavior. The cause of the earlier intermittent loading incident is still unconfirmed.
+
+- Reproduced a same-tab session bug on localhost:3000. After signing out, the API accepted the next login while the browser stayed on the sign-in form. Successful sign-out now reloads the workspace to start a fresh client session. Verified signup, sign-out and sign-in on the development server with a disposable account. All three isolated workspace browser tests passed, including switching to a second new Owner in the same tab. API and web TypeScript checks passed.
+
+- Reviewed Inventory, Catalog, Receipts, Issues, Transfers, Warehouses and Members in Chromium at 1280px and 390px with isolated records. Removed the duplicate Receive stock title, aligned adjacent fields when help text wraps, grouped related warehouse and document fields, and constrained the three stock-entry forms to a readable width. Verified equal quantity and cost input heights, desktop alignment, phone stacking and no page-wide horizontal overflow on those screens. All nine browser workflows, TypeScript checks and the production build passed.
+
+- Corrected column drift in populated audit histories and workspace lists. The receipt, issue and transfer histories now align event, actor and time across rows and stack them on phones. Measured populated Catalog, Members, Receipts, Issues and Transfers rows in Chromium at 1280, 768 and 390 pixels and visually inspected the transfer audit panel. Added column and stacking assertions to the seven-mug transfer walkthrough. All nine browser workflows, TypeScript checks and the production build passed.

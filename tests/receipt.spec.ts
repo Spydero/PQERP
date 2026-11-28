@@ -35,6 +35,17 @@ test("receive, trace and protect a posted delivery", async ({
   await expect(page.getByRole("listitem").filter({hasText:"Showroom"})).toBeVisible();
   await page.getByRole("button",{name:"Receipts",exact:true}).click();
   await page.getByRole("button", { name: "Receive stock" }).click();
+  await expect(page.getByRole("heading", {name:"Receive stock", exact:true})).toHaveCount(1);
+  const quantity = page.getByLabel("Quantity (each)");
+  const cost = page.getByLabel("Unit inventory cost");
+  const desktop = page.viewportSize()!;
+  const quantityBox = (await quantity.boundingBox())!;
+  const costBox = (await cost.boundingBox())!;
+  expect(quantityBox.y).toBe(costBox.y);
+  expect(quantityBox.height).toBe(costBox.height);
+  await page.setViewportSize({width:390, height:844});
+  expect((await cost.boundingBox())!.y).toBeGreaterThan((await quantity.boundingBox())!.y + quantityBox.height);
+  await page.setViewportSize(desktop);
   const destination = page.getByRole("combobox",{name:"Receiving warehouse"});
   await expect(destination.locator("option:checked")).toHaveText("Main");
   await destination.selectOption({label:"Showroom"});
