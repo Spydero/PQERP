@@ -188,3 +188,30 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; min-width
 
 .role-choice {display:flex;align-items:center;gap:.6rem}
 .role-choice input[type=checkbox] {width:1.1rem;min-height:0;height:1.1rem}
+
+.access-workspace { max-width: 980px; }
+.access-sections { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 18px; }
+.access-sections button { background: transparent; color: var(--muted); border-color: transparent; }
+.access-sections button:hover { background: white; color: var(--ink); }
+.access-sections button[aria-pressed="true"] { color: #155748; background: var(--active); border-color: #9acbbd; }
+.access-content > label { max-width: 32rem; margin-bottom: 16px; }
+.access-content form fieldset { border-top: 1px solid var(--line); padding-block: 8px; gap: 8px; }
+.access-content form legend { font-weight: 650; padding-right: 8px; }
+.access-member + .access-member { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px; }
+.access-member-row, .access-assignment { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.access-member-row { justify-content: space-between; }
+.access-identity { min-width: 0; overflow-wrap: anywhere; }
+.access-identity h2 { margin-bottom: 2px; }
+.access-identity small { color: var(--muted); }
+.access-owner { background: #eef3f3; padding: 3px 12px; border-radius: 12px; font-weight: 600; }
+.access-assignment { align-items: end; max-width: 100%; }
+.access-assignment select { width: 13rem; max-width: 100%; }
+.access-content details > summary { color: #155748; padding-block: 6px; }
+.access-content details > summary::before { content: ""; width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.access-content details[open] > summary::before { transform: rotate(45deg); }
+.access-member details { margin-top: 10px; }
+@media (max-width: 540px) {
+  .access-sections { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .access-sections button { justify-content: flex-start; }
+  .access-assignment { width: 100%; }
+}

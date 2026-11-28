@@ -43,8 +43,23 @@ test("owner assigns a bookkeeper, reviews a transfer and matches the evidence", 
       })
     ).json();
     const headers = { "X-Organization": org.id };
-    await createOperator(owner, worker, headers);
     await page.goto("/");
+    await button("Roles & approvals").click();
+    const ownerRow = page.getByRole("group", {name:"Finance owner"});
+    await expect(ownerRow.getByText("Owner", {exact:true})).toBeVisible();
+    await expect(ownerRow.getByRole("combobox")).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("button",{name:"Members",exact:true})).toHaveAttribute("aria-pressed","true");
+    await shot("51-owner-access.png");
+    const desktop = page.viewportSize()!;
+    await page.setViewportSize({width:390,height:844});
+    await ownerRow.getByText("Effective access preview").focus();
+    await page.keyboard.press("Enter");
+    await expect(ownerRow.getByText(/Organisation ownership/)).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await shot("51a-owner-access-mobile.png");
+    await page.setViewportSize(desktop);
+    await createOperator(owner, worker, headers);
+    await page.reload();
     await button("Roles & approvals").click();
     await button("Roles").click();
     await page.getByLabel("Role name").fill("Bookkeeper");

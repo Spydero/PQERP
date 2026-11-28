@@ -8,6 +8,7 @@ const paths = {
   Transfers: "M3 7h17l-4-4m5 14H4l4 4m12-14-4 4M4 17l4-4",
   Warehouses: "M3 21V9l9-6 9 6v12H3Zm4 0V11h10v10M7 15h10M7 18h10",
   Members: "M15 21v-2a5 5 0 0 0-10 0v2m5-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-8a4 4 0 0 1 0 8m1 3a5 5 0 0 1 3 5",
+  Access: "m12 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6l8-3Zm-4 9 3 3 5-6",
   Back: "M20 12H4m6-6-6 6 6 6",
   Plus: "M12 5v14M5 12h14",
   Forward: "M4 12h16m-6-6 6 6-6 6",

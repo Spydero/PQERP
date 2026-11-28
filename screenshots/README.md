@@ -321,3 +321,9 @@ In a fresh verification organisation the Owner assigned a Bookkeeper, enabled a 
 Enter receipt reference **RCPT-200**, payment date **11 April 2020**, account **Cash**, and allocate **₹200** to the **₹525** invoice. Saving preserves the posted balance. Posting leaves **₹325** outstanding. Open the invoice to see the applied amount under Related documents and select Download PDF for the issued ₹525 copy.
 
 ![Customer receipt showing the remaining balance before posting](50-receipt-preview.png)
+
+### 51. Review member access
+
+The selected section and workspace are highlighted. The Owner appears with a fixed role label. Expand **Effective access preview** to inspect permissions. Staff with editable roles have a selector and an assignment action.
+
+[Desktop member list](51-owner-access.png) · [Mobile access preview](51a-owner-access-mobile.png)

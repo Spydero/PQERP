@@ -139,7 +139,7 @@ function Workspace({ membership }: { membership: Membership }) {
             <Icon name={t} />{t}
           </button>
         ))}
-        {membership.role==="Owner" && <button onClick={()=>setTab("Roles & approvals")}>Roles &amp; approvals</button>}
+        {membership.role==="Owner" && <button aria-current={tab==="Roles & approvals"?"page":undefined} onClick={()=>setTab("Roles & approvals")}><Icon name="Access"/>Roles &amp; approvals</button>}
         {may("finance.view") && <strong className="navtitle">Finance</strong>}
         {may("finance.view") && (["Billing","Cash & Bank","Cash Flow"] as const).map(t=><button key={t} aria-current={tab===t?"page":undefined} onClick={()=>{setFinanceId("");setTab(t)}}>{t}</button>)}
         </nav>

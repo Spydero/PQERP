@@ -655,3 +655,7 @@ On an isolated invoice with ₹244.95 outstanding, typing `.01` in the customer 
 The browser regression failed on the missing preview before the fix and passed afterward. Receipt **RCPT-PAISE** previewed and posted ₹244.94 outstanding. The document API returned a ₹0.01 allocation and draft-created and posted events. The payment-day cash report returned ₹0.01 inflow. A direct database join showed ₹0.01 applied to **TEST-MUG-000001**, one ₹0.01 Cash entry and one posting event. The downloaded paid and mixed-rate PDFs still showed their issued totals of ₹525.00 and ₹123.98.
 
 Full isolated regression results were 52 API, 10 database and 17 browser tests passed. TypeScript checks passed.
+
+### Roles & approvals readability
+
+The pilot Owner screen showed four visually identical section controls, a disabled full-width Owner selector and a disclosure without a visible indicator. Added selected-section and sidebar states, a read-only Owner badge, member identification and a disclosure chevron. The isolated browser walkthrough verified keyboard expansion and a 390-pixel layout, then assigned a named role, approved a transfer and matched its evidence. TypeScript checks passed.
