@@ -114,6 +114,8 @@ Apply these additional grants after the Finance migrations when using the restri
 GRANT SELECT, INSERT, UPDATE ON "FinanceProfile", "FinanceDocument" TO pqerp_app;
 GRANT SELECT, INSERT, UPDATE ON "AccessRole", "CashMatch" TO pqerp_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON "FinanceReview" TO pqerp_app;
+GRANT SELECT ON "ValuationAdjustment" TO pqerp_app;
+GRANT SELECT, INSERT ON "ValuationClose" TO pqerp_app;
 GRANT SELECT, INSERT ON "FinancePortion", "CashEntry", "TaxCode" TO pqerp_app;
 ```
 

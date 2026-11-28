@@ -18,7 +18,15 @@ import { date, document, profile, taxCode } from "./input";
 import { attemptDispatch, post, prepare, resolveDispatch } from "./posting";
 import { dec } from "./tax";
 
+import { valuation, selection, finalisation, portionImpact } from "../valuation/report";
 const router = Router();
+router.get("/valuation", scoped("valuationView", (ctx,r) => valuation(ctx,selection.parse(r.query))));
+router.get("/valuation/portions/:id", scoped("valuationView", (ctx,r) => portionImpact(ctx,selection.parse(r.query),label.parse(r.params.id))));
+router.get("/valuation/export", scoped("valuationView", (ctx,r) => valuation(ctx,selection.parse(r.query))));
+router.post("/valuation/close", scoped("valuationClose", (ctx,r) => {
+  const input=finalisation.parse(r.body);
+  return valuation(ctx,input,input.version);
+}));
 router.get(
   "/linked/:id",
   scoped("view", (c, r) => linkedDocuments(c, label.parse(r.params.id))),

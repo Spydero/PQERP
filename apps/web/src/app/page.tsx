@@ -29,7 +29,8 @@ import { Purchasing, OrderDetail } from "../views/purchasing/Purchasing";
 
 import { Roles } from "../views/organization/Roles";
 import { Finance } from "../views/finance/Finance";
-type Tab = "Roles & approvals" | "Billing" | "Cash & Bank" | "Cash Flow" | "Sales" | "Sales order" | "Purchasing" | "Order" | "Access history" | "Transfers" | "Transfer" | "New transfer" | "Warehouses" |
+import { Valuation } from "../views/finance/Valuation";
+type Tab = "Inventory at cost" | "Roles & approvals" | "Billing" | "Cash & Bank" | "Cash Flow" | "Sales" | "Sales order" | "Purchasing" | "Order" | "Access history" | "Transfers" | "Transfer" | "New transfer" | "Warehouses" |
   "Inventory" | "Catalog" | "Receipts" | "Members" | "Receive" | "Receipt" | "Issues" | "Issue" | "New issue";
 function Workspace({ membership }: { membership: Membership }) {
   const org = membership.organization;
@@ -37,6 +38,7 @@ function Workspace({ membership }: { membership: Membership }) {
   const manage = membership.role !== "Operator";
   const rights = membership.accessRole?.rights;
   const may = (right:string) => !rights || rights.includes(right);
+  const valuationView=rights ? rights.includes("finance.valuationView") || rights.includes("finance.valuationClose") : manage;
   const home: Tab = may("inventory.view") ? "Inventory" : may("finance.view") ? "Billing" :
     may("sales.view") ? "Sales" : may("purchasing.view") ? "Purchasing" : "Catalog";
   const catalog = useRead<Sku[]>("catalog/skus", org.id, may("catalog.view"));
@@ -47,6 +49,7 @@ function Workspace({ membership }: { membership: Membership }) {
   const [focus, setFocus] = useState({line:"",delivery:""});
   const [receipt, setReceipt] = useState("");
   const [transfer, setTransfer] = useState("");
+  const [valuationEntry,setValuationEntry]=useState("");
   const [issue, setIssue] = useState("");
   const [selectedWarehouse, selectWarehouse] = useState(entryOrg.warehouses[0].id);
   const warehouse = org.warehouses.find((w) => w.id === selectedWarehouse)?.id ?? org.warehouses[0].id;
@@ -142,6 +145,7 @@ function Workspace({ membership }: { membership: Membership }) {
         {membership.role==="Owner" && <button aria-current={tab==="Roles & approvals"?"page":undefined} onClick={()=>setTab("Roles & approvals")}><Icon name="Access"/>Roles &amp; approvals</button>}
         {may("finance.view") && <strong className="navtitle">Finance</strong>}
         {may("finance.view") && (["Billing","Cash & Bank","Cash Flow"] as const).map(t=><button key={t} aria-current={tab===t?"page":undefined} onClick={()=>{setFinanceId("");setTab(t)}}>{t}</button>)}
+        {valuationView && <button aria-current={tab==="Inventory at cost"?"page":undefined} onClick={()=>setTab("Inventory at cost")}>Valuation &amp; margin</button>}
         </nav>
         <div className="location">
           <Icon name="Warehouses" />
@@ -160,7 +164,7 @@ function Workspace({ membership }: { membership: Membership }) {
             {tab === "Inventory" && (
               <Inventory key={JSON.stringify([sku, warehouse, cutoff])}
                 manage={manage || !!rights?.includes("inventory.stockControl")}
-                org={org}
+                org={org} initialEntry={valuationEntry}
                 items={items}
                 sku={sku}
                 select={select}
@@ -181,6 +185,8 @@ function Workspace({ membership }: { membership: Membership }) {
             {tab === "Catalog" && may("catalog.view") && (
               <Catalog org={org.id} items={items} open={stock} />
             )}
+            {tab==="Inventory at cost" && valuationView && <Valuation org={org} canViewStock={may("inventory.view")} canClose={rights?rights.includes("finance.valuationClose"):manage}
+              openSource={(kind,id,skuId,warehouseId)=>{if(kind==="Entry" && skuId){setValuationEntry(id);setCutoff("");stock(skuId,warehouseId)} if(kind==="Finance")openFinance(id); if(kind==="Receipt")open(id); if(kind==="Issue")openIssue(id); if(kind==="Transfer")openTransfer(id)}}/>}
             {["Billing","Cash & Bank","Cash Flow"].includes(tab) && <Finance key={tab} org={org} area={tab} manage={manage} owner={membership.role==="Owner"} rights={rights} items={items} selected={financeId} select={setFinanceId} openSale={openSale} openReceipt={open}/>}
             {tab === "Sales" && <Sales org={org} items={items} open={openSale}/>}
             {tab === "Sales order" && <SaleDetail key={order} org={org} id={order} manage={manage || !!rights?.includes("sales.salesApproval")} openIssue={openIssue} openInvoice={openFinance}/>}

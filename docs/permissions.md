@@ -6,6 +6,8 @@ Use this matrix when assigning staff roles or testing access. Each grant applies
 |---|:---:|:---:|:---:|
 | View inventory balances, movements, source documents and stock control history | Yes | Yes | Yes |
 | View Billing, outstanding balances, invoice prints, receipt matching, Cash & Bank, Cash Flow and source records | Yes | Yes | Yes |
+| View and export management inventory cost and margin | Yes | Yes | No |
+| Finalise organisation valuation through a date | Yes | Yes | No |
 | Prepare Finance drafts and select reserved quantities for a dispatch invoice | Yes | Yes | Yes |
 | Configure invoicing, seller registrations, tax codes, SKU classification, price and rounding defaults | Yes | Yes | No |
 | Activate live invoices or change a live invoice series or cutover | Yes | No | No |
@@ -78,3 +80,5 @@ The visual editor and role copying follow familiar accounting workflows. [Zoho B
 The Owner manages named roles under **Roles & approvals**. Copy Operator, the delegable actions from Admin, or an existing named role. Select view access for each business area where the role has actions. A named role may post customer receipts or reconcile evidence when explicitly granted. Built-in Owner and Admin retain refund and supplier-payment posting and review. Only the Owner manages named-role staff access and live activation, series or cutover. Changes take effect at the next API request, including in an existing session.
 
 Staffed organisations need an independent Owner/Admin for supplier payments and refunds. The Owner may extend review to transfers at or above an amount in organisation currency. Sole-owner self-posting requires the enabled rule and exactly one member. The audit records use of the exception. JSON role export/import remains a future portability feature.
+
+**M5 valuation.** Custom roles can grant `finance.valuationView` for report, source allocation and export access, or `finance.valuationClose` for preview and sign-off. Both require Finance workspace access. Close authority includes reading its preview. The API rechecks membership and effective permissions on every read, export and close retry.

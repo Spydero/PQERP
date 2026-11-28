@@ -2,7 +2,7 @@ import { useState } from "react";
 import { EntryForm, EntryHistory, allEntryNames, entryNames } from "./StockControls";
 import { issueReasons, useRead, type Stock, type Org, type Sku } from "../../lib/api";
 export function Inventory({
-  org, manage,
+  org, manage, initialEntry,
   items,
   sku,
   select,
@@ -18,7 +18,7 @@ export function Inventory({
   cutoff,
   setCutoff,
 }: {
-  org: Org; manage: boolean;
+  org: Org; manage: boolean; initialEntry?:string;
   items: Sku[];
   sku: string;
   select: (id: string) => void;
@@ -36,7 +36,7 @@ export function Inventory({
 }) {
   const warehouse = org.warehouses.find((w) => w.id === warehouseId) ?? org.warehouses[0];
   const [form, setForm] = useState<{ kind: keyof typeof entryNames; movement?: Stock["movements"][number] }>();
-  const [entryId, setEntryId] = useState("");
+  const [entryId, setEntryId] = useState(initialEntry ?? "");
   const query = new URLSearchParams({
     skuId: sku,
     warehouseId: warehouse.id,

@@ -6,6 +6,7 @@ datasource db {
   url = env("DATABASE_URL")
 }
 model User {
+  valuationCloses ValuationClose[]
   id String @id
   email String @unique
   name String
@@ -62,6 +63,7 @@ enum Role {
   Operator
 }
 model Organization {
+  valuationCloses ValuationClose[]
   accessRoles AccessRole[]
   allowSoleOwner Boolean @default(true)
   transferReviewAmount Decimal? @db.Decimal(32,2)
@@ -132,6 +134,7 @@ model Sku {
   @@unique([orgId,id])
 }
 model Receipt {
+  valuationAdjustments ValuationAdjustment[]
   purchase PurchaseReceipt?
   id String @id @default(cuid())
   orgId String
@@ -241,6 +244,7 @@ model StockEntry {
   @@index([orgId,warehouseId,skuId,kind,effective])
 }
 model Movement {
+  postingOrder Decimal? @default(dbgenerated("valuation_posting_order()")) @db.Decimal(20,0)
   returns GoodsReturn[]
   entryId String?
   entry StockEntry? @relation(fields:[entryId],references:[id],onDelete:Restrict)
@@ -490,6 +494,7 @@ model TaxCode {
   @@unique([orgId,registration,classification,code,effective])
 }
 model FinanceDocument {
+  valuationAdjustments ValuationAdjustment[]
   review FinanceReview?
   reconciliation CashMatch?
   order SalesOrder? @relation(fields:[orgId,orderId],references:[orgId,id],onDelete:NoAction,onUpdate:NoAction)
@@ -531,6 +536,7 @@ model FinanceDocument {
   @@index([orgId,orderId])
 }
 model FinancePortion {
+  valuationAdjustment ValuationAdjustment?
   id String @id @default(cuid())
   orgId String
   documentId String
@@ -584,4 +590,30 @@ model CashMatch {
   revision Int @default(1)
   @@unique([orgId,documentId])
   @@unique([orgId,statementRef])
+}
+
+model ValuationClose {
+  organization Organization @relation(fields:[orgId],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  closer User @relation(fields:[closedBy],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  orgId String
+  through DateTime @db.Date
+  evidenceAt DateTime
+  closedAt DateTime @default(now())
+  closedBy String
+  report Json
+  @@id([orgId, through])
+}
+
+model ValuationAdjustment {
+  portion FinancePortion @relation(fields:[portionId],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  receipt Receipt @relation(fields:[orgId,receiptId],references:[orgId,id],onDelete:NoAction,onUpdate:NoAction)
+  document FinanceDocument @relation(fields:[orgId,documentId],references:[orgId,id],onDelete:NoAction,onUpdate:NoAction)
+  portionId String @id
+  orgId String
+  receiptId String
+  documentId String
+  effective DateTime @db.Date
+  postedAt DateTime
+  difference Decimal? @db.Decimal(38,4)
+  @@index([orgId,postedAt],map:"ValuationAdjustment_org_posted")
 }

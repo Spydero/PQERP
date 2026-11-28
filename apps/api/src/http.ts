@@ -22,10 +22,10 @@ export type Context = {
   role: Role;
   customRights?: string[];
 };
-type Permission = "receiptPost" | "reconcile" | "financePost" | "returnApproval" | "salesApproval" | "purchaseApproval" | "staffHistory" | "view" | "catalog" | "draft" | "post" | "members" | "stockControl" | "warehouseStatus" | "assignRoles" | "warehouses";
+type Permission = "valuationView" | "valuationClose" | "receiptPost" | "reconcile" | "financePost" | "returnApproval" | "salesApproval" | "purchaseApproval" | "staffHistory" | "view" | "catalog" | "draft" | "post" | "members" | "stockControl" | "warehouseStatus" | "assignRoles" | "warehouses";
 export const grants: Record<Role, readonly Permission[]> = {
-  Owner: ["receiptPost","reconcile","financePost","returnApproval","salesApproval","purchaseApproval", "staffHistory", "view", "catalog", "draft", "post", "members", "assignRoles", "stockControl", "warehouseStatus", "warehouses"],
-  Admin: ["receiptPost","reconcile","financePost","returnApproval","salesApproval","purchaseApproval", "view", "catalog", "draft", "post", "members", "stockControl", "warehouseStatus", "warehouses"],
+  Owner: ["valuationView","valuationClose","receiptPost","reconcile","financePost","returnApproval","salesApproval","purchaseApproval", "staffHistory", "view", "catalog", "draft", "post", "members", "assignRoles", "stockControl", "warehouseStatus", "warehouses"],
+  Admin: ["valuationView","valuationClose","receiptPost","reconcile","financePost","returnApproval","salesApproval","purchaseApproval", "view", "catalog", "draft", "post", "members", "stockControl", "warehouseStatus", "warehouses"],
   Operator: ["view", "catalog", "draft", "post"],
 };
 
@@ -39,7 +39,8 @@ export function scoped<T>(
   return async (req, res) => {
     const userId: string = res.locals.userId;
     const orgId = label.parse(req.get("X-Organization"));
-    const result = await db.$transaction(async (tx) => {
+    const valuation = permission === "valuationView" || permission === "valuationClose";
+    const run = () => db.$transaction(async (tx) => {
       const [member] = await tx.$queryRaw<
         { role: Role; accessRoleId: string | null }[]
       >`SELECT role, "accessRoleId" FROM "Member" WHERE "orgId" = ${orgId} AND "userId" = ${userId} FOR SHARE`;
@@ -48,7 +49,7 @@ export function scoped<T>(
         : undefined;
       const module = req.baseUrl.split("/").at(-1);
       const permitted = member?.accessRoleId
-        ? custom?.rights.includes(module + "." + permission)
+        ? (custom?.rights.includes(module + "." + permission) || (permission==="valuationView" && custom?.rights.includes("finance.valuationClose")))
         : member && grants[member.role].includes(permission);
       if (!permitted) {
         console.warn(
@@ -63,7 +64,13 @@ export function scoped<T>(
         throw new Problem(403, "Access denied for this organization.");
       }
       return action({ tx, orgId, userId, role: member.role, customRights: custom?.rights }, req);
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout });
+    }, { isolationLevel: valuation ? Prisma.TransactionIsolationLevel.Serializable : Prisma.TransactionIsolationLevel.ReadCommitted, timeout });
+    let result;
+    for (let attempt = 0; ; attempt++) {
+      try { result = await run(); break; } catch (error) {
+        if (!valuation || attempt >= 3 || !(error instanceof Prisma.PrismaClientKnownRequestError) || !["P2034","P2002"].includes(error.code)) throw error;
+      }
+    }
     res.set("Cache-Control", "no-store").json(result instanceof AfterCommit ? await result.run() : result);
   };
 }

@@ -19,6 +19,8 @@ export const roleRights: Record<string, string> = {
   "returns.view": "View returns",
   "returns.returnApproval": "Authorise returns",
   "returns.post": "Post physical returns",
+  "finance.valuationView": "View inventory at cost and margin",
+  "finance.valuationClose": "Review and close inventory valuation",
   "finance.view": "View billing and cash records",
   "finance.draft": "Prepare Finance drafts",
   "finance.receiptPost": "Post customer receipts",
