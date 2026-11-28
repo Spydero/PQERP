@@ -45,7 +45,7 @@ export function movements(
       reversal: { select: { entryId: true } },
       transfer: { select: { transferred: true } },
       receipt: {
-        select: { received: true, reference: true, unit: true, postedAt: true },
+        select: { purchase: true, received: true, reference: true, unit: true, postedAt: true },
       },
       issue: { select: { issued: true, reason: true, unit: true, postedAt: true } },
     },
@@ -110,10 +110,10 @@ export async function requireActive({ tx, orgId }: Context, ids: string[]) {
 }
 
 // Caller holds the stock lock for this warehouse and SKU.
-export async function checkCutoff({ tx, orgId }: Context, warehouseId: string, skuId: string, date: Date) {
+export async function checkCutoff({ tx, orgId }: Context, warehouseId: string, skuId: string, date: Date, reviewedCountId?: string) {
   const base = { orgId, warehouseId, skuId };
   const barrier = await tx.stockEntry.findFirst({
-    where: { ...base, OR: [
+    where: { ...base, NOT: reviewedCountId ? { id: reviewedCountId, kind: "COUNT", effective: date } : undefined, OR: [
       { kind: "COUNT", effective: { gte: date } },
       { kind: "OPENING", effective: { gt: date } },
     ] }, orderBy: { effective: "asc" },

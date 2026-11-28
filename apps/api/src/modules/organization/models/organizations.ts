@@ -135,6 +135,9 @@ export async function warehouseStatus(ctx: Context, id: string, active: boolean)
   if (!active) {
     if (await tx.warehouse.count({ where: { orgId, active: true } }) <= 1)
       throw new Problem(409, "Keep at least one active warehouse.");
+    const open = await tx.$queryRaw<{id:string}[]>`SELECT o.id FROM "PurchaseOrder" o JOIN "PurchaseLine" l ON l."orderId"=o.id
+      WHERE o."orgId"=${orgId} AND o."warehouseId"=${id} AND l.ordered-l.cancelled>l.received LIMIT 1`;
+    if (open.length) throw new Problem(409,"Receive or cancel outstanding purchase order quantities first.");
     const draft = { orgId, postedAt: null, cancelledAt: null };
     if (await tx.receipt.count({ where: { ...draft, warehouseId: id } }) ||
         await tx.issue.count({ where: { ...draft, warehouseId: id } }) ||

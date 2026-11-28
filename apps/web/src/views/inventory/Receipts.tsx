@@ -150,13 +150,14 @@ export function Receipts({
     </>
   );
 }
-export function ReceiptDetail({ manage,
+export function ReceiptDetail({ manage, openOrder,
   org,
   id,
   items,
   viewStock,
 }: {
   manage: boolean;
+  openOrder:(id:string,line:string,delivery:string)=>void;
   org: Org;
   id: string;
   items: Sku[];
@@ -202,6 +203,9 @@ export function ReceiptDetail({ manage,
             </div>
           ))}
         </dl>
+        {r.purchase && <p><button className="link" onClick={()=>openOrder(r.purchase!.orderId,r.purchase!.lineId,r.purchase!.deliveryId)}>
+          View delivery {r.purchase.delivery.reference || r.purchase.deliveryId} · Order line {r.purchase.line.position}
+        </button></p>}
         {r.cancelledAt || r.postedAt ? (
           <button className="secondary" onClick={() => viewStock(r.skuId, r.warehouseId)}>
             View stock movements

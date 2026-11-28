@@ -24,7 +24,9 @@ import { Transfers, TransferDetail, TransferForm } from "../views/inventory/Tran
 
 import { Icon, type IconName } from "../views/workspace/Icon";
 
-type Tab = "Access history" | "Transfers" | "Transfer" | "New transfer" | "Warehouses" |
+import { Purchasing, OrderDetail } from "../views/purchasing/Purchasing";
+
+type Tab = "Purchasing" | "Order" | "Access history" | "Transfers" | "Transfer" | "New transfer" | "Warehouses" |
   "Inventory" | "Catalog" | "Receipts" | "Members" | "Receive" | "Receipt" | "Issues" | "Issue" | "New issue";
 function Workspace({ membership }: { membership: Membership }) {
   const org = membership.organization;
@@ -33,6 +35,8 @@ function Workspace({ membership }: { membership: Membership }) {
   const catalog = useRead<Sku[]>("catalog/skus", org.id);
   const [tab, showTab] = useState<Tab>("Inventory");
   const [selected, select] = useState("");
+  const [order, setOrder] = useState("");
+  const [focus, setFocus] = useState({line:"",delivery:""});
   const [receipt, setReceipt] = useState("");
   const [transfer, setTransfer] = useState("");
   const [issue, setIssue] = useState("");
@@ -42,7 +46,7 @@ function Workspace({ membership }: { membership: Membership }) {
   const [cutoff, setCutoff] = useState("");
   const items = catalog.data ?? [];
   const sku = selected || items[0]?.id || "";
-  const snapshot = { tab, selected, warehouse, cutoff, receipt, transfer, issue };
+  const snapshot = { order, focus, tab, selected, warehouse, cutoff, receipt, transfer, issue };
   const [history, setHistory] = useState<(typeof snapshot)[]>([]);
   function setTab(next: Tab) {
     if (next === tab) return;
@@ -58,9 +62,16 @@ function Workspace({ membership }: { membership: Membership }) {
     select(previous.selected);
     selectWarehouse(previous.warehouse);
     setCutoff(previous.cutoff);
+    setOrder(previous.order);
+    setFocus(previous.focus);
     setReceipt(previous.receipt);
     setTransfer(previous.transfer);
     setIssue(previous.issue);
+  }
+  function openOrder(id:string, line="", delivery="") {
+    setOrder(id);
+    setFocus({line,delivery});
+    setTab("Order");
   }
   function open(id: string) {
     setReceipt(id);
@@ -91,6 +102,7 @@ function Workspace({ membership }: { membership: Membership }) {
           [
             "Inventory",
             "Catalog",
+            "Purchasing",
             "Receipts",
             "Issues",
             "Transfers",
@@ -101,6 +113,7 @@ function Workspace({ membership }: { membership: Membership }) {
             key={t}
             aria-current={
               tab === t ||
+              (t === "Purchasing" && tab === "Order") ||
               (t === "Members" && tab === "Access history") ||
               (t === "Receipts" && ["Receive", "Receipt"].includes(tab)) ||
               (t === "Transfers" && ["New transfer", "Transfer"].includes(tab)) ||
@@ -151,6 +164,8 @@ function Workspace({ membership }: { membership: Membership }) {
             {tab === "Catalog" && (
               <Catalog org={org.id} items={items} open={stock} />
             )}
+            {tab === "Purchasing" && <Purchasing org={org} items={items} open={openOrder}/>}
+            {tab === "Order" && <OrderDetail key={order} id={order} org={org} manage={manage} focus={focus} openReceipt={open}/>}
             {tab === "Receipts" && (
               <Receipts org={org} open={open} create={receive} />
             )}
@@ -161,7 +176,7 @@ function Workspace({ membership }: { membership: Membership }) {
               </>
             )}
             {tab === "Receipt" && (
-              <ReceiptDetail
+              <ReceiptDetail openOrder={openOrder}
                 manage={manage}
                 key={receipt}
                 org={org}

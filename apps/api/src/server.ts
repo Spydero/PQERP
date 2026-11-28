@@ -10,6 +10,8 @@ import organizations from "./modules/organization/routes/organizations";
 import catalog from "./modules/catalog/routes/skus";
 import inventory from "./modules/inventory/routes/receipts";
 
+import purchasing from "./modules/purchasing/routes/orders";
+
 const origin = new URL(process.env.BETTER_AUTH_URL!).origin;
 const auth = betterAuth({
   databaseHooks: { user: { create: { before: async user => !user.email.toLowerCase().endsWith("@staff.invalid") } } },
@@ -40,6 +42,7 @@ app.use("/api", express.json(), async (req, res, next) => {
 app.use("/api/organizations", organizations);
 app.use("/api/catalog", catalog);
 app.use("/api/inventory", inventory);
+app.use("/api/purchasing", purchasing);
 const errors: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof ZodError) {
     res

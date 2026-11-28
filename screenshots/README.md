@@ -179,3 +179,49 @@ Nila reaches the existing workspace with routine inventory actions.
 The Owner can trace Nila’s creation, activation, promotion, demotion, password reset and removal.
 
 ![Review staff access history](28-staff-history.png)
+
+## Purchasing
+
+A fresh Northstar workspace starts with an empty Main warehouse. The final screenshot shows a separate run of the same order.
+
+### 29. Add the supplier
+
+Riverbend Supply is available for orders in Northstar Stationery.
+
+![Supplier directory](29-purchasing-supplier.png)
+
+### 30. Prepare the order
+
+PO-1042 assigns both lines to Main. Mira orders 10 mugs at INR 125 and 5 notebooks at INR 45. Confirmation leaves both balances at zero.
+
+![Multi-line purchase order entry](30-purchase-order-entry.png)
+
+### 31. Receive the first packing slip
+
+RB-201 delivers six mugs and all five notebooks. Mira reviews the actual inventory cost for each line and posts one delivery.
+
+![Two-line delivery entry](31-delivery-entry.png)
+
+### 32. Review the outstanding quantities
+
+Main holds six mugs and five notebooks. Four mugs remain outstanding. Both receipts are accessible under RB-201.
+
+![Partially received purchase order](32-partially-received.png)
+
+### 33. Receive the final four mugs
+
+RB-208 closes PO-1042. Each receipt opens its stock movement, and the movement's receipt links back to the delivery and order line.
+
+![Closed purchase order with both deliveries](33-closed-purchase-order.png)
+
+### 34. Cancel a short delivery
+
+In the alternate run, Mira cancels the four outstanding mugs and records the supplier's reason. Main still holds six mugs and five notebooks.
+
+![Order closed with four mugs cancelled](34-cancelled-purchase-remainder.png)
+
+### 35. Review a delivery after counting
+
+Main counted six mugs. The dock reported four more on the same date. The reviewer checks the packing slip and count sheet before approving the four outstanding units.
+
+![Purchase order showing the pending arrival and approval fields](35-post-count-review.png)

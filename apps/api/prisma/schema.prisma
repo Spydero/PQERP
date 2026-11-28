@@ -62,6 +62,7 @@ enum Role {
   Operator
 }
 model Organization {
+  suppliers Supplier[]
   id String @id @default(cuid())
   name String
   currency String
@@ -80,6 +81,7 @@ model Member {
   @@id([orgId,userId])
 }
 model Warehouse {
+  orders PurchaseOrder[]
   active Boolean @default(true)
   entries StockEntry[]
   controlMovements Movement[]
@@ -102,6 +104,7 @@ model Product {
   @@unique([orgId,id])
 }
 model Sku {
+  orderLines PurchaseLine[]
   entries StockEntry[]
   id String @id @default(cuid())
   orgId String
@@ -116,6 +119,7 @@ model Sku {
   @@unique([orgId,id])
 }
 model Receipt {
+  purchase PurchaseReceipt?
   id String @id @default(cuid())
   orgId String
   warehouseId String
@@ -252,4 +256,92 @@ model Audit {
   @@unique([transferId,action,revision])
   @@unique([receiptId,action,revision])
   @@unique([issueId,action,revision])
+}
+
+model Supplier {
+  id String @id @default(cuid())
+  orgId String
+  organization Organization @relation(fields:[orgId], references:[id])
+  name String
+  orders PurchaseOrder[]
+  @@unique([orgId,id])
+  @@unique([orgId,name])
+}
+model PurchaseOrder {
+  id String @id @default(cuid())
+  orgId String
+  supplierId String
+  supplier Supplier @relation(fields:[orgId,supplierId], references:[orgId,id])
+  warehouseId String
+  warehouse Warehouse @relation(fields:[orgId,warehouseId], references:[orgId,id])
+  reference String
+  currency String
+  confirmedAt DateTime?
+  revision Int @default(1)
+  lines PurchaseLine[]
+  deliveries Delivery[]
+  arrivalReviews ArrivalReview[]
+  @@unique([orgId,id])
+  @@unique([orgId,reference])
+}
+model PurchaseLine {
+  id String @id @default(cuid())
+  orgId String
+  orderId String
+  order PurchaseOrder @relation(fields:[orgId,orderId],references:[orgId,id])
+  position Int
+  skuId String
+  sku Sku @relation(fields:[orgId,skuId],references:[orgId,id])
+  unit String
+  price Decimal @db.Decimal(18,4)
+  ordered Int
+  received Int @default(0)
+  cancelled Int @default(0)
+  receipts PurchaseReceipt[]
+  @@unique([orderId,position])
+  @@unique([orgId,orderId,id])
+}
+model Delivery {
+  id String @id @default(cuid())
+  orgId String
+  orderId String
+  order PurchaseOrder @relation(fields:[orgId,orderId],references:[orgId,id])
+  requestId String
+  payloadHash String
+  effective DateTime @db.Date
+  reference String
+  receipts PurchaseReceipt[]
+  @@unique([orgId,requestId])
+  @@unique([orgId,orderId,id])
+}
+model PurchaseReceipt {
+  receiptId String @id
+  orgId String
+  orderId String
+  lineId String
+  deliveryId String
+  receipt Receipt @relation(fields:[orgId,receiptId],references:[orgId,id])
+  line PurchaseLine @relation(fields:[orgId,orderId,lineId],references:[orgId,orderId,id])
+  delivery Delivery @relation(fields:[orgId,orderId,deliveryId],references:[orgId,orderId,id])
+  @@unique([orgId,receiptId])
+  @@unique([deliveryId,lineId])
+}
+
+model ArrivalReview {
+  id String @id @default(uuid())
+  orgId String
+  orderId String
+  order PurchaseOrder @relation(fields:[orgId,orderId],references:[orgId,id])
+  requestId String
+  payloadHash String
+  reference String
+  effective DateTime @db.Date
+  arrivalTime String
+  evidence String
+  lines Json
+  decision String?
+  reason String?
+  deliveryId String?
+  @@unique([orgId,requestId])
+  @@index([orgId,orderId])
 }

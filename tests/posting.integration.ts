@@ -232,3 +232,45 @@ test("transfer posting rolls back both legs, replays once and serializes competi
   assert.equal(failure?.reason.status, 409);
   assert.deepEqual(await Promise.all([balance(main), balance(showroom.id)]), [0, results[0].status === "fulfilled" ? 7 : 3]);
 });
+
+test("purchasing under a restricted role rolls back a delivery when the order audit fails", async () => {
+  const po = await import("../apps/api/src/modules/purchasing/models/orders");
+  const { ctx, fields } = await issueWorkspace();
+  const suffix = randomUUID().replaceAll("-", "");
+  const role = "purchase_test_" + suffix;
+  const rollback = new Error("Roll back temporary test grants and fixtures");
+  await assert.rejects(db.$transaction(async tx => {
+    const context = { ...ctx, tx };
+    await tx.$executeRawUnsafe(`CREATE ROLE "${role}" NOLOGIN`);
+    await tx.$executeRawUnsafe(`GRANT USAGE ON SCHEMA public TO "${role}"`);
+    await tx.$executeRawUnsafe(`GRANT SELECT ON ALL TABLES IN SCHEMA public TO "${role}"`);
+    await tx.$executeRawUnsafe(`GRANT INSERT ON "Audit","Supplier","PurchaseReceipt","Delivery","Movement" TO "${role}"`);
+    await tx.$executeRawUnsafe(`GRANT INSERT,UPDATE ON "PurchaseOrder","PurchaseLine","Receipt","Warehouse" TO "${role}"`);
+    await tx.$executeRawUnsafe(`SET LOCAL ROLE "${role}"`);
+    const supplier = await po.createSupplier(context, "Paper supplier");
+    const line = { skuId:fields.skuId, ordered:5, price:"45" };
+    const order = await po.create(context, {supplierId:supplier.id, reference:"PO-001", warehouseId:fields.warehouseId, lines:[line,line]});
+    await po.confirm(context,order.id);
+    const input = {requestId:randomUUID(), received:historicalDate, reference:"Slip 1",
+      lines:order.lines.map(l=>({lineId:l.id,quantity:2,cost:"44.50"}))};
+    await tx.$executeRawUnsafe("RESET ROLE");
+    // Only this transaction can see the temporary check. The final order event follows both receipt postings.
+    await tx.$executeRawUnsafe(`ALTER TABLE "Audit" ADD CONSTRAINT "test_${suffix}" CHECK (action <> 'purchase.received') NOT VALID`);
+    await tx.$executeRawUnsafe(`SET LOCAL ROLE "${role}"`);
+    await tx.$executeRawUnsafe("SAVEPOINT delivery");
+    await assert.rejects(po.receive(context,order.id,input), /23514|check constraint/i);
+    await tx.$executeRawUnsafe("ROLLBACK TO SAVEPOINT delivery");
+    assert.equal(await tx.receipt.count({where:{orgId:ctx.orgId}}),0);
+    assert.equal(await tx.delivery.count({where:{orgId:ctx.orgId}}),0);
+    const after = await po.one(context,order.id);
+    assert.deepEqual(after.lines.map(l=>l.received),[0,0]);
+    assert.deepEqual(after.events.map(e=>e.action),["purchase.created","purchase.confirmed"]);
+    await tx.$executeRawUnsafe("RESET ROLE");
+    await tx.$executeRawUnsafe(`ALTER TABLE "Audit" DROP CONSTRAINT "test_${suffix}"`);
+    await tx.$executeRawUnsafe(`SET LOCAL ROLE "${role}"`);
+    const result = await po.receive(context,order.id,input);
+    assert.equal(result.receipts.length,2);
+    assert.deepEqual((await po.one(context,order.id)).lines.map(l=>l.outstanding),[3,3]);
+    throw rollback;
+  }), error=>error===rollback);
+});

@@ -4,7 +4,7 @@ PQERP supports account registration, organizations and operators, SKUs, stock re
 
 ## Screenshots
 
-Follow the [illustrated M1–M2 walkthrough](screenshots/README.md) from signup through stock posting, corrections and staff access history.
+Follow the [illustrated inventory and purchasing walkthrough](screenshots/README.md) from signup through stock posting, corrections and staff access history.
 
 ## Run locally
 
@@ -39,7 +39,13 @@ As Owner, open **Members → Access history** to review staffing actions, includ
 
 As Owner or Admin, use **Inventory → Stock controls** to review and post an opening balance, physical count or signed adjustment for the selected SKU and warehouse. For an opening, enter the approved source record reference and unit cost. A count closes that SKU and location through the selected date. To correct a posting, use **Reverse** on its movement and enter the reason. Reversing a transfer posts both legs together.
 
-If a warehouse was created by mistake, an Owner or Admin can rename or deactivate it under **Warehouses → Manage warehouse**. First transfer any remaining stock and post or cancel open drafts. Keep one active warehouse. Use the **Inactive** filter to reactivate a location. To cancel an unposted document, open it, choose **Cancel draft**, and record the reason.
+If a warehouse was created by mistake, an Owner or Admin can rename or deactivate it under **Warehouses → Manage warehouse**. First transfer any remaining stock, post or cancel open stock drafts, and receive or cancel outstanding PO quantities. Keep one active warehouse. Use the **Inactive** filter to reactivate a location. To cancel an unposted document, open it, choose **Cancel draft**, and record the reason.
+
+## Purchasing
+
+Open **Purchasing**, add a supplier, then choose **New purchase order**. Select the receiving warehouse and enter each SKU, ordered quantity and agreed unit price. An Owner or Admin confirms the draft. For each packing slip, select **Receive items**, enter the quantities delivered, review the actual unit costs and choose **Post delivery**. The order shows the remaining units and links to each receipt. Use the same PO for later deliveries, including on the same open business date. At Main, post the day’s stock movements before the end-of-day count. A completed count closes that SKU at that warehouse through the count date, even when the variance is zero. If PO goods physically arrive after the count on that date, enter their actual local arrival time, packing slip and evidence, then choose **Submit arrival for review**. An Owner or Admin checks the goods were excluded from the count before approving the delivery. An Owner or Admin can close a short delivery with **Cancel outstanding** and a reason.
+
+Apply the purchasing migration as the migration owner and the table grants below before starting the updated API with a restricted login.
 
 ## Verification
 
@@ -83,7 +89,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
   public."User", public."Session", public."Account", public."Verification",
   public."Organization", public."Member", public."Warehouse", public."Product",
   public."Sku", public."Receipt", public."Issue", public."Movement" TO pqerp_app;
-GRANT SELECT, INSERT, UPDATE ON TABLE public."Transfer" TO pqerp_app;
+GRANT SELECT, INSERT, UPDATE ON TABLE public."Transfer", public."PurchaseOrder", public."PurchaseLine" TO pqerp_app;
+GRANT SELECT, INSERT ON TABLE public."ArrivalReview" TO pqerp_app;
+GRANT UPDATE (decision, reason, "deliveryId") ON TABLE public."ArrivalReview" TO pqerp_app;
+GRANT SELECT, INSERT ON TABLE public."Supplier", public."Delivery", public."PurchaseReceipt" TO pqerp_app;
 REVOKE ALL PRIVILEGES ON TABLE public."Audit" FROM PUBLIC, pqerp_app;
 GRANT SELECT, INSERT ON TABLE public."Audit", public."StockEntry" TO pqerp_app;
 COMMIT;

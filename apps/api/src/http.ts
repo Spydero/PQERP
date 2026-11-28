@@ -21,16 +21,17 @@ export type Context = {
   userId: string;
   role: Role;
 };
-type Permission = "staffHistory" | "view" | "catalog" | "draft" | "post" | "members" | "stockControl" | "warehouseStatus" | "assignRoles" | "warehouses";
+type Permission = "purchaseApproval" | "staffHistory" | "view" | "catalog" | "draft" | "post" | "members" | "stockControl" | "warehouseStatus" | "assignRoles" | "warehouses";
 const grants: Record<Role, readonly Permission[]> = {
-  Owner: ["staffHistory", "view", "catalog", "draft", "post", "members", "assignRoles", "stockControl", "warehouseStatus", "warehouses"],
-  Admin: ["view", "catalog", "draft", "post", "members", "stockControl", "warehouseStatus", "warehouses"],
+  Owner: ["purchaseApproval", "staffHistory", "view", "catalog", "draft", "post", "members", "assignRoles", "stockControl", "warehouseStatus", "warehouses"],
+  Admin: ["purchaseApproval", "view", "catalog", "draft", "post", "members", "stockControl", "warehouseStatus", "warehouses"],
   Operator: ["view", "catalog", "draft", "post"],
 };
 
 export function scoped<T>(
   permission: Permission,
   action: (ctx: Context, req: Request) => Promise<T>,
+  timeout?: number,
 ): RequestHandler {
   return async (req, res) => {
     const userId: string = res.locals.userId;
@@ -52,7 +53,7 @@ export function scoped<T>(
         throw new Problem(403, "Access denied for this organization.");
       }
       return action({ tx, orgId, userId, role: member.role }, req);
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout });
     res.set("Cache-Control", "no-store").json(result);
   };
 }

@@ -1,3 +1,4 @@
+import { lockOrder } from "../../purchasing/models/orders";
 import { createHash } from "node:crypto";
 import { type Prisma } from "@prisma/client";
 import { z } from "zod";
@@ -96,6 +97,10 @@ export async function postEntry(ctx: Context, input: z.infer<typeof posting>) {
   const today = businessDate(new Date(), org.timezone);
   if (day(effective) > today) throw new Problem(422, "Effective date is in the future.");
   const legs: Leg[] = input.kind === "REVERSAL" ? await reverseLegs(ctx, input) : [{ warehouseId, quantity: input.quantity }];
+  const purchase = input.kind === "REVERSAL" ? await tx.purchaseReceipt.findFirst({
+    where:{orgId, receipt:{movement:{id:input.movementId}}}
+  }) : null;
+  if (purchase) await lockOrder(ctx,purchase.orderId);
   const locations = [...new Set(legs.map(l => l.warehouseId))].sort();
   await requireActive(ctx, locations);
   for (const id of locations) {
@@ -127,5 +132,11 @@ export async function postEntry(ctx: Context, input: z.infer<typeof posting>) {
     if (leg.quantity) await tx.movement.create({ data: { entryId: entry.id, ...leg } });
   }
   await tx.audit.create({ data: { orgId, actorId: userId, target: entry.id, action: "stock." + kind.toLowerCase(), at: entry.at } });
+  if (purchase) {
+    await tx.purchaseLine.update({where:{id:purchase.lineId},data:{received:{decrement:-legs[0].quantity}}});
+    await tx.purchaseOrder.update({where:{id:purchase.orderId},data:{revision:{increment:1}}});
+    await tx.audit.create({data:{orgId,actorId:userId,target:purchase.orderId,action:"purchase.reversed",
+      changes:[{lineId:purchase.lineId,deliveryId:purchase.deliveryId,receiptId:purchase.receiptId,entryId:entry.id,reason,quantity:-legs[0].quantity}]}});
+  }
   return serialize(await tx.stockEntry.findUniqueOrThrow({ where: { id: entry.id }, include: detail }));
 }

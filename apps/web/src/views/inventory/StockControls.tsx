@@ -59,6 +59,7 @@ export function EntryForm({ org, skuId, warehouse, kind, movement, finish, cance
         <label>{kind === "OPENING" ? "Approved opening record reference" : "Reason"}<input name="reason" maxLength={160} required /></label>
       </fieldset>
       {reviewed && <p>{reviewed.expected !== undefined && `Expected closing stock: ${reviewed.expected}. `}Stock change here: {reviewed.delta > 0 ? "+" : ""}{reviewed.delta}. {movement?.transferId && "Both transfer movements will be reversed together."}</p>}
+      {reviewed && kind === "COUNT" && <p>Posting this end-of-day count closes stock movements for this SKU at {warehouse.name} through {String(reviewed.body.effective)}. Post the day’s receipts, issues and transfers first.</p>}
       <div className="actions">
         <button disabled={loading || post.isPending}>{reviewed ? "Post " + entryNames[kind].toLowerCase() : "Review entry"}</button>
         {reviewed && <button type="button" className="secondary" disabled={post.isPending} onClick={() => { setReviewed(undefined); post.reset(); }}>Review again</button>}

@@ -1,0 +1,15 @@
+import { Router } from "express";
+import * as orders from "../controllers/orders";
+const router = Router();
+router.get("/suppliers", orders.suppliers);
+router.post("/suppliers", orders.createSupplier);
+router.get("/orders", orders.list);
+router.post("/orders", orders.create);
+router.get("/orders/:id", orders.one);
+router.get("/orders/:id/receipt-dates", orders.receiptDates);
+router.post("/orders/:id/confirm", orders.confirm);
+router.post("/orders/:id/cancel", orders.cancel);
+router.post("/orders/:id/deliveries", orders.receive);
+router.post("/orders/:id/arrival-reviews", orders.submitArrival);
+router.post("/orders/:id/arrival-reviews/:reviewId/decision", orders.decideArrival);
+export default router;

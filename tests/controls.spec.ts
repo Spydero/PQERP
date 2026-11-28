@@ -27,6 +27,7 @@ test("review an opening and count, cancel a draft and reopen an unused warehouse
   await page.getByLabel("Reason", { exact: true }).fill("Shelf count");
   await button("Review entry").click();
   await expect(page.getByText(/Expected closing stock: 4/)).toContainText("-1");
+  await expect(page.getByText(/Posting this end-of-day count/)).toContainText("at Main through 2020-03-02");
   await button("Post physical count").click();
   await expect(page.locator(".balance strong")).toHaveText("3 each");
   await button("Receive stock").click();

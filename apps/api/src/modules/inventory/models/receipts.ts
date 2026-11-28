@@ -17,6 +17,7 @@ export const draft = z.object({
   reference: z.string().trim().max(200).default(""),
 });
 const details = {
+  purchase: { include: { line: { select: {position: true} }, delivery: {select:{reference:true}} } },
   sku: { include: { product: true } },
   warehouse: true,
   movement: true,
@@ -126,7 +127,7 @@ export async function save(
   return one(ctx, existing.id);
 }
 export { businessDate } from "./stock";
-export async function post(ctx: Context, id: string, reviewed: number) {
+export async function post(ctx: Context, id: string, reviewed: number, reviewedCountId?: string) {
   const { tx, orgId, userId } = ctx;
   await tx.$queryRaw`SELECT id FROM "Receipt" WHERE "orgId" = ${orgId} AND id = ${id} FOR UPDATE`;
   const receipt = await one(ctx, id);
@@ -139,7 +140,8 @@ export async function post(ctx: Context, id: string, reviewed: number) {
     where: { id: orgId },
   });
   await lockStock(ctx, receipt.warehouseId, receipt.skuId);
-  await checkCutoff(ctx, receipt.warehouseId, receipt.skuId, receipt.received);
+  if (reviewedCountId && ctx.role === "Operator") throw new Problem(403, "Owner or Admin approval required.");
+  await checkCutoff(ctx, receipt.warehouseId, receipt.skuId, receipt.received, reviewedCountId);
   const at = new Date();
   const today = businessDate(at, timezone);
   if (receipt.received.toISOString().slice(0, 10) > today)

@@ -15,6 +15,7 @@ export type Sku = {
   product: { name: string };
 };
 export type Receipt = {
+  purchase: {orderId:string;lineId:string;line:{position:number};deliveryId:string;delivery:{reference:string}} | null;
   id: string;
   warehouseId: string;
   skuId: string;
