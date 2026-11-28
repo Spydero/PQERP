@@ -45,6 +45,8 @@ If a warehouse was created by mistake, an Owner or Admin can rename or deactivat
 
 Open **Purchasing**, add a supplier, then choose **New purchase order**. Select the receiving warehouse and enter each SKU, ordered quantity and agreed unit price. An Owner or Admin confirms the draft. For each packing slip, select **Receive items**, enter the quantities delivered, review the actual unit costs and choose **Post delivery**. The order shows the remaining units and links to each receipt. Use the same PO for later deliveries, including on the same open business date. At Main, post the day’s stock movements before the end-of-day count. A completed count closes that SKU at that warehouse through the count date, even when the variance is zero. If PO goods physically arrive after the count on that date, enter their actual local arrival time, packing slip and evidence, then choose **Submit arrival for review**. An Owner or Admin checks the goods were excluded from the count before approving the delivery. An Owner or Admin can close a short delivery with **Cancel outstanding** and a reason.
 
+Open **Sales** to add a customer and create a sales order for one warehouse. An Owner or Admin confirms the order to reserve available stock. Use **Allocate available stock** after replenishment. Staff can use **Ship items** for a partial dispatch and open the linked issue from the shipment. An Owner or Admin can cancel outstanding quantities with a reason. Inventory shows the current on-hand, reserved and available quantities for the selected warehouse and SKU. Open a shipment’s linked issue or a PO delivery’s linked receipt to authorize a return. Staff receive uninspected customer goods into Returns Hold and release them after inspection. Available stock excludes held units.
+
 Apply the purchasing migration as the migration owner and the table grants below before starting the updated API with a restricted login.
 
 ## Verification
@@ -89,6 +91,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
   public."User", public."Session", public."Account", public."Verification",
   public."Organization", public."Member", public."Warehouse", public."Product",
   public."Sku", public."Receipt", public."Issue", public."Movement" TO pqerp_app;
+GRANT SELECT, INSERT ON TABLE public."GoodsReturn" TO pqerp_app;
+GRANT UPDATE (status) ON TABLE public."GoodsReturn" TO pqerp_app;
+GRANT SELECT, INSERT ON TABLE public."Customer", public."Shipment", public."ShipmentLine" TO pqerp_app;
+GRANT SELECT, INSERT, UPDATE ON TABLE public."SalesOrder", public."SalesLine" TO pqerp_app;
 GRANT SELECT, INSERT, UPDATE ON TABLE public."Transfer", public."PurchaseOrder", public."PurchaseLine" TO pqerp_app;
 GRANT SELECT, INSERT ON TABLE public."ArrivalReview" TO pqerp_app;
 GRANT UPDATE (decision, reason, "deliveryId") ON TABLE public."ArrivalReview" TO pqerp_app;

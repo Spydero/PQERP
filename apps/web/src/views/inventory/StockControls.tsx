@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { api, fields, useRead, useWrite, type Org, type Stock, type Warehouse } from "../../lib/api";
 
+import {returnNames} from "../returns/Returns";
 export const entryNames = { OPENING: "Opening balance", COUNT: "Physical count", ADJUSTMENT: "Stock adjustment", REVERSAL: "Reversal" };
+export const allEntryNames:{[key:string]:string}={...entryNames,...returnNames};
 type Kind = keyof typeof entryNames;
 export type Source = { receiptId: string | null; issueId: string | null; transferId: string | null; entryId: string | null };
 type Entry = {
+  goodsReturn?:{source:Source}|null;
   id: string; skuId: string; warehouseId: string; kind: Kind; quantity: number; unit: string;
   warehouse: Warehouse; sku: { code: string }; expected: string | null; effective: string; at: string;
   reason: string; unitCost: string | null; currency: string | null; actorId: string;
@@ -79,14 +82,14 @@ export function EntryHistory({ org, skuId, warehouseId, cutoff, selected, select
   if (query.error) return <p role="alert">{query.error.message}</p>;
   if (!rows?.length && !entry) return null;
   return <section className="panel"><h2>Stock control history</h2>
-    {rows?.map(e => <div className="row" key={e.id}><button className="link" onClick={() => select(e.id)}>{entryNames[e.kind]} · {e.reason}</button><span>{e.effective.slice(0,10)}</span></div>)}
-    {entry && <article><h2>{entryNames[entry.kind]}</h2><dl>
+    {rows?.map(e => <div className="row" key={e.id}><button className="link" onClick={() => select(e.id)}>{allEntryNames[e.kind]} · {e.reason}</button><span>{e.effective.slice(0,10)}</span></div>)}
+    {entry && <article><h2>{allEntryNames[entry.kind]}</h2><dl>
       {Object.entries({ Document: entry.id, SKU: entry.sku.code, Warehouse: entry.warehouse.name, Date: entry.effective.slice(0,10),
         Quantity: entry.quantity + " " + entry.unit, ...(entry.expected !== null && { Expected: entry.expected }),
         ...(entry.unitCost !== null && { "Unit cost": entry.currency + " " + entry.unitCost }),
         Reason: entry.reason, "Posted by": entry.actorId, "Posted at": new Date(entry.at).toLocaleString(undefined, { timeZone: org.timezone }),
       }).map(([k,v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-    </dl>{entry.movements.map(m => <div className="row" key={m.id}>{m.warehouse.name} · {m.quantity > 0 ? "+" : ""}{m.quantity}
+    </dl>{entry.goodsReturn && <button className="link" onClick={()=>openSource(entry.goodsReturn!.source)}>View return and original line</button>}{entry.movements.map(m => <div className="row" key={m.id}>{m.warehouse.name} · {m.quantity > 0 ? "+" : ""}{m.quantity}
       {m.original && <button className="link" onClick={() => openSource(m.original!)}>Open original document</button>}</div>)}
     <button className="secondary" onClick={() => select("")}>Close details</button></article>}
   </section>;

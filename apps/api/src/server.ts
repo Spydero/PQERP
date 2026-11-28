@@ -10,6 +10,8 @@ import organizations from "./modules/organization/routes/organizations";
 import catalog from "./modules/catalog/routes/skus";
 import inventory from "./modules/inventory/routes/receipts";
 
+import returns from "./modules/returns/routes/returns";
+import sales from "./modules/sales/routes/orders";
 import purchasing from "./modules/purchasing/routes/orders";
 
 const origin = new URL(process.env.BETTER_AUTH_URL!).origin;
@@ -43,6 +45,8 @@ app.use("/api/organizations", organizations);
 app.use("/api/catalog", catalog);
 app.use("/api/inventory", inventory);
 app.use("/api/purchasing", purchasing);
+app.use("/api/sales", sales);
+app.use("/api/returns", returns);
 const errors: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof ZodError) {
     res

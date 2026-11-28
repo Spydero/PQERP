@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { EntryForm, EntryHistory, entryNames } from "./StockControls";
+import { EntryForm, EntryHistory, allEntryNames, entryNames } from "./StockControls";
 import { issueReasons, useRead, type Stock, type Org, type Sku } from "../../lib/api";
 export function Inventory({
   org, manage,
@@ -97,6 +97,8 @@ export function Inventory({
               {stock.data ? stock.data.onHand.toLocaleString() : "…"}{" "}
               <small>{items.find((item) => item.id === sku)?.unit}</small>
             </strong>
+            {!!stock.data?.held && <span>Returns Hold · {stock.data.held} {items.find(item=>item.id===sku)?.unit}</span>}
+            {stock.data?.reserved !== undefined && <span>Reserved {stock.data.reserved} · Available {Math.max(0,stock.data.available!)}{stock.data.available! < 0 && " · Reservation shortage "+(-stock.data.available!)}</span>}
           </section>
           {manage && warehouse.active && <section className="panel"><h2>Stock controls</h2><div className="actions">
             {(["OPENING","COUNT","ADJUSTMENT"] as const).map(kind => <button key={kind} className="secondary" onClick={() => setForm({ kind })}>{entryNames[kind]}</button>)}
@@ -119,7 +121,7 @@ export function Inventory({
                     <td>{m.effectiveDate}</td>
                     <td>{m.quantity > 0 ? "+" : ""}{m.quantity}</td>
                     <td>
-                      {m.entryId && <button className="link" onClick={() => setEntryId(m.entryId!)}>{entryNames[m.entry!.kind as keyof typeof entryNames]} · {m.entry?.reason}</button>}
+                      {m.entryId && <button className="link" onClick={() => setEntryId(m.entryId!)}>{allEntryNames[m.entry!.kind]} · {m.entry?.reason}</button>}
                       {m.receiptId && (
                         <button className="link" onClick={() => open(m.receiptId!)}>
                           {m.receipt?.reference || m.receiptId}
@@ -137,7 +139,7 @@ export function Inventory({
                       )}
                     </td>
                     {showCorrections && <td>{m.reversal ? <button className="link" onClick={() => setEntryId(m.reversal!.entryId)}>View reversal</button> :
-                      manage && warehouse.active && !m.originalId && <button className="secondary" aria-label={`Reverse movement ${m.quantity}`} onClick={() => setForm({ kind: "REVERSAL", movement: m })}>Reverse</button>}</td>}
+                      manage && warehouse.active && !m.originalId && !m.entry?.returnId && <button className="secondary" aria-label={`Reverse movement ${m.quantity}`} onClick={() => setForm({ kind: "REVERSAL", movement: m })}>Reverse</button>}</td>}
                   </tr>
                 ))}
               </tbody>

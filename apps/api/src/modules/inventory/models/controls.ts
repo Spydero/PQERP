@@ -4,7 +4,7 @@ import { type Prisma } from "@prisma/client";
 import { z } from "zod";
 import { type Context, label, localDate, Problem } from "../../../http";
 import { draft as receiptDraft, revision } from "./receipts";
-import { businessDate, checkAvailable, checkCutoff, lockStock, movementDate, movements, requireActive } from "./stock";
+import { businessDate, checkAvailable, checkCutoff, lockStock, movementDate, movements, stock, requireActive } from "./stock";
 
 export const cancellation = z.object({ revision, reason: label });
 export async function cancel(ctx: Context, kind: "receipt" | "issue" | "transfer", id: string, input: z.infer<typeof cancellation>) {
@@ -56,6 +56,7 @@ export async function preview(ctx: Context, input: z.infer<typeof selection>) {
 
 const movementLink = { id: true, receiptId: true, issueId: true, transferId: true, entryId: true };
 const detail = {
+  goodsReturn:{select:{source:{select:{issueId:true,receiptId:true}}}},
   warehouse: true, sku: true, movements: { include: { warehouse: true, original: { select: movementLink }, reversal: { select: movementLink } } },
 } satisfies Prisma.StockEntryInclude;
 function serialize(entry: Prisma.StockEntryGetPayload<{ include: typeof detail }>) {
@@ -70,6 +71,7 @@ type Leg = { warehouseId: string; quantity: number; originalId?: string };
 async function reverseLegs(ctx: Context, input: Extract<z.infer<typeof posting>, { kind: "REVERSAL" }>): Promise<Leg[]> {
   const original = (await movements(ctx, input)).find(row => row.id === input.movementId);
   if (!original) throw new Problem(404, "Original movement not found in this warehouse.");
+  if (original.entry?.returnId) throw new Problem(409,"This movement belongs to a goods return.");
   if (original.originalId || original.entry?.kind === "REVERSAL") throw new Problem(409, "This movement is already a reversal.");
   if (movementDate(original) > day(input.effective)) throw new Problem(422, "Reversal date precedes the original movement.");
   if (original.transferId) {
@@ -101,11 +103,19 @@ export async function postEntry(ctx: Context, input: z.infer<typeof posting>) {
     where:{orgId, receipt:{movement:{id:input.movementId}}}
   }) : null;
   if (purchase) await lockOrder(ctx,purchase.orderId);
+  const sale = input.kind === "REVERSAL" ? await tx.shipmentLine.findFirst({
+    where:{orgId, issue:{movement:{id:input.movementId}}}
+  }) : null;
+  if (sale) await tx.$queryRaw`SELECT id FROM "SalesOrder" WHERE id=${sale.orderId} AND "orgId"=${orgId} FOR UPDATE`;
   const locations = [...new Set(legs.map(l => l.warehouseId))].sort();
   await requireActive(ctx, locations);
   for (const id of locations) {
     await lockStock(ctx, id, skuId);
     await checkCutoff(ctx, id, skuId, effective);
+  }
+  if (input.kind === "REVERSAL") {
+    const dependent = await tx.goodsReturn.findFirst({where:{orgId,sourceId:input.movementId,status:{not:"CANCELLED"}}});
+    if(dependent) throw new Problem(409,"Original document has a dependent return: "+dependent.id);
   }
   let expected: number | undefined;
   if (input.kind === "COUNT") {
@@ -121,7 +131,7 @@ export async function postEntry(ctx: Context, input: z.infer<typeof posting>) {
   for (const leg of legs) {
     if (leg.originalId && await tx.movement.count({ where: { originalId: leg.originalId } }))
       throw new Problem(409, "The original document has already been reversed.");
-    if (leg.quantity < 0) await checkAvailable(ctx, leg.warehouseId, skuId, -leg.quantity, sku.unit, day(effective), today);
+    if (leg.quantity < 0) await checkAvailable(ctx, leg.warehouseId, skuId, -leg.quantity, sku.unit, day(effective), today, kind !== "COUNT");
   }
   const entry = await tx.stockEntry.create({ data: {
     orgId, actorId: userId, requestId, payloadHash, kind, effective, reason, skuId, warehouseId, unit: sku.unit,
@@ -132,6 +142,15 @@ export async function postEntry(ctx: Context, input: z.infer<typeof posting>) {
     if (leg.quantity) await tx.movement.create({ data: { entryId: entry.id, ...leg } });
   }
   await tx.audit.create({ data: { orgId, actorId: userId, target: entry.id, action: "stock." + kind.toLowerCase(), at: entry.at } });
+  if (sale) {
+    const quantity = legs[0].quantity;
+    const balance = await stock(ctx,{skuId,warehouseId});
+    const reserved = Math.min(quantity,Math.max(0,balance.available!));
+    await tx.salesLine.update({where:{id:sale.lineId},data:{shipped:{decrement:quantity},reserved:{increment:reserved}}});
+    await tx.salesOrder.update({where:{id:sale.orderId},data:{revision:{increment:1}}});
+    await tx.audit.create({data:{orgId,actorId:userId,target:sale.orderId,action:"sales.reversed",
+      changes:[{lineId:sale.lineId,shipmentId:sale.shipmentId,issueId:sale.issueId,entryId:entry.id,reason,quantity,reserved}]}});
+  }
   if (purchase) {
     await tx.purchaseLine.update({where:{id:purchase.lineId},data:{received:{decrement:-legs[0].quantity}}});
     await tx.purchaseOrder.update({where:{id:purchase.orderId},data:{revision:{increment:1}}});

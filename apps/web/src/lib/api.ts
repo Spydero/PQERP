@@ -39,6 +39,7 @@ export type Receipt = {
   }[];
 };
 export const issueReasons = {
+  CUSTOMER_SHIPMENT: "Customer shipment",
   DISPLAY_SAMPLE: "Display / sample",
   INTERNAL_USE: "Internal use",
   OTHER: "Other",
@@ -46,10 +47,11 @@ export const issueReasons = {
 export type IssueReason = keyof typeof issueReasons;
 export type Issue = Pick<Receipt,
   "id" | "skuId" | "sku" | "warehouseId" | "quantity" | "unit" |
-  "postedAt" | "cancelledAt" | "revision" | "events"
+  "postedAt" | "cancelledAt" | "revision" | "events" | "movement"
 > & {
   warehouse: Warehouse;
   issued: string;
+  shipment?: {orderId:string;line:{position:number;order:{reference:string}}} | null;
   reason: IssueReason;
   note: string;
 };
@@ -64,10 +66,13 @@ export type Transfer = Pick<Receipt,
 };
 export type Stock = {
   onHand: number;
+  held?:number;
+  reserved?:number;
+  available?:number;
   movements: {
     id: string;
     entryId: string | null;
-    entry: { kind: string; reason: string } | null;
+    entry: { kind: string; reason: string; returnId?:string|null } | null;
     originalId: string | null;
     reversal: { entryId: string } | null;
     transferId: string | null;

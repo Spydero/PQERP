@@ -199,6 +199,14 @@ for (const scenario of ["receive","cancel","review"]) test(scenario === "review"
   expect(await balances()).toEqual([10, 5]);
   await shot("33-closed-purchase-order.png");
   await button("View receipt").last().click();
+  await button("Authorize return").click();
+  await page.getByLabel("Reason for return").fill("Supplier accepted one surplus mug");
+  await button("Confirm authorization").click();
+  await page.getByLabel("Condition or dispatch note").fill("Packed and handed to supplier");
+  await button("Post supplier dispatch").click();
+  await expect(page.getByText(/Supplier return dispatched/)).toBeVisible();
+  expect(await balances()).toEqual([9, 5]);
+  await shot("39-supplier-return.png");
   await button("View stock movements").click();
   await button("RB-208").click();
   await button("View delivery RB-208 · Order line 1").click();

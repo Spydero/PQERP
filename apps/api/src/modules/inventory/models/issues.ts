@@ -8,7 +8,7 @@ export const draft = z.object({
   warehouseId: label,
   issued: localDate,
   quantity: z.number().int().min(1).max(2147483647),
-  reason: z.enum(IssueReason),
+  reason: z.enum(["DISPLAY_SAMPLE","INTERNAL_USE","OTHER"]),
   note: z.string().trim().max(200).default(""),
 }).refine((input) => input.reason !== "OTHER" || input.note !== "", {
   path: ["note"],
@@ -16,6 +16,7 @@ export const draft = z.object({
 });
 
 const details = {
+  shipment: {include:{shipment:{select:{reference:true}},line:{select:{position:true,order:{select:{reference:true}}}}}},
   sku: { include: { product: true } },
   warehouse: true,
   movement: true,
@@ -41,7 +42,7 @@ const dateKey = (date: Date) => date.toISOString().slice(0, 10);
 
 export async function save(
   ctx: Context,
-  input: z.infer<typeof draft>,
+  input: Omit<z.infer<typeof draft>, "reason"> & {reason: IssueReason},
   existing?: { id: string; revision: number },
 ) {
   const { tx, orgId, userId } = ctx;

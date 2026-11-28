@@ -62,6 +62,8 @@ enum Role {
   Operator
 }
 model Organization {
+  returns GoodsReturn[]
+  customers Customer[]
   suppliers Supplier[]
   id String @id @default(cuid())
   name String
@@ -81,6 +83,7 @@ model Member {
   @@id([orgId,userId])
 }
 model Warehouse {
+  salesOrders SalesOrder[]
   orders PurchaseOrder[]
   active Boolean @default(true)
   entries StockEntry[]
@@ -104,6 +107,7 @@ model Product {
   @@unique([orgId,id])
 }
 model Sku {
+  salesLines SalesLine[]
   orderLines PurchaseLine[]
   entries StockEntry[]
   id String @id @default(cuid())
@@ -142,11 +146,13 @@ model Receipt {
   @@index([orgId,skuId,warehouseId,received])
 }
 enum IssueReason {
+  CUSTOMER_SHIPMENT
   DISPLAY_SAMPLE
   INTERNAL_USE
   OTHER
 }
 model Issue {
+  shipment ShipmentLine?
   id String @id @default(cuid())
   orgId String
   warehouseId String
@@ -190,12 +196,19 @@ model Transfer {
   @@index([orgId,skuId,destinationId,transferred])
 }
 enum EntryKind {
+  CUSTOMER_RETURN
+  SUPPLIER_RETURN
+  HOLD_RELEASE
+  HOLD_DISPOSAL
   OPENING
   COUNT
   ADJUSTMENT
   REVERSAL
 }
 model StockEntry {
+  returnId String?
+  goodsReturn GoodsReturn? @relation(fields:[orgId,returnId],references:[orgId,id])
+  holdDelta Int @default(0)
   id String @id @default(cuid())
   requestId String
   payloadHash String
@@ -219,6 +232,7 @@ model StockEntry {
   @@index([orgId,warehouseId,skuId,kind,effective])
 }
 model Movement {
+  returns GoodsReturn[]
   entryId String?
   entry StockEntry? @relation(fields:[entryId],references:[id],onDelete:Restrict)
   warehouseId String?
@@ -344,4 +358,92 @@ model ArrivalReview {
   deliveryId String?
   @@unique([orgId,requestId])
   @@index([orgId,orderId])
+}
+
+model Customer {
+  id String @id @default(cuid())
+  orgId String
+  organization Organization @relation(fields:[orgId], references:[id])
+  name String
+  orders SalesOrder[]
+  @@unique([orgId,id])
+  @@unique([orgId,name])
+}
+model SalesOrder {
+  id String @id @default(cuid())
+  orgId String
+  customerId String
+  customer Customer @relation(fields:[orgId,customerId], references:[orgId,id])
+  warehouseId String
+  warehouse Warehouse @relation(fields:[orgId,warehouseId], references:[orgId,id])
+  reference String
+  currency String
+  confirmedAt DateTime?
+  revision Int @default(1)
+  lines SalesLine[]
+  shipments Shipment[]
+  @@unique([orgId,id])
+  @@unique([orgId,reference])
+}
+model SalesLine {
+  id String @id @default(cuid())
+  orgId String
+  orderId String
+  order SalesOrder @relation(fields:[orgId,orderId],references:[orgId,id])
+  position Int
+  skuId String
+  sku Sku @relation(fields:[orgId,skuId],references:[orgId,id])
+  unit String
+  price Decimal @db.Decimal(18,4)
+  ordered Int
+  reserved Int @default(0)
+  shipped Int @default(0)
+  cancelled Int @default(0)
+  items ShipmentLine[]
+  @@unique([orderId,position])
+  @@unique([orgId,orderId,id])
+}
+model Shipment {
+  id String @id @default(cuid())
+  orgId String
+  orderId String
+  order SalesOrder @relation(fields:[orgId,orderId],references:[orgId,id])
+  requestId String
+  payloadHash String
+  effective DateTime @db.Date
+  reference String
+  items ShipmentLine[]
+  @@unique([orgId,requestId])
+  @@unique([orgId,orderId,id])
+}
+model ShipmentLine {
+  issueId String @id
+  orgId String
+  orderId String
+  lineId String
+  shipmentId String
+  issue Issue @relation(fields:[orgId,issueId],references:[orgId,id])
+  line SalesLine @relation(fields:[orgId,orderId,lineId],references:[orgId,orderId,id])
+  shipment Shipment @relation(fields:[orgId,orderId,shipmentId],references:[orgId,orderId,id])
+  @@unique([orgId,issueId])
+  @@unique([shipmentId,lineId])
+}
+
+model GoodsReturn {
+  id String @id @default(cuid())
+  requestId String
+  orgId String
+  organization Organization @relation(fields:[orgId],references:[id])
+  sourceId String
+  source Movement @relation(fields:[sourceId],references:[id])
+  warehouseId String
+  skuId String
+  quantity Int
+  reason String
+  status String @default("AUTHORIZED")
+  entries StockEntry[]
+  @@unique([orgId,id])
+  @@unique([orgId,requestId])
+  @@index([orgId,sourceId])
+  @@index([orgId,warehouseId,status])
 }

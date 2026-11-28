@@ -1,3 +1,4 @@
+import {OrderSku} from "../catalog/OrderSku";
 import { useState } from "react";
 import { fields, useRead, useWrite, type Org, type Sku } from "../../lib/api";
 
@@ -52,19 +53,6 @@ type Detail = Order & {
   }[];
 };
 const orders = "purchasing/orders";
-function OrderSku({items, name}: {items:Sku[]; name:string}) {
-  const [selected, select] = useState("");
-  const sku = items.find(item => item.id === selected);
-  return <div className="field">
-    <label>SKU
-      <select name={name} required value={selected} onChange={e=>select(e.target.value)} aria-describedby={sku ? name+"-identity" : undefined}>
-        <option value="" disabled>Select a SKU</option>
-        {items.map(item=><option key={item.id} value={item.id}>{item.code} · {item.product.name}</option>)}
-      </select>
-    </label>
-    {sku && <small id={name+"-identity"} className="sku-identity">{sku.code} · {sku.product.name}</small>}
-  </div>;
-}
 export function Purchasing({
   org,
   items,
@@ -615,7 +603,7 @@ export function OrderDetail({
         {o.events.map((e) => (
           <div className="row audit-event" key={e.id}>
             <strong>
-              {eventNames[e.action]}
+              {eventNames[e.action] ?? e.action.replace("return.", "Return ")}
               {e.changes?.[0]?.reference && " · " + e.changes[0].reference}
               {e.changes?.[0]?.reason && " · " + e.changes[0].reason}
             </strong>

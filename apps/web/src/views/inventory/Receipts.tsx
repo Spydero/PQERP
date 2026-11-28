@@ -1,3 +1,4 @@
+import {Returns} from "../returns/Returns";
 import { CancelDraft } from "./CancelDraft";
 import { useState } from "react";
 import {
@@ -244,6 +245,7 @@ export function ReceiptDetail({ manage, openOrder,
           </p>
         )}
       </section>
+      {r.purchase && r.movement && <Returns org={org} sourceId={r.movement.id} customer={false} manage={manage} date={r.received}/>}
       <section className="panel">
         <h2>Audit history</h2>
         {r.events.map((event) => (

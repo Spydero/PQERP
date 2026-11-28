@@ -225,3 +225,27 @@ In the alternate run, Mira cancels the four outstanding mugs and records the sup
 Main counted six mugs. The dock reported four more on the same date. The reviewer checks the packing slip and count sheet before approving the four outstanding units.
 
 ![Purchase order showing the pending arrival and approval fields](35-post-count-review.png)
+
+### 36. Partial sales shipment
+
+Main started with seven mugs. Confirming SO-1001 reserved five. After shipping three, two remain reserved and outstanding. The shipment opens the posted issue for that order line.
+
+![Sales order after a partial shipment](36-partial-sales-shipment.png)
+
+### 37. Inspect a customer return
+
+Open the original shipment’s issue and authorize one returned mug. Receiving it into Returns Hold increases physical stock by one. Release it after inspection to make it available for another sale.
+
+![One customer return awaiting inspection in Returns Hold](37-returns-hold.png)
+
+### 38. Release or write off a customer return
+
+Two mugs came back from the same shipment. Inspection released the first for sale. Staff recorded a chipped rim on the second, and the reviewer wrote it off from hold. The issue retains both outcomes.
+
+![Customer return history showing release and write-off](38-customer-return-dispositions.png)
+
+### 39. Dispatch a supplier return
+
+The supplier accepted one mug back from delivery RB-208. Posting dispatch reduced Main’s balance from ten mugs to nine. Five notebooks remain in stock.
+
+![Supplier return recorded against its original purchase receipt](39-supplier-return.png)

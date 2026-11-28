@@ -9,6 +9,10 @@ Use this matrix when assigning staff roles or testing access. Each grant applies
 | Create and edit drafts, and post receipts, issues and transfers | Yes | Yes | Yes |
 | Submit a documented PO arrival after a same-date count | Yes | Yes | Yes |
 | Approve or reject a post-count PO arrival | Yes | Yes | No |
+| Create customers and draft sales orders, view fulfillment, post shipments from reserved lines | Yes | Yes | Yes |
+| Authorize a customer or supplier return, cancel an unused authorization, write off held units | Yes | Yes | No |
+| View returns, receive authorized customer returns, release inspected goods, dispatch authorized supplier returns | Yes | Yes | Yes |
+| Confirm sales orders, allocate available stock or cancel outstanding sales quantities | Yes | Yes | No |
 | View suppliers, purchase orders, delivery lines and linked receipts | Yes | Yes | Yes |
 | Add suppliers, prepare purchase order drafts and post deliveries against confirmed orders | Yes | Yes | Yes |
 | Confirm a purchase order or cancel its outstanding quantities with a reason | Yes | Yes | No |
@@ -28,9 +32,11 @@ Use this matrix when assigning staff roles or testing access. Each grant applies
 ## Controls that apply to every role
 
 - A completed physical count closes that SKU and warehouse through its effective date. Ordinary corrections require a later open date. For PO goods verified to have arrived after that count and excluded from it, Owner/Admin can approve the documented delivery on its actual date. A subsequent count still blocks posting.
-- Warehouse deactivation requires zero stock for every SKU, no open receipt, issue or transfer drafts involving the location, no outstanding purchase order quantities (including drafts), and at least one other active warehouse.
+- Warehouse deactivation requires zero stock for every SKU, no open receipt, issue or transfer drafts involving the location, no outstanding purchase or sales quantities (including drafts), no pending return authorizations or post-count arrivals, and at least one other active warehouse.
 - A posted reversal preserves the original movement and links the correcting movement to it. Both legs of a transfer reverse together.
 - Reversing an order-linked receipt also reopens its fulfilled quantity. Previously cancelled units stay cancelled. Delivery retries require current posting permission.
 - Removing staff access preserves the identity on earlier postings and access events. Only the Owner can review staffing events under **Members → Access history**.
 
 The implementation defines the grants and target-role checks. The M2 plan records the decisions and acceptance cases. [API grants](../apps/api/src/http.ts) · [Staff setup and reset](../apps/api/src/modules/organization/models/staff.ts) · [Role changes and removal](../apps/api/src/modules/organization/models/organizations.ts) · [M2 stock control rules](plan.md#m2-warehouse-control-rules)
+
+Shipment reversals reopen the line and reserve up to the restored quantity available at that warehouse. Cancellation releases waiting demand first. A physical count can reveal a shortage against reservations. Resolve the shortage by replenishing or cancelling demand before spending the affected stock.

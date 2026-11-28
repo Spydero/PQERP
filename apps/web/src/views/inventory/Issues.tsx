@@ -1,3 +1,4 @@
+import {Returns} from "../returns/Returns";
 import { CancelDraft } from "./CancelDraft";
 import { useState } from "react";
 import {
@@ -93,7 +94,7 @@ export function IssueForm({ org, items, skuId, warehouseId, existing, open, canc
             <label htmlFor="issue-reason">Reason</label>
             <select id="issue-reason" name="reason" value={reason} onChange={(e) => setReason(e.target.value as IssueReason | "")} required>
               <option value="">Select a reason</option>
-              {Object.entries(issueReasons).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              {Object.entries(issueReasons).filter(([key])=>key!=="CUSTOMER_SHIPMENT").map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </div>
           <label>
@@ -111,7 +112,8 @@ export function IssueForm({ org, items, skuId, warehouseId, existing, open, canc
   );
 }
 
-export function IssueDetail({ manage, org, id, items, viewStock }: {
+export function IssueDetail({ manage, org, id, items, viewStock, openSale }: {
+  openSale:(id:string)=>void;
   manage: boolean;
   org: Org;
   id: string;
@@ -143,6 +145,7 @@ export function IssueDetail({ manage, org, id, items, viewStock }: {
           <div><dt>Quantity</dt><dd>{issue.quantity} {issue.unit}</dd></div>
           <div><dt>Issue date</dt><dd>{issue.issued.slice(0, 10)}</dd></div>
           <div><dt>Reason</dt><dd>{issueReasons[issue.reason]}</dd></div>
+          {issue.shipment && <div><dt>Sales order</dt><dd><button className="link" onClick={()=>openSale(issue.shipment!.orderId)}>{issue.shipment.line.order.reference} · line {issue.shipment.line.position}</button></dd></div>}
           {issue.note && <div><dt>Note</dt><dd>{issue.note}</dd></div>}
         </dl>
         <div className="actions">
@@ -156,6 +159,7 @@ export function IssueDetail({ manage, org, id, items, viewStock }: {
         </div>
         {post.error && <p role="alert">{post.error.message}</p>}
       </section>
+      {issue.shipment && issue.movement && <Returns org={org} sourceId={issue.movement.id} customer={true} manage={manage} date={issue.issued}/>}
       <section className="panel">
         <h2>Audit history</h2>
         {issue.events.map((event) => (

@@ -24,9 +24,10 @@ import { Transfers, TransferDetail, TransferForm } from "../views/inventory/Tran
 
 import { Icon, type IconName } from "../views/workspace/Icon";
 
+import { Sales, SaleDetail } from "../views/sales/Sales";
 import { Purchasing, OrderDetail } from "../views/purchasing/Purchasing";
 
-type Tab = "Purchasing" | "Order" | "Access history" | "Transfers" | "Transfer" | "New transfer" | "Warehouses" |
+type Tab = "Sales" | "Sales order" | "Purchasing" | "Order" | "Access history" | "Transfers" | "Transfer" | "New transfer" | "Warehouses" |
   "Inventory" | "Catalog" | "Receipts" | "Members" | "Receive" | "Receipt" | "Issues" | "Issue" | "New issue";
 function Workspace({ membership }: { membership: Membership }) {
   const org = membership.organization;
@@ -68,6 +69,7 @@ function Workspace({ membership }: { membership: Membership }) {
     setTransfer(previous.transfer);
     setIssue(previous.issue);
   }
+  function openSale(id:string) { setOrder(id); setTab("Sales order"); }
   function openOrder(id:string, line="", delivery="") {
     setOrder(id);
     setFocus({line,delivery});
@@ -103,6 +105,7 @@ function Workspace({ membership }: { membership: Membership }) {
             "Inventory",
             "Catalog",
             "Purchasing",
+            "Sales",
             "Receipts",
             "Issues",
             "Transfers",
@@ -113,6 +116,7 @@ function Workspace({ membership }: { membership: Membership }) {
             key={t}
             aria-current={
               tab === t ||
+              (t === "Sales" && tab === "Sales order") ||
               (t === "Purchasing" && tab === "Order") ||
               (t === "Members" && tab === "Access history") ||
               (t === "Receipts" && ["Receive", "Receipt"].includes(tab)) ||
@@ -164,6 +168,8 @@ function Workspace({ membership }: { membership: Membership }) {
             {tab === "Catalog" && (
               <Catalog org={org.id} items={items} open={stock} />
             )}
+            {tab === "Sales" && <Sales org={org} items={items} open={openSale}/>}
+            {tab === "Sales order" && <SaleDetail key={order} org={org} id={order} manage={manage} openIssue={openIssue}/>}
             {tab === "Purchasing" && <Purchasing org={org} items={items} open={openOrder}/>}
             {tab === "Order" && <OrderDetail key={order} id={order} org={org} manage={manage} focus={focus} openReceipt={open}/>}
             {tab === "Receipts" && (
@@ -187,7 +193,7 @@ function Workspace({ membership }: { membership: Membership }) {
             )}
             {tab === "Issues" && <Issues org={org} open={openIssue} create={() => setTab("New issue")} canCreate={items.length > 0} />}
             {tab === "New issue" && <IssueForm org={entryOrg} items={items} skuId={sku} warehouseId={entryWarehouse} open={openIssue} cancel={back} />}
-            {tab === "Issue" && <IssueDetail manage={manage} key={issue} org={org} id={issue} items={items} viewStock={stock} />}
+            {tab === "Issue" && <IssueDetail openSale={openSale} manage={manage} key={issue} org={org} id={issue} items={items} viewStock={stock} />}
             {tab === "Transfers" && <Transfers org={org} open={openTransfer} create={() => setTab("New transfer")} canCreate={items.length > 0 && entryOrg.warehouses.length > 1} />}
             {tab === "New transfer" && <TransferForm org={entryOrg} items={items} skuId={sku} warehouseId={entryWarehouse} open={openTransfer} cancel={back} />}
             {tab === "Transfer" && <TransferDetail manage={manage} key={transfer} org={org} id={transfer} items={items} viewStock={stock} />}

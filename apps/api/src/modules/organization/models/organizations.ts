@@ -138,6 +138,13 @@ export async function warehouseStatus(ctx: Context, id: string, active: boolean)
     const open = await tx.$queryRaw<{id:string}[]>`SELECT o.id FROM "PurchaseOrder" o JOIN "PurchaseLine" l ON l."orderId"=o.id
       WHERE o."orgId"=${orgId} AND o."warehouseId"=${id} AND l.ordered-l.cancelled>l.received LIMIT 1`;
     if (open.length) throw new Problem(409,"Receive or cancel outstanding purchase order quantities first.");
+    const openSales = await tx.$queryRaw<{id:string}[]>`SELECT o.id FROM "SalesOrder" o JOIN "SalesLine" l ON l."orderId"=o.id
+      WHERE o."orgId"=${orgId} AND o."warehouseId"=${id} AND l.ordered-l.cancelled>l.shipped LIMIT 1`;
+    if (openSales.length) throw new Problem(409,"Ship or cancel outstanding sales order quantities first.");
+    if (await tx.arrivalReview.count({where:{orgId,order:{warehouseId:id},decision:null}}))
+      throw new Problem(409,"Resolve pending post-count arrivals first.");
+    if(await tx.goodsReturn.count({where:{orgId,warehouseId:id,status:"AUTHORIZED"}}))
+      throw new Problem(409,"Resolve authorized returns before deactivating this warehouse.");
     const draft = { orgId, postedAt: null, cancelledAt: null };
     if (await tx.receipt.count({ where: { ...draft, warehouseId: id } }) ||
         await tx.issue.count({ where: { ...draft, warehouseId: id } }) ||
