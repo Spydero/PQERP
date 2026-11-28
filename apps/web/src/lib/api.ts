@@ -7,7 +7,7 @@ export type Org = {
   timezone: string;
   warehouses: Warehouse[];
 };
-export type Membership = { role: "Owner" | "Admin" | "Operator"; organization: Org };
+export type Membership = { accessRole?: {id:string;name:string;rights:string[];revision:number}|null; role: "Owner" | "Admin" | "Operator"; organization: Org };
 export type Sku = {
   id: string;
   code: string;

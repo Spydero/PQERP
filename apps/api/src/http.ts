@@ -20,11 +20,12 @@ export type Context = {
   orgId: string;
   userId: string;
   role: Role;
+  customRights?: string[];
 };
-type Permission = "financePost" | "returnApproval" | "salesApproval" | "purchaseApproval" | "staffHistory" | "view" | "catalog" | "draft" | "post" | "members" | "stockControl" | "warehouseStatus" | "assignRoles" | "warehouses";
-const grants: Record<Role, readonly Permission[]> = {
-  Owner: ["financePost","returnApproval","salesApproval","purchaseApproval", "staffHistory", "view", "catalog", "draft", "post", "members", "assignRoles", "stockControl", "warehouseStatus", "warehouses"],
-  Admin: ["financePost","returnApproval","salesApproval","purchaseApproval", "view", "catalog", "draft", "post", "members", "stockControl", "warehouseStatus", "warehouses"],
+type Permission = "receiptPost" | "reconcile" | "financePost" | "returnApproval" | "salesApproval" | "purchaseApproval" | "staffHistory" | "view" | "catalog" | "draft" | "post" | "members" | "stockControl" | "warehouseStatus" | "assignRoles" | "warehouses";
+export const grants: Record<Role, readonly Permission[]> = {
+  Owner: ["receiptPost","reconcile","financePost","returnApproval","salesApproval","purchaseApproval", "staffHistory", "view", "catalog", "draft", "post", "members", "assignRoles", "stockControl", "warehouseStatus", "warehouses"],
+  Admin: ["receiptPost","reconcile","financePost","returnApproval","salesApproval","purchaseApproval", "view", "catalog", "draft", "post", "members", "stockControl", "warehouseStatus", "warehouses"],
   Operator: ["view", "catalog", "draft", "post"],
 };
 
@@ -40,9 +41,16 @@ export function scoped<T>(
     const orgId = label.parse(req.get("X-Organization"));
     const result = await db.$transaction(async (tx) => {
       const [member] = await tx.$queryRaw<
-        { role: Role }[]
-      >`SELECT role FROM "Member" WHERE "orgId" = ${orgId} AND "userId" = ${userId} FOR SHARE`;
-      if (!member || !grants[member.role].includes(permission)) {
+        { role: Role; accessRoleId: string | null }[]
+      >`SELECT role, "accessRoleId" FROM "Member" WHERE "orgId" = ${orgId} AND "userId" = ${userId} FOR SHARE`;
+      const custom = member?.accessRoleId
+        ? (await tx.$queryRaw<{rights: string[]}[]>`SELECT rights FROM "AccessRole" WHERE id=${member.accessRoleId} AND "orgId"=${orgId} FOR SHARE`)[0]
+        : undefined;
+      const module = req.baseUrl.split("/").at(-1);
+      const permitted = member?.accessRoleId
+        ? custom?.rights.includes(module + "." + permission)
+        : member && grants[member.role].includes(permission);
+      if (!permitted) {
         console.warn(
           JSON.stringify({
             action: permission,
@@ -54,7 +62,7 @@ export function scoped<T>(
         );
         throw new Problem(403, "Access denied for this organization.");
       }
-      return action({ tx, orgId, userId, role: member.role }, req);
+      return action({ tx, orgId, userId, role: member.role, customRights: custom?.rights }, req);
     }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout });
     res.set("Cache-Control", "no-store").json(result instanceof AfterCommit ? await result.run() : result);
   };

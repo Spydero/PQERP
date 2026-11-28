@@ -1,0 +1,1 @@
+ALTER TABLE "CashMatch" ALTER COLUMN "statementRef" DROP NOT NULL;

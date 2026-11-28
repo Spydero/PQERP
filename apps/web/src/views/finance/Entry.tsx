@@ -12,15 +12,17 @@ export function Entry({
   kind,
   docs,
   done,
+  draft,
 }: {
   org: Org;
   kind: string;
   docs: Doc[];
   done: (d: Doc) => void;
+  draft?: Doc;
 }) {
-  const [requestId] = useState(() => crypto.randomUUID());
-  const [account, setAccount] = useState<"Cash" | "Bank">("Cash");
-  const [parent, setParent] = useState("");
+  const [requestId] = useState(() => draft?.requestId ?? crypto.randomUUID());
+  const [account, setAccount] = useState<"Cash" | "Bank">(draft?.input.account ?? "Cash");
+  const [parent, setParent] = useState(draft?.sourceId ?? "");
   const [supplier, setSupplier] = useState("");
   const write = useWrite<Doc>(org.id, done);
   const suppliers = useRead<{ id: string; name: string }[]>(
@@ -82,7 +84,7 @@ export function Entry({
   }).format(new Date());
   return (
     <section className="panel">
-      <h2>New {kind.toLowerCase()}</h2>
+      <h2>{draft ? "Revise" : "New"} {kind.toLowerCase()}</h2>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -121,13 +123,13 @@ export function Entry({
             if (!f.returnId) delete body.returnId;
             if (!f.costCredit) delete body.costCredit;
           }
-          write.mutate({ path: "finance/documents", body });
+          write.mutate({ path: draft ? "finance/documents/"+draft.id : "finance/documents", method:draft?"PUT":"POST", body:{...body,expectedFingerprint:draft?.fingerprint} });
         }}
       >
         <div className="grid">
           <label>
             Document reference
-            <input name="reference" required />
+            <input name="reference" required defaultValue={draft?.reference} />
           </label>
           <label>
             Effective date
@@ -136,7 +138,7 @@ export function Entry({
               name="effective"
               required
               max={today}
-              defaultValue={today}
+              defaultValue={draft?.input.effective ?? today}
             />
           </label>
           {!["Credit", "Bill", "External invoice"].includes(kind) && (
@@ -157,7 +159,7 @@ export function Entry({
           {!settle && kind !== "Bill" && (
             <label>
               Amount ({org.currency})
-              <input required type="number" min="0" step=".01" name="amount" />
+              <input required type="number" min="0" step=".01" defaultValue={draft?.input.amount} name="amount" />
             </label>
           )}
         </div>
@@ -362,7 +364,7 @@ export function Entry({
                   min="0"
                   max={s.outstanding ?? "0"}
                   step=".01"
-                  defaultValue="0"
+                  defaultValue={draft?.input.allocations?.find(a=>a.sourceId===s.id)?.amount ?? "0"}
                 />
               </label>
             ))}

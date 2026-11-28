@@ -27,15 +27,20 @@ import { Icon, type IconName } from "../views/workspace/Icon";
 import { Sales, SaleDetail } from "../views/sales/Sales";
 import { Purchasing, OrderDetail } from "../views/purchasing/Purchasing";
 
+import { Roles } from "../views/organization/Roles";
 import { Finance } from "../views/finance/Finance";
-type Tab = "Billing" | "Cash & Bank" | "Cash Flow" | "Sales" | "Sales order" | "Purchasing" | "Order" | "Access history" | "Transfers" | "Transfer" | "New transfer" | "Warehouses" |
+type Tab = "Roles & approvals" | "Billing" | "Cash & Bank" | "Cash Flow" | "Sales" | "Sales order" | "Purchasing" | "Order" | "Access history" | "Transfers" | "Transfer" | "New transfer" | "Warehouses" |
   "Inventory" | "Catalog" | "Receipts" | "Members" | "Receive" | "Receipt" | "Issues" | "Issue" | "New issue";
 function Workspace({ membership }: { membership: Membership }) {
   const org = membership.organization;
   const entryOrg = { ...org, warehouses: org.warehouses.filter(w => w.active) };
   const manage = membership.role !== "Operator";
-  const catalog = useRead<Sku[]>("catalog/skus", org.id);
-  const [tab, showTab] = useState<Tab>("Inventory");
+  const rights = membership.accessRole?.rights;
+  const may = (right:string) => !rights || rights.includes(right);
+  const home: Tab = may("inventory.view") ? "Inventory" : may("finance.view") ? "Billing" :
+    may("sales.view") ? "Sales" : may("purchasing.view") ? "Purchasing" : "Catalog";
+  const catalog = useRead<Sku[]>("catalog/skus", org.id, may("catalog.view"));
+  const [tab, showTab] = useState<Tab>(home);
   const [selected, select] = useState("");
   const [financeId,setFinanceId]=useState("");
   const [order, setOrder] = useState("");
@@ -115,7 +120,7 @@ function Workspace({ membership }: { membership: Membership }) {
             "Transfers",
             ...(membership.role !== "Operator" ? ["Warehouses", "Members"] : []),
           ] as (Tab & IconName)[]
-        ).map((t) => (
+        ).filter(t => may((t==="Catalog"?"catalog":t==="Purchasing"?"purchasing":t==="Sales"?"sales":"inventory")+".view")).map((t) => (
           <button
             key={t}
             aria-current={
@@ -134,8 +139,9 @@ function Workspace({ membership }: { membership: Membership }) {
             <Icon name={t} />{t}
           </button>
         ))}
-        <strong className="navtitle">Finance</strong>
-        {(["Billing","Cash & Bank","Cash Flow"] as const).map(t=><button key={t} aria-current={tab===t?"page":undefined} onClick={()=>{setFinanceId("");setTab(t)}}>{t}</button>)}
+        {membership.role==="Owner" && <button onClick={()=>setTab("Roles & approvals")}>Roles &amp; approvals</button>}
+        {may("finance.view") && <strong className="navtitle">Finance</strong>}
+        {may("finance.view") && (["Billing","Cash & Bank","Cash Flow"] as const).map(t=><button key={t} aria-current={tab===t?"page":undefined} onClick={()=>{setFinanceId("");setTab(t)}}>{t}</button>)}
         </nav>
         <div className="location">
           <Icon name="Warehouses" />
@@ -147,13 +153,13 @@ function Workspace({ membership }: { membership: Membership }) {
         {history.length > 0 && <button className="back" onClick={back}><Icon name="Back" />Back</button>}
         {catalog.error ? (
           <p role="alert">{catalog.error.message}</p>
-        ) : !catalog.data ? (
+        ) : may("catalog.view") && !catalog.data ? (
           <p>Loading inventory…</p>
         ) : (
           <>
             {tab === "Inventory" && (
               <Inventory key={JSON.stringify([sku, warehouse, cutoff])}
-                manage={manage}
+                manage={manage || !!rights?.includes("inventory.stockControl")}
                 org={org}
                 items={items}
                 sku={sku}
@@ -171,14 +177,15 @@ function Workspace({ membership }: { membership: Membership }) {
                 create={() => setTab("Catalog")}
               />
             )}
-            {tab === "Catalog" && (
+            {tab === "Catalog" && !may("catalog.view") && <p>No workspace access assigned.</p>}
+            {tab === "Catalog" && may("catalog.view") && (
               <Catalog org={org.id} items={items} open={stock} />
             )}
-            {["Billing","Cash & Bank","Cash Flow"].includes(tab) && <Finance key={tab} org={org} area={tab} manage={manage} items={items} selected={financeId} select={setFinanceId} openSale={openSale} openReceipt={open}/>}
+            {["Billing","Cash & Bank","Cash Flow"].includes(tab) && <Finance key={tab} org={org} area={tab} manage={manage} owner={membership.role==="Owner"} rights={rights} items={items} selected={financeId} select={setFinanceId} openSale={openSale} openReceipt={open}/>}
             {tab === "Sales" && <Sales org={org} items={items} open={openSale}/>}
-            {tab === "Sales order" && <SaleDetail key={order} org={org} id={order} manage={manage} openIssue={openIssue} openInvoice={openFinance}/>}
+            {tab === "Sales order" && <SaleDetail key={order} org={org} id={order} manage={manage || !!rights?.includes("sales.salesApproval")} openIssue={openIssue} openInvoice={openFinance}/>}
             {tab === "Purchasing" && <Purchasing org={org} items={items} open={openOrder}/>}
-            {tab === "Order" && <OrderDetail key={order} id={order} org={org} manage={manage} focus={focus} openReceipt={open}/>}
+            {tab === "Order" && <OrderDetail key={order} id={order} org={org} manage={manage || !!rights?.includes("purchasing.purchaseApproval")} focus={focus} openReceipt={open}/>}
             {tab === "Receipts" && (
               <Receipts org={org} open={open} create={receive} />
             )}
@@ -206,6 +213,7 @@ function Workspace({ membership }: { membership: Membership }) {
             {tab === "Transfer" && <TransferDetail manage={manage} key={transfer} org={org} id={transfer} items={items} viewStock={stock} />}
             {tab === "Warehouses" && <Warehouses org={org} viewStock={(id) => stock(sku, id)} />}
             {tab === "Access history" && membership.role === "Owner" && <AccessHistory org={org} />}
+            {tab === "Roles & approvals" && membership.role==="Owner" && <Roles org={org.id}/>}
             {tab === "Members" && <Members org={org.id} isOwner={membership.role === "Owner"} openHistory={() => setTab("Access history")} />}
           </>
         )}
@@ -280,7 +288,7 @@ function SessionWorkspace({ name, userId, staff }: { name: string; userId: strin
           {!staff && <button className="secondary" onClick={() => setChoice("new")}>Create an organization</button>}
         </section></main>
       ) : (
-        <Workspace key={member.organization.id + member.role} membership={member} />
+        <Workspace key={member.organization.id + member.role + (member.accessRole?.id??"") + (member.accessRole?.revision??"")} membership={member} />
       )}
     </>
   );

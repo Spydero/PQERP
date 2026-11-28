@@ -8,6 +8,10 @@ Use this matrix when assigning staff roles or testing access. Each grant applies
 | View Billing, outstanding balances, invoice prints, receipt matching, Cash & Bank, Cash Flow and source records | Yes | Yes | Yes |
 | Prepare Finance drafts and select reserved quantities for a dispatch invoice | Yes | Yes | Yes |
 | Configure invoicing, seller registrations, tax codes, SKU classification, price and rounding defaults | Yes | Yes | No |
+| Activate live invoices or change a live invoice series or cutover | Yes | No | No |
+| Manage named roles, assignments and approval rules | Yes | No | No |
+| Independently approve or reject another preparer’s covered draft | Yes | Yes | No |
+| Match posted cash evidence and correct a match with a reason | Yes | Yes | No |
 | Confirm legacy price basis, correct proposed tax with a reason, issue or post billing documents | Yes | Yes | No |
 | Post the exact issued dispatch, including a later actual dispatch date | Yes | Yes | Yes |
 | Post opening balances, receipts, supplier payments, expenses and internal transfers | Yes | Yes | No |
@@ -67,3 +71,10 @@ For example, the Owner can give a **Bookkeeper** permission to view invoices, dr
 **Acceptance.** Migrate existing memberships with their present access. Verify cross-organisation isolation, immediate enforcement after revocation, custom role renaming, and protection against granting Owner powers through copying or importing. Test equivalent changes through the editor and JSON import and verify that an invalid import leaves existing access intact.
 
 The visual editor and role copying follow familiar accounting workflows. [Zoho Books custom roles](https://www.zoho.com/in/books/kb/users-and-roles/create-custom-roles.html) · [ERPNext role permissions](https://docs.frappe.io/erpnext/permissions) · [Business Central permission sets](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/upgrade/how-to--import-export-permission-sets-permissions)
+
+
+### Shipped access controls
+
+The Owner manages named roles under **Roles & approvals**. Copy Operator, the delegable actions from Admin, or an existing named role. Select view access for each business area where the role has actions. A named role may post customer receipts or reconcile evidence when explicitly granted. Built-in Owner and Admin retain refund and supplier-payment posting and review. Only the Owner manages named-role staff access and live activation, series or cutover. Changes take effect at the next API request, including in an existing session.
+
+Staffed organisations need an independent Owner/Admin for supplier payments and refunds. The Owner may extend review to transfers at or above an amount in organisation currency. Sole-owner self-posting requires the enabled rule and exactly one member. The audit records use of the exception. JSON role export/import remains a future portability feature.

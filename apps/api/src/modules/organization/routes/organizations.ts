@@ -1,6 +1,7 @@
+import access from "./access";
 import { Router } from "express";
 import * as c from "../controllers/organizations";
-export default Router()
+export default Router().use(access)
   .get("/", c.list)
   .post("/", c.create)
   .post("/warehouses", c.addWarehouse)

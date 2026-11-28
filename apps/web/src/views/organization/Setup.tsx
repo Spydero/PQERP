@@ -50,6 +50,7 @@ export function Setup({ onCreated }: { onCreated: (id: string) => void }) {
 type Member = {
   userId: string;
   role: string;
+  accessRole?: { name:string } | null;
   user: { name: string; email: string; staffCode: string | null };
 };
 export function Members({ org, isOwner, openHistory }: { org: string; isOwner: boolean; openHistory: () => void }) {
@@ -100,8 +101,8 @@ export function Members({ org, isOwner, openHistory }: { org: string; isOwner: b
             <span>
               {m.user.name} · {m.user.staffCode ?? m.user.email}
             </span>
-            <span>{m.role}</span>
-            {(m.role === "Operator" || (isOwner && m.role === "Admin")) && (
+            <span>{m.accessRole?.name ?? m.role}</span>
+            {((m.role === "Operator" && (!m.accessRole || isOwner)) || (isOwner && m.role === "Admin")) && (
               <div className="actions">
               {m.user.staffCode && <button className="secondary" disabled={provision.isPending}
                 onClick={() => { if (window.confirm("Reset this staff password and end current sessions?")) provision.mutate({path:"organizations/members/"+m.userId+"/setup"}); }}>Reset staff password</button>}

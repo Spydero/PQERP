@@ -115,6 +115,7 @@ test("dispatch invoice, collect next day and reconcile the printed amount", asyn
   await expect(page.getByText("Outstanding INR 325.00")).toBeVisible();
   await expect(button("Customer receipt · RCPT-200")).toBeVisible();
   await shot("42a-invoice-after-payment.png");
+  await page.pdf({ path: info.outputPath("invoice-after-receipt.pdf"), format: "A4" });
   await button("Cash & Bank").click();
   await button("Transfer").click();
   await page.getByLabel("Document reference").fill("CASH-TO-BANK");

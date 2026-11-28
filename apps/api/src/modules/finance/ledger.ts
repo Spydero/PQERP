@@ -32,6 +32,8 @@ export async function audit(
 export const detail = {
   lines: { orderBy: { id: "asc" as const } },
   entries: true,
+  review: true,
+  reconciliation: true,
 };
 export const one = ({ tx, orgId }: Context, id: string) =>
   tx.financeDocument.findUniqueOrThrow({

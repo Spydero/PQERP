@@ -33,8 +33,8 @@ export async function create({tx, orgId, userId, role}: Context, data: z.infer<t
   return { id, staffCode: data.staffCode, code };
 }
 export async function reset({tx, orgId, role, userId}: Context, id: string) {
-  const [member] = await tx.$queryRaw<{role:string}[]>`SELECT role FROM "Member" WHERE "orgId"=${orgId} AND "userId"=${id} FOR UPDATE`;
-  if (!member || member.role === "Owner" || (role !== "Owner" && member.role !== "Operator")) throw new Problem(403, "Access denied.");
+  const [member] = await tx.$queryRaw<{role:string;accessRoleId:string|null}[]>`SELECT role, "accessRoleId" FROM "Member" WHERE "orgId"=${orgId} AND "userId"=${id} FOR UPDATE`;
+  if (!member || member.role === "Owner" || (role !== "Owner" && (member.role !== "Operator" || member.accessRoleId))) throw new Problem(403, "Access denied.");
   const user = await tx.user.findUniqueOrThrow({where:{id}});
   if (!user.staffCode) throw new Problem(409, "This member uses a personal login.");
   const {code, data} = setup();

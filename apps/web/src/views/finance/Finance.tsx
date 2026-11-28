@@ -8,6 +8,8 @@ type Props = {
   area: string;
   org: Org;
   manage: boolean;
+  rights?:string[];
+  owner:boolean;
   items: Sku[];
   selected: string;
   select: (id: string) => void;
@@ -18,6 +20,7 @@ export function Finance({
   area,
   org,
   manage,
+  owner, rights,
   items,
   selected,
   select,
@@ -104,7 +107,7 @@ export function Finance({
             key={doc.id}
             {...{
               org,
-              manage,
+              manage, rights,
               doc,
               list,
               settings: settings.data,
@@ -119,7 +122,7 @@ export function Finance({
           <button className="back" onClick={() => choose("")}>
             Back to Billing
           </button>
-          <InvoicingSetup org={org.id} items={items} data={settings.data} />
+          <InvoicingSetup owner={owner} org={org.id} items={items} data={settings.data} />
         </>
       ) : mode ? (
         <>
@@ -136,7 +139,7 @@ export function Finance({
         </>
       ) : (
         <>
-          {area !== "Cash Flow" && (
+          {area !== "Cash Flow" && (!rights || rights.includes("finance.draft")) && (
             <div className="actions">
               {kinds.map((k) => (
                 <button className="secondary" key={k} onClick={() => choose(k)}>
@@ -144,6 +147,12 @@ export function Finance({
                 </button>
               ))}
             </div>
+          )}
+          {area === "Cash & Bank" && (manage || rights?.includes("finance.reconcile")) && (
+            <details className="panel"><summary>Awaiting reconciliation ({list.filter(d=>d.postedAt && d.entries.length && !d.reconciliation && d.kind!=="Opening").length})</summary>
+              {list.filter(d=>d.postedAt && d.entries.length && !d.reconciliation && d.kind!=="Opening").map(d=>
+                <p key={d.id}><button className="link" onClick={()=>show(d.id)}>Review {d.reference}</button> · {d.kind} · {d.currency} {d.amount}</p>)}
+            </details>
           )}
           {billing && (
             <section className="panel">
@@ -364,6 +373,10 @@ function formatMinor(value: bigint) {
   return (value < 0n ? "-" : "") + s.slice(0, -2) + "." + s.slice(-2);
 }
 const eventLabels: Record<string, string> = {
+  "finance.review.decided": "Approval decision recorded",
+  "finance.review.sole_owner": "Owner self-posting recorded",
+  "finance.evidence.discrepancy": "Evidence amount discrepancy",
+  "finance.evidence.matched": "Evidence matched",
   "finance.draft.created": "Draft created",
   "finance.draft.revised": "Draft revised",
   "finance.posted": "Document posted",
@@ -379,6 +392,7 @@ const eventLabels: Record<string, string> = {
 function DocumentView({
   org,
   manage,
+  rights,
   doc: d,
   list,
   settings,
@@ -388,6 +402,7 @@ function DocumentView({
 }: {
   org: Org;
   manage: boolean;
+  rights?:string[];
   doc: Doc;
   list: Doc[];
   settings?: Setup;
@@ -399,6 +414,9 @@ function DocumentView({
   const [actualDate, setActualDate] = useState(d.effective.slice(0, 10));
   const path = "finance/documents/" + d.id;
   const detail = useRead<Doc>(path, org.id);
+  const [editing,setEditing]=useState(false);
+  const approval = detail.data?.approval;
+  if (editing && !d.postedAt) return <Entry org={org} kind={d.kind} docs={list} draft={d} done={()=>setEditing(false)}/>;
   const s = d.snapshot,
     invoice = d.kind === "Invoice";
   const linked = list.filter(
@@ -560,7 +578,15 @@ function DocumentView({
                 {d.currency} {l.amount}
               </p>
             ))}
-            <details open={!d.postedAt && d.kind !== "Transfer"}>
+            {!d.postedAt && d.input.account && d.kind !== "Transfer" && <section>
+              <p>Account · {d.input.account}</p>
+              {d.input.amount && <p>Amount · {d.currency} {d.input.amount}</p>}
+              {(d.input.allocations ?? (d.sourceId ? [{sourceId:d.sourceId,amount:d.input.amount}] : [])).map(a=>{
+                const source = list.find(item=>item.id===a.sourceId);
+                return source && <p key={source.id}><button className="link" onClick={()=>show(source.id)}>{source.partyName} · {source.number ?? source.reference}</button> · {d.currency} {a.amount}</p>;
+              })}
+            </section>}
+            <details open={!d.postedAt && !d.input.account}>
               <summary>Entered details</summary>
               <pre>{JSON.stringify(d.input, null, 2)}</pre>
             </details>
@@ -717,10 +743,33 @@ function DocumentView({
             </button>
           </form>
         )}
+        {approval && <section><h3>Payment approval</h3>
+          <p>{approval.approved ? "Approved" : approval.decision === "Rejected" ? "Rejected · "+d.review?.reason : approval.soleOwner ? "Sole-owner posting permitted" : "Awaiting independent approval"}</p>
+          {approval.canReview && approval.decision !== "Rejected" && !approval.approved && <form onSubmit={e=>{
+            e.preventDefault();const f=fields(e.currentTarget);
+            write.mutate({path:path+"/review",body:{fingerprint:d.fingerprint,...f}});
+          }}><label>Decision<select name="decision"><option>Approved</option><option>Rejected</option></select></label>
+            <label>Review reason (required for rejection)<input name="reason"/></label>
+            <button disabled={write.isPending}>Record decision</button></form>}
+        </section>}
+        {!d.postedAt && ["Transfer","Supplier payment","Refund"].includes(d.kind) && (!rights||rights.includes("finance.draft")) &&
+          <button className="secondary" onClick={()=>setEditing(true)}>Revise draft</button>}
+        {d.postedAt && d.entries.length>0 && d.kind!=="Opening" && <section><h3>Reconciliation</h3>
+          <p>{d.reconciliation ? "Reconciled" : "Awaiting evidence"}</p>
+          {d.reconciliation && <p>{[d.reconciliation.statementRef,d.reconciliation.cashRef].filter(Boolean).join(" · ")} · {new Date(d.reconciliation.at).toLocaleString()}</p>}
+          {(manage||rights?.includes("finance.reconcile")) && <details key={d.reconciliation?.revision??0}><summary>{d.reconciliation?"Correct evidence":"Match evidence"}</summary>
+            <form onSubmit={e=>{e.preventDefault();write.mutate({path:path+"/reconcile",body:{...fields(e.currentTarget),revision:d.reconciliation?.revision??0}})}}>
+              {d.entries.some(v=>v.account==="Bank") && <label>Bank statement line reference<input name="statementRef" required defaultValue={d.reconciliation?.statementRef??""}/></label>}
+              {d.entries.some(v=>v.account==="Cash") && <label>Cash record or deposit slip<input name="cashRef" required defaultValue={d.reconciliation?.cashRef}/></label>}
+              <label>Signed amount on {d.entries.some(v=>v.account==="Bank")?"bank statement":"cash record"} ({d.currency})<input name="amount" type="number" step=".01" required/></label>
+              {d.reconciliation && <label>Correction reason<input name="reason" required/></label>}
+              <button disabled={write.isPending}>Confirm evidence match</button>
+            </form></details>}
+        </section>}
         <div className="actions">
-          {manage && !d.postedAt && (
+          {(manage || d.kind==="Customer receipt" && rights?.includes("finance.receiptPost")) && !d.postedAt && (
             <button
-              disabled={write.isPending}
+              disabled={write.isPending || !detail.data || !!approval && !approval.approved && (!approval.soleOwner || approval.decision==="Rejected")}
               onClick={() =>
                 write.mutate({
                   path: path + "/post",
@@ -875,6 +924,7 @@ function DocumentView({
               {detail.data.events.map((e) => (
                 <li key={e.id}>
                   <strong>{e.action === "finance.posted" && invoice ? "Invoice issued" : eventLabels[e.action] ?? e.action}</strong>
+                  {e.changes?.decision && <span>{e.changes.decision}</span>}
                   {e.changes?.reason && <span>{e.changes.reason}</span>}
                   <small>{e.actor.name} · {new Date(e.at).toLocaleString()}</small>
                 </li>

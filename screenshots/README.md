@@ -303,3 +303,14 @@ RB-201 delivered ten mugs at ₹100. Two bills matched six and four units at ₹
 The mug and sample label have illustrative rates of 5% and 18%. Stored taxable value of ₹118.06 plus ₹5.92 tax gives ₹123.98. A count closed the original dispatch date. The issued invoice retained its number when dispatch succeeded the following day.
 
 ![Issued invoice with named GST components](46-issued-gst-invoice.png)
+
+
+### 47–49. Approve and reconcile a staffed payment
+
+In a fresh verification organisation the Owner assigned a Bookkeeper, enabled a ₹200 transfer threshold, approved the Bookkeeper’s deposit, posted it and matched its two evidence references.
+
+![Assigned Bookkeeper permissions](47-bookkeeper-access.png)
+
+![Independent approval of the cash deposit](48-transfer-approval.png)
+
+![Posted deposit with bank statement and cash slip](49-transfer-reconciliation.png)

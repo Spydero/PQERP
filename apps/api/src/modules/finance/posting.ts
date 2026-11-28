@@ -15,10 +15,11 @@ import {
   outstanding,
   unique,
 } from "./ledger";
+import { enforceApproval } from "./controls";
 import { calculateInvoice } from "./invoices";
 import { dec, sum } from "./tax";
 
-export async function prepare(ctx: Context, input: Input, editId?: string) {
+export async function prepare(ctx: Context, input: Input, editId?: string, expectedFingerprint?:string) {
   const { tx, orgId } = ctx;
   await lock(ctx);
 
@@ -71,7 +72,7 @@ export async function prepare(ctx: Context, input: Input, editId?: string) {
     kind: input.kind,
     effective: date(input.effective),
     reference: input.reference,
-    fingerprint: fingerprint(canonical([input, review])),
+    fingerprint: fingerprint(canonical(editId && input.kind !== "Invoice" ? [prior?.fingerprint, input, review] : [input, review])),
     currency: org.currency,
     input: json(input),
     orderId: "orderId" in input ? input.orderId : null,
@@ -84,6 +85,8 @@ export async function prepare(ctx: Context, input: Input, editId?: string) {
       review ? { ...review.snapshot, problems: review.problems } : {},
     ),
   };
+  if (editId && expectedFingerprint && prior?.fingerprint !== expectedFingerprint) conflict("Draft changed. Reopen it before editing.");
+  if (editId && prior?.review) await tx.financeReview.delete({where:{documentId:editId}});
   const result = editId
     ? await tx.financeDocument.update({
         where: { id: editId },
@@ -103,6 +106,7 @@ export async function post(ctx: Context, id: string, reviewed: string) {
   const { tx, orgId } = ctx;
   await lock(ctx);
   const doc = await one(ctx, id);
+  if (ctx.customRights && doc.kind !== "Customer receipt") throw new Problem(403,"This role may only post customer receipts.");
   if (doc.fingerprint !== reviewed)
     conflict("Draft changed. Reload before posting.");
   if (doc.postedAt) return doc;
@@ -110,6 +114,7 @@ export async function post(ctx: Context, id: string, reviewed: string) {
   const org = await tx.organization.findUniqueOrThrow({ where: { id: orgId } });
   if (input.effective > businessDate(new Date(), org.timezone))
     conflict("Posting date is in the future.");
+  await enforceApproval(ctx,doc);
   let irpPayload;
   let amount = dec(0),
     snapshot: unknown = input,

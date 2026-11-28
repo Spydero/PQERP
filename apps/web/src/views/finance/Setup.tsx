@@ -3,10 +3,12 @@ import { fields, useWrite, type Sku } from "../../lib/api";
 import type { Setup, Reg, Address } from "./types";
 export function InvoicingSetup({
   org,
+  owner,
   data,
   items,
 }: {
   org: string;
+  owner:boolean;
   data: Setup;
   items: Sku[];
 }) {
@@ -177,7 +179,7 @@ export function InvoicingSetup({
                   )}
                 >
                   {opts.map((x) => (
-                    <option key={x}>{x}</option>
+                    <option key={x} disabled={key==="mode" && x==="Live GST" && !owner && saved?.mode!=="Live GST"}>{x}</option>
                   ))}
                 </select>
               </label>
@@ -188,6 +190,7 @@ export function InvoicingSetup({
                 required
                 pattern="[A-Z0-9-]{1,10}"
                 name="series"
+                readOnly={!owner && saved?.mode==="Live GST"}
                 defaultValue={saved?.series}
               />
             </label>
@@ -197,6 +200,7 @@ export function InvoicingSetup({
                 required
                 type="date"
                 name="cutover"
+                readOnly={!owner && saved?.mode==="Live GST"}
                 defaultValue={saved?.cutover}
               />
             </label>

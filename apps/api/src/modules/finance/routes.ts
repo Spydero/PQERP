@@ -2,7 +2,8 @@ import { receiptEvidence, linkedDocuments, creditReturns } from "./evidence";
 import { register, confirmAbsent } from "./registration";
 import { Router } from "express";
 import { z } from "zod";
-import { scoped, label } from "../../http";
+import { approvalState, reconcile, reviewDraft } from "./controls";
+import { scoped, label, Problem } from "../../http";
 import {
   audit,
   conflict,
@@ -47,6 +48,9 @@ router.put(
       where: { orgId: ctx.orgId },
     });
     const live = data.mode === "Live GST";
+    if (ctx.role !== "Owner" && (live || previous?.mode === "Live GST") &&
+        (previous?.mode !== data.mode || previous.series !== data.series || previous.cutover.toISOString().slice(0,10) !== data.cutover))
+      throw new Problem(403,"The Owner must confirm live activation, series and cutover changes.");
     if (
       live &&
       (process.env.PQERP_LIVE_INVOICE_ORG !== ctx.orgId ||
@@ -163,6 +167,7 @@ router.get(
     const d = await one(ctx, id);
     return {
       ...d,
+      approval: await approvalState(ctx,d),
       outstanding:
         d.postedAt && ["Invoice", "Bill"].includes(d.kind)
           ? (await outstanding(ctx, id)).toFixed(2)
@@ -182,13 +187,13 @@ router.post(
 router.put(
   "/documents/:id",
   scoped("draft", (c, r) =>
-    prepare(c, document.parse(r.body), label.parse(r.params.id)),
+    prepare(c, document.parse(r.body), label.parse(r.params.id), label.optional().parse(r.body.expectedFingerprint)),
   ),
 );
 router.post(
   "/documents/:id/post",
   scoped(
-    "financePost",
+    "receiptPost",
     (c, r) =>
       post(c, label.parse(r.params.id), label.parse(r.body.fingerprint)),
     30000,
@@ -294,4 +299,6 @@ router.get(
   "/documents/:id/returns",
   scoped("view", (c, r) => creditReturns(c, label.parse(r.params.id))),
 );
+router.post("/documents/:id/review",scoped("financePost",(ctx,r)=>reviewDraft(ctx,label.parse(r.params.id),r.body)));
+router.post("/documents/:id/reconcile",scoped("reconcile",(ctx,r)=>reconcile(ctx,label.parse(r.params.id),r.body)));
 export default router;

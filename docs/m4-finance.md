@@ -99,10 +99,18 @@ The distinction between recording a transfer and matching its evidence follows t
 
 On 28 November 2026 the owner selected the recommended [Roles & approvals design](permissions.md#planned-roles--approvals-workspace). Configure routine invoices, receipts and ordinary transfers for Owner/Admin posting, with no initial amount threshold. Keep the transfer preview first in the Finance sequence. For staffed organisations, require a different Owner/Admin to approve refunds and supplier payments before posting. A change to the recipient, amount, date, account or allocation invalidates approval. For sole-owner operation, allow explicit, audited self-posting. Keep refund posting restricted to Owner/Admin.
 
-The Owner gives final sign-off on live invoicing activation and changes to the live series or cutover. Admins can prepare the settings. This adds a planned sign-off step to the shipped setup permission. Accountant confirmation and any required IRP checks still apply.
+The Owner gives final sign-off on live invoicing activation and changes to the live series or cutover. Admins can prepare the settings. The server enforces this sign-off alongside the setup permission. Accountant confirmation and any required IRP checks still apply.
 
 Assign reconciliation to a designated Owner/Admin or an explicitly authorised custom role such as Bookkeeper. Prefer a reviewer independent of the preparer where staffing permits. A cash deposit requires a bank statement match and the corresponding cash record or deposit slip. Record the reviewer, review date and evidence reference. The pilot owner still needs to name the actual reviewers and confirm live business settings at rollout.
 
 ### Transfer review implementation
 
 The entry form shows the destination as soon as the source is selected. The saved draft displays the transfer reference, amount, direction and effective date together before posting. Both directions use the stored draft input, including on existing records. The browser walkthrough reviewed INR 200 from Cash to Bank, posted and checked both signed entries, then repeated the workflow from Bank to Cash. The isolated suite passed 51 API, 10 database and 16 browser tests. TypeScript checks passed. [Draft and posted transfer](../screenshots/README.md#43-move-cash-to-bank)
+
+### Staffed controls walkthrough
+
+In a verification organisation with an Owner and a second member, open **Roles & approvals**. Create **Bookkeeper** with View billing and cash records, Prepare Finance drafts, and Review and reconcile cash evidence. Assign it to the second member. In Approval rules set the transfer threshold to **200**.
+
+As Bookkeeper, save transfer **DEPOSIT-200**, from Cash, INR **200**, effective **28 November 2026**. As Owner, open the draft in Cash & Bank, record approval, then post. Expect Cash **−200** and Bank **+200**, with zero external cash flow from the transfer. Use bank statement line **NOV28-BANK-008**, cash slip **NOV28-CASH-017** and signed bank amount **200** to match it. The posted date and the two entries survive matching. For a negative check, submit **199** first and inspect the discrepancy in Posting history.
+
+Staffed refunds and supplier payments always require independent review. Editing a reviewed payment clears its current decision and retains the prior review in audit history. Posting rechecks the reviewer's membership. With only an Owner present, the enabled sole-owner rule permits audited self-posting. Name the real approvers and evidence reviewers before rollout. See the [verification record](plan.md#m4-staffed-controls-verification).

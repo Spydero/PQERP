@@ -62,6 +62,9 @@ enum Role {
   Operator
 }
 model Organization {
+  accessRoles AccessRole[]
+  allowSoleOwner Boolean @default(true)
+  transferReviewAmount Decimal? @db.Decimal(32,2)
   financeProfile FinanceProfile?
   financeDocs FinanceDocument[]
   taxCodes TaxCode[]
@@ -78,6 +81,8 @@ model Organization {
   events Audit[]
 }
 model Member {
+  accessRoleId String?
+  accessRole AccessRole? @relation(fields:[orgId,accessRoleId],references:[orgId,id],onUpdate:NoAction,onDelete:Restrict)
   orgId String
   userId String
   role Role
@@ -485,6 +490,8 @@ model TaxCode {
   @@unique([orgId,registration,classification,code,effective])
 }
 model FinanceDocument {
+  review FinanceReview?
+  reconciliation CashMatch?
   order SalesOrder? @relation(fields:[orgId,orderId],references:[orgId,id],onDelete:NoAction,onUpdate:NoAction)
   shipment Shipment? @relation(fields:[orgId,orderId,shipmentId],references:[orgId,orderId,id],onDelete:NoAction,onUpdate:NoAction)
   goodsReturn GoodsReturn? @relation(fields:[orgId,returnId],references:[orgId,id],onDelete:NoAction,onUpdate:NoAction)
@@ -542,4 +549,39 @@ model CashEntry {
   account String
   amount Decimal @db.Decimal(32,2)
   @@unique([documentId,account])
+}
+
+model AccessRole {
+  id String @id @default(uuid())
+  orgId String
+  organization Organization @relation(fields:[orgId],references:[id])
+  name String
+  rights String[]
+  revision Int @default(1)
+  members Member[]
+  @@unique([orgId,id])
+  @@unique([orgId,name])
+}
+model FinanceReview {
+  documentId String @id
+  orgId String
+  document FinanceDocument @relation(fields:[orgId,documentId],references:[orgId,id])
+  fingerprint String
+  decision String
+  actorId String
+  reason String
+  at DateTime @default(now())
+  @@unique([orgId,documentId])
+}
+model CashMatch {
+  documentId String @id
+  orgId String
+  document FinanceDocument @relation(fields:[orgId,documentId],references:[orgId,id])
+  statementRef String?
+  cashRef String
+  actorId String
+  at DateTime @default(now())
+  revision Int @default(1)
+  @@unique([orgId,documentId])
+  @@unique([orgId,statementRef])
 }

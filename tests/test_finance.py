@@ -168,7 +168,16 @@ def test_receipt_cost_handoff(workspace):
         assert sum(Decimal(d["snapshot"]["knownCost"]) for d in [first,second])-Decimal(credit["amount"])==1040
         assert call("GET","/inventory/stock",params=loc)["onHand"]==6
     evidence()
-    cash(call,"Supplier payment",account="Bank",allocations=[dict(sourceId=first["id"],amount="620"),dict(sourceId=second["id"],amount="420")])
+    payment=prepare(call,"Supplier payment",account="Bank",allocations=[dict(sourceId=first["id"],amount="620"),dict(sourceId=second["id"],amount="420")])
+    base=os.environ["PQERP_TEST_URL"]+"/api"
+    org=next(m["organization"] for m in call("GET","/organizations") if any(w["id"]==loc["warehouseId"] for w in m["organization"]["warehouses"]))
+    with requests.Session() as reviewer:
+        worker=create_operator(call,reviewer,base)
+        reviewer.headers["X-Organization"]=org["id"]
+        call("PATCH","/organizations/members/"+worker["id"],json={"role":"Admin"})
+        post(call,payment,expected=409)
+        reviewer.post(base+DOCS+"/"+payment["id"]+"/review",json={"fingerprint":payment["fingerprint"],"decision":"Approved"}).raise_for_status()
+        post(call,payment)
     evidence()
 
 
@@ -300,6 +309,8 @@ def test_admin_expense_and_operator_draft_with_refund_authority(books):
         credit=cash(call,"Credit",sourceId=invoice["id"],portionId=invoice["lines"][0]["id"],amount="10",reason="Price correction",category="Price allowance")
         refund=prepare(call,"Refund",sourceId=credit["id"],account="Bank",amount="10")
         endpoint=base+DOCS+"/"+refund["id"]+"/post"
+        assert operator.post(endpoint,json={"fingerprint":refund["fingerprint"]}).status_code==409
+        operator.post(base+DOCS+"/"+refund["id"]+"/review",json={"fingerprint":refund["fingerprint"],"decision":"Approved"}).raise_for_status()
         assert operator.post(endpoint,json={"fingerprint":refund["fingerprint"]}).json()["entries"][0]["amount"]=="-10"
         call("PATCH","/organizations/members/"+worker["id"],json={"role":"Operator"})
         assert operator.post(endpoint,json={"fingerprint":refund["fingerprint"]}).status_code==403

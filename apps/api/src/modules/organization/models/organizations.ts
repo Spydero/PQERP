@@ -38,22 +38,22 @@ export async function createOrganization(
 export function listOrganizations(userId: string) {
   return db.member.findMany({
     where: { userId },
-    include: { organization: { include: { warehouses: { orderBy: { id: "asc" } } } } },
+    include: { accessRole: true, organization: { include: { warehouses: { orderBy: { id: "asc" } } } } },
     orderBy: { orgId: "asc" },
   });
 }
 export function members({ tx, orgId }: Context) {
   return tx.member.findMany({
     where: { orgId },
-    include: { user: { select: { name: true, email: true, staffCode: true } } },
+    include: { accessRole: true, user: { select: { name: true, email: true, staffCode: true } } },
   });
 }
 export const assignableRole = z.enum(["Operator", "Admin"]);
 type AssignableRole = z.infer<typeof assignableRole>;
 
 async function lockAssignedMember({ tx, orgId }: Context, target: string) {
-  const [member] = await tx.$queryRaw<{ role: AssignableRole }[]>
-    `SELECT role FROM "Member" WHERE "orgId" = ${orgId} AND "userId" = ${target} AND role IN ('Operator','Admin') FOR UPDATE`;
+  const [member] = await tx.$queryRaw<{ role: AssignableRole; accessRoleId: string | null }[]>
+    `SELECT role, "accessRoleId" FROM "Member" WHERE "orgId" = ${orgId} AND "userId" = ${target} AND role IN ('Operator','Admin') FOR UPDATE`;
   if (!member) throw new Problem(404, "No editable membership found.");
   return member;
 }
@@ -61,13 +61,13 @@ async function lockAssignedMember({ tx, orgId }: Context, target: string) {
 export async function changeRole(ctx: Context, target: string, role: AssignableRole) {
   const { tx, orgId, userId } = ctx;
   const previous = await lockAssignedMember(ctx, target);
-  if (previous.role === role) return previous;
+  if (!previous.accessRoleId && previous.role === role) return previous;
   const updated = await tx.member.update({
-    where: { orgId_userId: { orgId, userId: target } }, data: { role },
+    where: { orgId_userId: { orgId, userId: target } }, data: { role, accessRoleId:null },
   });
   await tx.audit.create({
     data: { orgId, actorId: userId, target, action: "member.role_changed",
-      changes: [{ field: "Role", before: previous.role, after: role }] },
+      changes: [{ field: "Role", before: previous.accessRoleId ?? previous.role, after: role }] },
   });
   return updated;
 }
@@ -75,7 +75,7 @@ export async function changeRole(ctx: Context, target: string, role: AssignableR
 export async function removeMember(ctx: Context, target: string) {
   const { tx, orgId, userId } = ctx;
   const member = await lockAssignedMember(ctx, target);
-  if (ctx.role === "Admin" && member.role !== "Operator") throw new Problem(403, "Admins may only remove Operator access.");
+  if (ctx.role === "Admin" && (member.role !== "Operator" || member.accessRoleId)) throw new Problem(403, "Admins may only remove Operator access.");
   await tx.member.delete({ where: { orgId_userId: { orgId, userId: target } } });
   if ((await tx.user.findUniqueOrThrow({ where: { id: target } })).staffCode) {
     await tx.user.update({ where: { id: target }, data: { setupDigest: null, setupExpiresAt: null } });

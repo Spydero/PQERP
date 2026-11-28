@@ -75,6 +75,9 @@ export function transferDestination(source: "Cash" | "Bank") {
 }
 
 export type Doc = {
+  approval?: {approved:boolean;soleOwner:boolean;canReview:boolean;decision:string}|null;
+  review?: {decision:string;reason:string}|null;
+  reconciliation?: {statementRef:string|null;cashRef:string;revision:number;at:string}|null;
   registrationState: string | null;
   irn: string | null;
   registrationResponse?: {
@@ -110,6 +113,7 @@ export type Doc = {
     customerTreatment?: string;
     basis?: string;
     reason?: string;
+    allocations?: {sourceId:string;amount:string}[];
     account?: "Cash" | "Bank";
     amount?: string;
     lines?: {
@@ -131,7 +135,7 @@ export type Doc = {
     id: string;
     at: string;
     action: string;
-    changes?: { reason?: string };
+    changes?: { reason?: string; decision?: string };
     actor: { name: string };
   }[];
 };
