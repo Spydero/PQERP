@@ -272,6 +272,10 @@ After cancelling two units, Riverbend Books pays ₹200 the following day. Both 
 
 ![Customer balance after collection](42-billing-balances.png)
 
+Open the invoice to see its original ₹525 total, the ₹325 outstanding balance and the linked receipt RCPT-200.
+
+![Invoice total and outstanding balance after the partial receipt](42a-invoice-after-payment.png)
+
 ### 43. Move cash to bank
 
 CASH-TO-BANK moves ₹200 between the two accounts. Open the posted transfer to inspect both signed entries.

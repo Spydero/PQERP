@@ -110,6 +110,11 @@ test("dispatch invoice, collect next day and reconcile the printed amount", asyn
   await button("Billing").click();
   await expect(page.getByText("INR 325.00", { exact: true })).toBeVisible();
   await shot("42-billing-balances.png");
+  await button("TEST-MUG-000001").click();
+  await expect(page.getByText("Invoice total INR 525.00")).toBeVisible();
+  await expect(page.getByText("Outstanding INR 325.00")).toBeVisible();
+  await expect(button("Customer receipt · RCPT-200")).toBeVisible();
+  await shot("42a-invoice-after-payment.png");
   await button("Cash & Bank").click();
   await button("Transfer").click();
   await page.getByLabel("Document reference").fill("CASH-TO-BANK");
