@@ -553,19 +553,19 @@ Implemented from main at c6e69f7 on 28 November 2026. The existing inventory tra
 
 ### Customer-facing invoice follow-up · 28 November 2026
 
-Adopt the [invoice presentation decision](m4-finance.md#customer-facing-invoice-presentation) for the pilot. The shared screen and print view now identifies both parties, labels the invoice date and order, highlights test copies and prints the immutable invoice total. Three Finance browser walkthroughs passed after the presentation change. The two generated PDFs showed INR 525.00 and INR 123.98. Manual pilot review remains open for payment terms, due dates, remittance instructions and a dedicated PDF download independent of browser print preferences.
+Adopt the [invoice presentation decision](m4-finance.md#customer-facing-invoice-presentation) for the pilot. The shared screen and print view now identifies both parties, labels the invoice date and order, highlights test copies and prints the immutable invoice total. Three Finance browser walkthroughs passed after the presentation change. The two generated PDFs showed INR 525.00 and INR 123.98. The dedicated PDF download has since shipped. Payment terms, due dates and remittance instructions await Finance confirmation.
 
-### Open UI follow-up · Customer receipt entry · 28 November 2026
+### Customer receipt entry · 28 November 2026
 
-During the Mimi ltd walkthrough, the receipt reference field contained the invoice number already shown under “Allocate payment”. Rename “Document reference” to “Receipt reference” and “Effective date” to “Payment received on” for customer receipts. Label each invoice allocation with the organisation currency and preview its remaining balance after posting. Acceptance example: entering INR 200 against a posted INR 525 invoice previews INR 325 remaining. Saving the draft keeps the posted balance at INR 525 until the receipt is posted.
+During the Mimi ltd walkthrough, the receipt reference field contained the invoice number already shown under “Allocate payment”. Customer receipts now label the fields “Receipt reference” and “Payment received on”. Each allocation shows the organisation currency and previews the remaining balance after posting. Acceptance example: entering INR 200 against a posted INR 525 invoice previews INR 325 remaining. Saving the draft keeps the posted balance at INR 525 until the receipt is posted.
 
 ### Invoice detail readability · 28 November 2026
 
 The Mimi walkthrough showed that users missed the outstanding balance across the page from the invoice total and adjacent source links read as one reference. The screen now groups the two amounts, places each source link on a separate row, shows the shipment reference and labels invoice creation, issuance and dispatch in the posting history. Print continues to use the issued total. TypeScript checks and all three Finance browser walkthroughs passed.
 
-### Deferred UI change · Related documents on invoices
+### Related documents on invoices
 
-Group the sales order and receipt links under “Related documents”. Keep the chronological bullets in Posting history. Beside each posted customer receipt link, show the amount allocated to this invoice in the invoice currency. For the Mimi walkthrough, the link should show ₹200 applied, explaining how the ₹525 invoice reached ₹325 outstanding. For a receipt split across invoices, each invoice should show its own allocation.
+The invoice groups the sales order and receipt links under “Related documents”. Posting history lists events chronologically. Each posted receipt link shows the amount applied to this invoice in the invoice currency. For the Mimi walkthrough, the link should show ₹200 applied, explaining how the ₹525 invoice reached ₹325 outstanding. For a receipt split across invoices, each invoice should show its own allocation.
 
 ### Cash Flow date-range recovery · 28 November 2026
 
@@ -639,3 +639,11 @@ The Owner confirmed the M4 approach delivered in `2fa97ce`. Each organisation ch
 | Business and provider confirm live invoicing | Finance prepares accountant-confirmed settings. The Owner signs off on live activation, series and cutover. Where e-invoicing applies, the authorised IRP issues the registration response. Local verification and an Owner’s approval alone cannot establish live registration. Actual provider acceptance remains a pilot checkpoint. |
 
 Zoho Books documents an Admin final-approval override. PQERP retains independent review for staffed refunds and supplier payments because a single preparer with posting privileges could otherwise release the money alone. Configurable transfer thresholds let the Owner choose which deposits warrant a second review. [Zoho approval hierarchy](https://www.zoho.com/in/books/kb/transaction-approval/configure-multi-level-approval.html) · [SAP supplier invoice workflows](https://help.sap.com/docs/SAP_S4HANA_CLOUD/0e602d466b99490187fcbb30d1dc897c/9bd9a6b4124446a5b31ddfecbff07508.html) · [Zoho IRP setup](https://www.zoho.com/in/books/help/e-invoicing/set-up.html)
+
+### Decision log · Receipt allocation and invoice download
+
+Finance keeps payment terms, due dates and remittance instructions pending confirmation. The issued invoice download uses the stored invoice number, parties, quantities, prices, taxes, rounding, original total and available registration response. The download runs in the browser without opening print settings. Existing posting permissions and database records support the changes.
+
+In an isolated organisation, a ₹200 receipt against ₹525 previewed ₹325 remaining. After saving the draft the API still reported ₹525. Posting produced ₹325 outstanding and a linked ₹200 allocation. A second receipt split ₹80.05 and ₹19.95 across two invoices. Each showed its own allocation and balance. The separate screenshot walkthrough and extracted, rendered PDFs confirmed an issued total of ₹525 after payment and a mixed-rate total of ₹123.98, including ₹5.92 tax. See the [receipt preview](../screenshots/README.md#50-preview-a-customer-receipt).
+
+Final regression run on the isolated M4 database passed 52 API tests, 10 database integration tests and 17 browser tests. The production build and TypeScript checks passed. Three Finance walkthroughs also passed in a separate screenshot run.

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { fields, useRead, useWrite, type Org, type Sku } from "../../lib/api";
 import { transferDestination, type Doc, type Flow, type Setup } from "./types";
 import { InvoicingSetup } from "./Setup";
+import { formatMinor, minor } from "./money";
 import { Entry } from "./Entry";
 
 type Props = {
@@ -368,10 +369,6 @@ export function Finance({
     </>
   );
 }
-function formatMinor(value: bigint) {
-  const s = (value < 0n ? -value : value).toString().padStart(3, "0");
-  return (value < 0n ? "-" : "") + s.slice(0, -2) + "." + s.slice(-2);
-}
 const eventLabels: Record<string, string> = {
   "finance.review.decided": "Approval decision recorded",
   "finance.review.sole_owner": "Owner self-posting recorded",
@@ -416,6 +413,21 @@ function DocumentView({
   const detail = useRead<Doc>(path, org.id);
   const [editing,setEditing]=useState(false);
   const approval = detail.data?.approval;
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
+  async function download() {
+    if (!detail.data) return;
+    setDownloading(true);
+    setDownloadError("");
+    try {
+      const { downloadInvoice } = await import("./invoicePdf");
+      await downloadInvoice(detail.data);
+    } catch {
+      setDownloadError("Could not download the invoice PDF. Try again.");
+    } finally {
+      setDownloading(false);
+    }
+  }
   if (editing && !d.postedAt) return <Entry org={org} kind={d.kind} docs={list} draft={d} done={()=>setEditing(false)}/>;
   const s = d.snapshot,
     invoice = d.kind === "Invoice";
@@ -595,6 +607,7 @@ function DocumentView({
       </article>
       <section className="panel">
         <h2>Source and posting</h2>
+        {invoice && (d.orderId || linked.length > 0) && <h3>Related documents</h3>}
         <div className="finance-source-links">
           {d.orderId && (
             <button className="link" onClick={() => openSale(d.orderId!)}>
@@ -611,6 +624,10 @@ function DocumentView({
           {linked.map((o) => (
             <button className="link" key={o.id} onClick={() => show(o.id)}>
               {o.kind} · {o.reference}
+              {invoice && o.postedAt && o.kind === "Customer receipt" && (
+                <> · {d.currency} {formatMinor(o.lines.filter(line => line.sourceId === d.id)
+                  .reduce((sum, line) => sum + (minor(line.amount) ?? 0n), 0n))} applied</>
+              )}
             </button>
           ))}
         </div>
@@ -786,6 +803,8 @@ function DocumentView({
           )}
           {invoice && d.postedAt && (
             <>
+              <button disabled={!detail.data || downloading} onClick={download}>Download PDF</button>
+              {downloadError && <p role="alert">{downloadError}</p>}
               <button className="secondary" onClick={() => window.print()}>
                 Print invoice / PDF
               </button>

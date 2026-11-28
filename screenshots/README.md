@@ -314,3 +314,10 @@ In a fresh verification organisation the Owner assigned a Bookkeeper, enabled a 
 ![Independent approval of the cash deposit](48-transfer-approval.png)
 
 ![Posted deposit with bank statement and cash slip](49-transfer-reconciliation.png)
+
+
+### 50. Preview a customer receipt
+
+Enter receipt reference **RCPT-200**, payment date **11 April 2020**, account **Cash**, and allocate **₹200** to the **₹525** invoice. Saving preserves the posted balance. Posting leaves **₹325** outstanding. Open the invoice to see the applied amount under Related documents and select Download PDF for the issued ₹525 copy.
+
+![Customer receipt showing the remaining balance before posting](50-receipt-preview.png)

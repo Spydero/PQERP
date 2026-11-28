@@ -101,10 +101,15 @@ test("dispatch invoice, collect next day and reconcile the printed amount", asyn
   await expect(page.getByText("Closed", { exact: true })).toBeVisible();
   await button("Cash & Bank").click();
   await button("Customer receipt").click();
-  await page.getByLabel("Document reference").fill("RCPT-200");
-  await page.getByLabel("Effective date").fill("2020-04-11");
+  await page.getByLabel("Receipt reference").fill("RCPT-200");
+  await page.getByLabel("Payment received on").fill("2020-04-11");
   await page.getByRole("spinbutton").fill("200");
+  await expect(page.getByText("Remaining after posting · INR 325.00")).toBeVisible();
+  await shot("50-receipt-preview.png");
   await button("Save draft").click();
+  const loadInvoices = async () => (await (await api.get("/api/finance/documents",{headers})).json()) as {id:string;number:string;outstanding:string}[];
+  const firstInvoice = (await loadInvoices()).find(d=>d.number==="TEST-MUG-000001")!;
+  expect(firstInvoice.outstanding).toBe("525.00");
   await button("Post customer receipt").click();
   await expect(page.getByText("Cash · INR 200")).toBeVisible();
   await button("Billing").click();
@@ -113,8 +118,13 @@ test("dispatch invoice, collect next day and reconcile the printed amount", asyn
   await button("TEST-MUG-000001").click();
   await expect(page.getByText("Invoice total INR 525.00")).toBeVisible();
   await expect(page.getByText("Outstanding INR 325.00")).toBeVisible();
-  await expect(button("Customer receipt · RCPT-200")).toBeVisible();
+  await expect(button("Customer receipt · RCPT-200 · INR 200.00 applied")).toBeVisible();
   await shot("42a-invoice-after-payment.png");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", {name:"Download PDF"}).click();
+  const invoiceFile = await download;
+  expect(invoiceFile.suggestedFilename()).toMatch(/^TEST-.*\.pdf$/);
+  await invoiceFile.saveAs(info.outputPath("paid-download.pdf"));
   await page.pdf({ path: info.outputPath("invoice-after-receipt.pdf"), format: "A4" });
   await button("Cash & Bank").click();
   await button("Transfer").click();
@@ -153,6 +163,30 @@ test("dispatch invoice, collect next day and reconcile the printed amount", asyn
   await button("Post transfer").click();
   await expect(page.getByText("Bank · INR -200")).toBeVisible();
   await expect(page.getByText("Cash · INR 200")).toBeVisible();
+  const secondOrder = await create("sales/orders", {
+    customerId: customer.id, warehouseId, reference: "SO-SPLIT",
+    lines: [{ skuId: sku.id, ordered: 1, price: "175" }],
+  });
+  await create("sales/orders/" + secondOrder.id + "/confirm", { revision: 1 });
+  const draft = await create("finance/documents", {
+    kind: "Invoice", reference: "DISP-SPLIT", orderId: secondOrder.id, requestId: randomUUID(),
+    effective: "2020-04-14", lines: [{lineId:secondOrder.lines[0].id, quantity:1}],
+  });
+  const secondInvoice = await create("finance/documents/"+draft.id+"/post", {fingerprint:draft.fingerprint});
+  const split = await create("finance/documents", {
+    kind: "Customer receipt", reference: "RCPT-SPLIT", requestId: randomUUID(), account:"Cash",
+    effective: "2020-04-14", allocations: [
+      {sourceId:firstInvoice.id,amount:"80.05"},{sourceId:secondInvoice.id,amount:"19.95"},
+    ],
+  });
+  await create("finance/documents/"+split.id+"/post", {fingerprint:split.fingerprint});
+  await page.reload();
+  for (const [number,applied,balance] of [[firstInvoice.number,"80.05","244.95"],[secondInvoice.number,"19.95","155.05"]]) {
+    await button("Billing").click();
+    await button(number).click();
+    await expect(button("Customer receipt · RCPT-SPLIT · INR "+applied+" applied")).toBeVisible();
+    await expect(page.getByText("Outstanding INR "+balance)).toBeVisible();
+  }
 });
 
 test("supplier matching preserves receipt cost after a credit and payment", async ({
@@ -446,6 +480,11 @@ test("mixed-rate printed invoice survives a failed dispatch and a later rate cha
   await b(issued.number).click();
   await expect(page.getByText("Invoice total INR 123.98")).toBeVisible();
   await page.pdf({ format: "A4", path: info.outputPath("mixed-rate.pdf") });
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", {name:"Download PDF"}).click();
+  const invoiceFile = await download;
+  expect(invoiceFile.suggestedFilename()).toMatch(/^TEST-.*\.pdf$/);
+  await invoiceFile.saveAs(info.outputPath("mixed-download.pdf"));
   await page.screenshot({
     path:
       process.env.PQERP_FINANCE_WALKTHROUGH === "1"

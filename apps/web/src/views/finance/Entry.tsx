@@ -6,6 +6,7 @@ import {
   type Org,
   type Receipt,
 } from "../../lib/api";
+import { minor, formatMinor } from "./money";
 import { transferDestination, type Doc } from "./types";
 export function Entry({
   org,
@@ -23,6 +24,9 @@ export function Entry({
   const [requestId] = useState(() => draft?.requestId ?? crypto.randomUUID());
   const [account, setAccount] = useState<"Cash" | "Bank">(draft?.input.account ?? "Cash");
   const [parent, setParent] = useState(draft?.sourceId ?? "");
+  const customerReceipt = kind === "Customer receipt";
+  const [allocations, setAllocations] = useState<Record<string, string>>(() =>
+    Object.fromEntries((draft?.input.allocations ?? []).map(a => [a.sourceId, a.amount])));
   const [supplier, setSupplier] = useState("");
   const write = useWrite<Doc>(org.id, done);
   const suppliers = useRead<{ id: string; name: string }[]>(
@@ -128,11 +132,11 @@ export function Entry({
       >
         <div className="grid">
           <label>
-            Document reference
+            {customerReceipt ? "Receipt reference" : "Document reference"}
             <input name="reference" required defaultValue={draft?.reference} />
           </label>
           <label>
-            Effective date
+            {customerReceipt ? "Payment received on" : "Effective date"}
             <input
               type="date"
               name="effective"
@@ -354,9 +358,11 @@ export function Entry({
         {settle && (
           <fieldset>
             <legend>Allocate payment</legend>
-            {sources.map((s) => (
-              <label key={s.id}>
-                {s.number ?? s.reference} · {s.partyName} · {s.outstanding}{" "}
+            {sources.map((s) => {
+              const balance = minor(s.outstanding ?? "0");
+              const paid = minor(allocations[s.id] || "0");
+              return <div key={s.id}><label>
+                {s.number ?? s.reference} · {s.partyName} · {org.currency} {s.outstanding}{" "}
                 outstanding
                 <input
                   type="number"
@@ -364,10 +370,14 @@ export function Entry({
                   min="0"
                   max={s.outstanding ?? "0"}
                   step=".01"
-                  defaultValue={draft?.input.allocations?.find(a=>a.sourceId===s.id)?.amount ?? "0"}
+                  value={allocations[s.id] ?? "0"}
+                  onChange={e => setAllocations({...allocations, [s.id]: e.target.value})}
                 />
               </label>
-            ))}
+                {customerReceipt && paid !== null && balance !== null && paid > 0n && paid <= balance &&
+                  <p>Remaining after posting · {org.currency} {formatMinor(balance - paid)}</p>}
+              </div>;
+            })}
           </fieldset>
         )}
         {["Credit", "Refund"].includes(kind) && (
