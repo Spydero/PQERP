@@ -6,7 +6,7 @@ import {
   type Org,
   type Receipt,
 } from "../../lib/api";
-import type { Doc } from "./types";
+import { transferDestination, type Doc } from "./types";
 export function Entry({
   org,
   kind,
@@ -19,6 +19,7 @@ export function Entry({
   done: (d: Doc) => void;
 }) {
   const [requestId] = useState(() => crypto.randomUUID());
+  const [account, setAccount] = useState<"Cash" | "Bank">("Cash");
   const [parent, setParent] = useState("");
   const [supplier, setSupplier] = useState("");
   const write = useWrite<Doc>(org.id, done);
@@ -141,10 +142,16 @@ export function Entry({
           {!["Credit", "Bill", "External invoice"].includes(kind) && (
             <label>
               {kind === "Transfer" ? "Transfer from" : "Account"}
-              <select name="account">
+              <select name="account" value={account} onChange={(e) => setAccount(e.target.value === "Bank" ? "Bank" : "Cash")}>
                 <option>Cash</option>
                 <option>Bank</option>
               </select>
+            </label>
+          )}
+          {kind === "Transfer" && (
+            <label>
+              Transfer to
+              <input readOnly value={transferDestination(account)} />
             </label>
           )}
           {!settle && kind !== "Bill" && (

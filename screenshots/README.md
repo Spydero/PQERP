@@ -278,6 +278,10 @@ Open the invoice to see its original ₹525 total, the ₹325 outstanding balanc
 
 ### 43. Move cash to bank
 
+Before posting, the draft shows CASH-TO-BANK, the effective date and INR 200 from Cash to Bank.
+
+![Transfer draft showing the amount and direction](43a-transfer-review.png)
+
 CASH-TO-BANK moves ₹200 between the two accounts. Open the posted transfer to inspect both signed entries.
 
 ![Both cash transfer entries](43-cash-transfer.png)

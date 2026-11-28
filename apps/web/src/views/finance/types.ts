@@ -70,6 +70,10 @@ export type Snapshot = {
   unmatched: string;
   unresolvedTax: string;
 };
+export function transferDestination(source: "Cash" | "Bank") {
+  return source === "Cash" ? "Bank" : "Cash";
+}
+
 export type Doc = {
   registrationState: string | null;
   irn: string | null;
@@ -106,7 +110,8 @@ export type Doc = {
     customerTreatment?: string;
     basis?: string;
     reason?: string;
-    account?: string;
+    account?: "Cash" | "Bank";
+    amount?: string;
     lines?: {
       lineId: string;
       quantity: number;

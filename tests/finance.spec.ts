@@ -121,7 +121,11 @@ test("dispatch invoice, collect next day and reconcile the printed amount", asyn
   await page.getByLabel("Effective date").fill("2020-04-12");
   await page.getByLabel("Amount (INR)").fill("200");
   await button("Save draft").click();
+  await expect(page.getByRole("heading", { name: "INR 200 from Cash to Bank" })).toBeVisible();
+  await expect(page.getByText("Effective date · 2020-04-12")).toBeVisible();
+  await shot("43a-transfer-review.png");
   await button("Post transfer").click();
+  await expect(page.getByText("Cash · INR -200")).toBeVisible();
   await expect(page.getByText("Bank · INR 200")).toBeVisible();
   await shot("43-cash-transfer.png");
   await button("Cash Flow").click();
@@ -135,6 +139,18 @@ test("dispatch invoice, collect next day and reconcile the printed amount", asyn
   await expect(page.getByText("Start date follows end date.", { exact: true })).toHaveCount(0);
   await expect(button("CASH-TO-BANK")).toHaveCount(0);
   await button("RCPT-200").click();
+  await expect(page.getByText("Cash · INR 200")).toBeVisible();
+  await button("Cash & Bank").click();
+  await button("Transfer").click();
+  await page.getByLabel("Transfer from").selectOption("Bank");
+  await expect(page.getByLabel("Transfer to")).toHaveValue("Cash");
+  await page.getByLabel("Document reference").fill("BANK-TO-CASH");
+  await page.getByLabel("Effective date").fill("2020-04-13");
+  await page.getByLabel("Amount (INR)").fill("200");
+  await button("Save draft").click();
+  await expect(page.getByRole("heading", { name: "INR 200 from Bank to Cash" })).toBeVisible();
+  await button("Post transfer").click();
+  await expect(page.getByText("Bank · INR -200")).toBeVisible();
   await expect(page.getByText("Cash · INR 200")).toBeVisible();
 });
 

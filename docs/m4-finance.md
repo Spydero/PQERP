@@ -102,3 +102,7 @@ On 28 November 2026 the owner selected the recommended [Roles & approvals design
 The Owner gives final sign-off on live invoicing activation and changes to the live series or cutover. Admins can prepare the settings. This adds a planned sign-off step to the shipped setup permission. Accountant confirmation and any required IRP checks still apply.
 
 Assign reconciliation to a designated Owner/Admin or an explicitly authorised custom role such as Bookkeeper. Prefer a reviewer independent of the preparer where staffing permits. A cash deposit requires a bank statement match and the corresponding cash record or deposit slip. Record the reviewer, review date and evidence reference. The pilot owner still needs to name the actual reviewers and confirm live business settings at rollout.
+
+### Transfer review implementation
+
+The entry form shows the destination as soon as the source is selected. The saved draft displays the transfer reference, amount, direction and effective date together before posting. Both directions use the stored draft input, including on existing records. The browser walkthrough reviewed INR 200 from Cash to Bank, posted and checked both signed entries, then repeated the workflow from Bank to Cash. The isolated suite passed 51 API, 10 database and 16 browser tests. TypeScript checks passed. [Draft and posted transfer](../screenshots/README.md#43-move-cash-to-bank)

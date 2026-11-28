@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { fields, useRead, useWrite, type Org, type Sku } from "../../lib/api";
-import type { Doc, Flow, Setup } from "./types";
+import { transferDestination, type Doc, type Flow, type Setup } from "./types";
 import { InvoicingSetup } from "./Setup";
 import { Entry } from "./Entry";
 
@@ -517,14 +517,16 @@ function DocumentView({
               <h2>{d.number ?? d.reference}</h2>
               <span className="status">{d.postedAt ? "Posted" : "Draft"}</span>
             </div>
-            <p>
-              {d.kind} · {d.effective.slice(0, 10)} ·{" "}
-              {d.partyName ?? s.customer ?? d.reference}
-            </p>
-            {d.postedAt && (
-              <h3>
-                {d.currency} {d.amount}
-              </h3>
+            {d.kind === "Transfer" && d.input.account ? (
+              <>
+                <h3>{d.currency} {d.input.amount} from {d.input.account} to {transferDestination(d.input.account)}</h3>
+                <p>Effective date · {d.effective.slice(0, 10)}</p>
+              </>
+            ) : (
+              <>
+                <p>{d.kind} · {d.effective.slice(0, 10)} · {d.partyName ?? s.customer ?? d.reference}</p>
+                {d.postedAt && <h3>{d.currency} {d.amount}</h3>}
+              </>
             )}
             {d.kind === "Bill" && d.postedAt && (
               <p>
@@ -558,7 +560,7 @@ function DocumentView({
                 {d.currency} {l.amount}
               </p>
             ))}
-            <details open={!d.postedAt}>
+            <details open={!d.postedAt && d.kind !== "Transfer"}>
               <summary>Entered details</summary>
               <pre>{JSON.stringify(d.input, null, 2)}</pre>
             </details>
