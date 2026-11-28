@@ -6,7 +6,7 @@ import {
   type Org,
   type Receipt,
 } from "../../lib/api";
-import { minor, formatMinor } from "./money";
+import { allocationAmount, minor, formatMinor } from "./money";
 import { transferDestination, type Doc } from "./types";
 export function Entry({
   org,
@@ -121,7 +121,7 @@ export function Entry({
           if (settle)
             body.allocations = sources
               .filter((d) => Number(f[d.id]) > 0)
-              .map((d) => ({ sourceId: d.id, amount: f[d.id] }));
+              .map((d) => ({ sourceId: d.id, amount: allocationAmount(f[d.id]) }));
           if (kind === "Credit") {
             body.quantity = Number(f.quantity);
             if (!f.returnId) delete body.returnId;
@@ -360,7 +360,7 @@ export function Entry({
             <legend>Allocate payment</legend>
             {sources.map((s) => {
               const balance = minor(s.outstanding ?? "0");
-              const paid = minor(allocations[s.id] || "0");
+              const paid = minor(allocationAmount(allocations[s.id] || "0") ?? "");
               return <div key={s.id}><label>
                 {s.number ?? s.reference} · {s.partyName} · {org.currency} {s.outstanding}{" "}
                 outstanding
@@ -371,7 +371,12 @@ export function Entry({
                   max={s.outstanding ?? "0"}
                   step=".01"
                   value={allocations[s.id] ?? "0"}
-                  onChange={e => setAllocations({...allocations, [s.id]: e.target.value})}
+                  onChange={e => {
+                    const input = e.currentTarget;
+                    input.setCustomValidity(input.value && allocationAmount(input.value) === null
+                      ? "Enter an amount with up to 16 whole digits and two decimal places." : "");
+                    setAllocations({...allocations, [s.id]: input.value});
+                  }}
                 />
               </label>
                 {customerReceipt && paid !== null && balance !== null && paid > 0n && paid <= balance &&

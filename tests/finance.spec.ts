@@ -187,6 +187,28 @@ test("dispatch invoice, collect next day and reconcile the printed amount", asyn
     await expect(button("Customer receipt · RCPT-SPLIT · INR "+applied+" applied")).toBeVisible();
     await expect(page.getByText("Outstanding INR "+balance)).toBeVisible();
   }
+  await button("Cash & Bank").click();
+  await button("Customer receipt").click();
+  await page.getByLabel("Receipt reference").fill("RCPT-PAISE");
+  await page.getByLabel("Payment received on").fill("2020-04-15");
+  const allocation = page.getByLabel(/TEST-MUG-000001.*outstanding/);
+  await allocation.fill("1e2");
+  expect(await allocation.evaluate(el => (el as HTMLInputElement).validity.customError)).toBe(true);
+  await allocation.fill(".01");
+  await expect(page.getByText("Remaining after posting · INR 244.94")).toBeVisible();
+  await button("Save draft").click();
+  await button("Post customer receipt").click();
+  await expect(page.getByText("Cash · INR 0.01", {exact:true})).toBeVisible();
+  const updated = (await loadInvoices()).find(d => d.id === firstInvoice.id);
+  expect(updated?.outstanding).toBe("244.94");
+  const documents = await (await api.get("/api/finance/documents", {headers})).json();
+  const receipt = documents.find((d: {reference:string}) => d.reference === "RCPT-PAISE");
+  const detail = await (await api.get("/api/finance/documents/" + receipt.id, {headers})).json();
+  expect(detail.input.allocations).toEqual([{sourceId:firstInvoice.id,amount:"0.01"}]);
+  expect(detail.events.map((event: {action:string}) => event.action)).toEqual(["finance.draft.created","finance.posted"]);
+  const report = await (await api.get("/api/finance/flow?from=2020-04-15&to=2020-04-15", {headers})).json();
+  expect(report.inflow).toBe("0.01");
+
 });
 
 test("supplier matching preserves receipt cost after a credit and payment", async ({

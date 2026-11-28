@@ -1,4 +1,8 @@
 // Finance allocations use the organisation currency at two decimal places.
+export function allocationAmount(input: string) {
+  const amount = input.replace(/^\./, "0.").replace(/\.$/, "");
+  return /^\d{1,16}(?:\.\d{1,2})?$/.test(amount) ? amount : null;
+}
 export function minor(amount: string) {
   const parts = /^(\d+)(?:\.(\d{0,2}))?$/.exec(amount);
   if (!parts) return null;

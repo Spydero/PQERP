@@ -647,3 +647,11 @@ Finance keeps payment terms, due dates and remittance instructions pending confi
 In an isolated organisation, a ₹200 receipt against ₹525 previewed ₹325 remaining. After saving the draft the API still reported ₹525. Posting produced ₹325 outstanding and a linked ₹200 allocation. A second receipt split ₹80.05 and ₹19.95 across two invoices. Each showed its own allocation and balance. The separate screenshot walkthrough and extracted, rendered PDFs confirmed an issued total of ₹525 after payment and a mixed-rate total of ₹123.98, including ₹5.92 tax. See the [receipt preview](../screenshots/README.md#50-preview-a-customer-receipt).
 
 Final regression run on the isolated M4 database passed 52 API tests, 10 database integration tests and 17 browser tests. The production build and TypeScript checks passed. Three Finance walkthroughs also passed in a separate screenshot run.
+
+### Debugging log · One-paise payment entry · 28 November 2026
+
+On an isolated invoice with ₹244.95 outstanding, typing `.01` in the customer receipt form produced no preview. The browser accepted the shorthand, the preview parser required a leading digit, and the submit handler passed the raw string to the API, whose decimal format also requires a leading digit. The form now uses the same allocation normalization for preview and submission. It accepts `.01` as `0.01` and gives a validation message for unsupported notation.
+
+The browser regression failed on the missing preview before the fix and passed afterward. Receipt **RCPT-PAISE** previewed and posted ₹244.94 outstanding. The document API returned a ₹0.01 allocation and draft-created and posted events. The payment-day cash report returned ₹0.01 inflow. A direct database join showed ₹0.01 applied to **TEST-MUG-000001**, one ₹0.01 Cash entry and one posting event. The downloaded paid and mixed-rate PDFs still showed their issued totals of ₹525.00 and ₹123.98.
+
+Full isolated regression results were 52 API, 10 database and 17 browser tests passed. TypeScript checks passed.
