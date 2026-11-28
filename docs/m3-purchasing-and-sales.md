@@ -97,3 +97,5 @@ Submission and rejection leave quantities outstanding. Approval posts the whole 
 | Units and bundles | Add only for a demonstrated buying or selling workflow. For cases, verify 2 × 6 posts 12 base units and preserve the conversion on the document. For kits, decide assembly in advance versus picking components at shipment. | A pilot order requires cases or kits. If included, verify partial fulfillment, returns and component traceability before closing that slice. |
 
 **Handoff.** Exercise sales fulfillment with pilot staff. Exercise a customer return through inspection and a supplier return through dispatch. M4 owns credit and refund handling.
+
+**Finance integration.** The [approved M4 plan](m4-finance.md) extends dispatch preparation with invoice issuance and links billing to the quantities selected for fulfillment. Preserve original shipment and receipt history; require confirmation of the price basis when first billing a legacy order.
