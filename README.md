@@ -105,3 +105,16 @@ COMMIT;
 ```
 
 Point the API’s `DATABASE_URL` at the restricted login. For local setup, place the migration owner’s `DATABASE_URL` in the ignored `.local/migrate.env` file with owner-only file permissions. `npm run migrate` reads that file when present. In deployed environments, provide the owner credentials to the migration process only. Repeat the audit-permission check after changing role grants or ownership. The PostgreSQL integration test creates a temporary role to verify the audit grants and requires role-creation privileges on the isolated verification database.
+
+### Finance runtime grants
+
+Apply these additional grants after the Finance migrations when using the restricted API login.
+
+```sql
+GRANT SELECT, INSERT, UPDATE ON "FinanceProfile", "FinanceDocument" TO pqerp_app;
+GRANT SELECT, INSERT ON "FinancePortion", "CashEntry", "TaxCode" TO pqerp_app;
+```
+
+Invoicing setup creates local verification invoices. For an authorised Clear sandbox test only, configure the server variables `PQERP_IRP_SANDBOX_ORG`, `PQERP_IRP_SANDBOX_GSTIN` and `PQERP_IRP_SANDBOX_TOKEN` for the onboarded test seller. Submission sends the issued B2B payload to the sandbox. After an uncertain response, retrieve the existing IRN from the provider and use Reconcile sandbox registration. Live onboarding and pilot decisions are tracked in the [Finance decision log](docs/m4-finance.md).
+
+The separate Live GST profile requires the deployment's `PQERP_LIVE_INVOICE_ORG`, complete seller and buyer details and an accountant confirmation reference. For a confirmed, authorised live Clear connection, use `PQERP_IRP_LIVE_ORG`, `PQERP_IRP_LIVE_GSTIN` and `PQERP_IRP_LIVE_TOKEN`. A token is restricted to its configured organisation and comma-separated GSTIN list. Live and verification postings use separate organisations. The live submission action calls the production endpoint and can create a statutory record. The local acceptance suite uses no production credentials.

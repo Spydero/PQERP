@@ -1,3 +1,4 @@
+import {LinkedFinance} from "../finance/Linked";
 import {Returns} from "../returns/Returns";
 import { CancelDraft } from "./CancelDraft";
 import { useState } from "react";
@@ -151,12 +152,13 @@ export function Receipts({
     </>
   );
 }
-export function ReceiptDetail({ manage, openOrder,
+export function ReceiptDetail({ openFinance,manage, openOrder,
   org,
   id,
   items,
   viewStock,
 }: {
+  openFinance:(id:string)=>void;
   manage: boolean;
   openOrder:(id:string,line:string,delivery:string)=>void;
   org: Org;
@@ -246,6 +248,7 @@ export function ReceiptDetail({ manage, openOrder,
         )}
       </section>
       {r.purchase && r.movement && <Returns org={org} sourceId={r.movement.id} customer={false} manage={manage} date={r.received}/>}
+      <LinkedFinance org={org.id} id={id} open={openFinance}/>
       <section className="panel">
         <h2>Audit history</h2>
         {r.events.map((event) => (

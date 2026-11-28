@@ -21,12 +21,14 @@ export type Context = {
   userId: string;
   role: Role;
 };
-type Permission = "returnApproval" | "salesApproval" | "purchaseApproval" | "staffHistory" | "view" | "catalog" | "draft" | "post" | "members" | "stockControl" | "warehouseStatus" | "assignRoles" | "warehouses";
+type Permission = "financePost" | "returnApproval" | "salesApproval" | "purchaseApproval" | "staffHistory" | "view" | "catalog" | "draft" | "post" | "members" | "stockControl" | "warehouseStatus" | "assignRoles" | "warehouses";
 const grants: Record<Role, readonly Permission[]> = {
-  Owner: ["returnApproval","salesApproval","purchaseApproval", "staffHistory", "view", "catalog", "draft", "post", "members", "assignRoles", "stockControl", "warehouseStatus", "warehouses"],
-  Admin: ["returnApproval","salesApproval","purchaseApproval", "view", "catalog", "draft", "post", "members", "stockControl", "warehouseStatus", "warehouses"],
+  Owner: ["financePost","returnApproval","salesApproval","purchaseApproval", "staffHistory", "view", "catalog", "draft", "post", "members", "assignRoles", "stockControl", "warehouseStatus", "warehouses"],
+  Admin: ["financePost","returnApproval","salesApproval","purchaseApproval", "view", "catalog", "draft", "post", "members", "stockControl", "warehouseStatus", "warehouses"],
   Operator: ["view", "catalog", "draft", "post"],
 };
+
+export class AfterCommit<T> { constructor(readonly run:()=>Promise<T>) {} }
 
 export function scoped<T>(
   permission: Permission,
@@ -54,6 +56,6 @@ export function scoped<T>(
       }
       return action({ tx, orgId, userId, role: member.role }, req);
     }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout });
-    res.set("Cache-Control", "no-store").json(result);
+    res.set("Cache-Control", "no-store").json(result instanceof AfterCommit ? await result.run() : result);
   };
 }

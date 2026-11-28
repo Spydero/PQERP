@@ -1,3 +1,4 @@
+import {LinkedFinance} from "../finance/Linked";
 import {Returns} from "../returns/Returns";
 import { CancelDraft } from "./CancelDraft";
 import { useState } from "react";
@@ -112,8 +113,9 @@ export function IssueForm({ org, items, skuId, warehouseId, existing, open, canc
   );
 }
 
-export function IssueDetail({ manage, org, id, items, viewStock, openSale }: {
+export function IssueDetail({ openFinance,manage, org, id, items, viewStock, openSale }: {
   openSale:(id:string)=>void;
+  openFinance:(id:string)=>void;
   manage: boolean;
   org: Org;
   id: string;
@@ -160,6 +162,7 @@ export function IssueDetail({ manage, org, id, items, viewStock, openSale }: {
         {post.error && <p role="alert">{post.error.message}</p>}
       </section>
       {issue.shipment && issue.movement && <Returns org={org} sourceId={issue.movement.id} customer={true} manage={manage} date={issue.issued}/>}
+      <LinkedFinance org={org.id} id={id} open={openFinance}/>
       <section className="panel">
         <h2>Audit history</h2>
         {issue.events.map((event) => (

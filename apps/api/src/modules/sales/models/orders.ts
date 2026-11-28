@@ -8,6 +8,7 @@ import { lockStock, requireActive, stock } from "../../inventory/models/stock";
 
 const { quantity, cost, reference } = receipt.shape;
 export const draft = z.object({
+  priceBasis:z.enum(["Inclusive","Exclusive"]).optional(),
   customerId: label,
   warehouseId: label,
   reference: label,
@@ -101,7 +102,13 @@ export async function one({ tx, orgId }: Context, id: string) {
     orderBy: [{ at: "asc" }, { id: "asc" }],
     include: { actor: { select: { name: true } } },
   });
-  return { ...present(order), events };
+  const invoices=await tx.financeDocument.findMany({where:{orgId,orderId:id,kind:"Invoice"},include:{lines:true}});
+  const result=present(order);
+  return {...result, invoices:invoices.map(d=>({id:d.id,number:d.number,reference:d.reference})), lines:result.lines.map(l=>{
+    const active=invoices.filter(d=>d.postedAt && !d.resolvedAt);
+    const units=(docs:typeof active)=>docs.reduce((n,d)=>n+d.lines.filter(p=>p.sourceId===l.id).reduce((a,p)=>a+p.quantity,0),0);
+    return {...l,billed:units(active),eligible:l.reserved-units(active.filter(d=>!d.shipmentId))};
+  }), events };
 }
 export async function create(ctx: Context, input: z.infer<typeof draft>) {
   const { tx, orgId } = ctx;
@@ -111,8 +118,9 @@ export async function create(ctx: Context, input: z.infer<typeof draft>) {
     where: { orgId_id: { orgId, id: input.customerId } },
   });
   const { lines, ...header } = input;
+  const profile=await tx.financeProfile.findUnique({where:{orgId}});
   const order = await tx.salesOrder.create({
-    data: { ...header, orgId, currency: org.currency },
+    data: { ...header, priceBasis:header.priceBasis??profile?.basis??"Exclusive",billingRequired:!!profile && new Date()>=profile.cutover, orgId, currency: org.currency },
   });
   const skus = await tx.sku.findMany({
     where: { orgId, id: { in: lines.map((l) => l.skuId) } },
@@ -133,7 +141,7 @@ export async function create(ctx: Context, input: z.infer<typeof draft>) {
   await audit(ctx, order.id, "sales.created");
   return one(ctx, order.id);
 }
-async function lockOrder({ tx, orgId }: Context, id: string) {
+export async function lockOrder({ tx, orgId }: Context, id: string) {
   await tx.$queryRaw`SELECT id FROM "SalesOrder" WHERE id=${id} AND "orgId"=${orgId} FOR UPDATE`;
 }
 async function lockLines(ctx: Context, order: Order) {
@@ -198,7 +206,8 @@ export async function cancel(
   await lockLines(ctx, order);
   for (const item of input.lines) {
     const line = order.lines.find((l) => l.id === item.lineId);
-    if (!line || item.quantity > line.outstanding)
+    const pending=await ctx.tx.financePortion.aggregate({where:{orgId:ctx.orgId,sourceId:item.lineId,document:{kind:"Invoice",postedAt:{not:null},shipmentId:null,resolvedAt:null}},_sum:{quantity:true}});
+    if (!line || item.quantity > line.outstanding-(pending._sum.quantity??0))
       throw new Problem(409, "Cancellation exceeds outstanding demand.");
     await ctx.tx.salesLine.update({
       where: { id: line.id },
@@ -222,6 +231,7 @@ export async function ship(
   ctx: Context,
   id: string,
   input: z.infer<typeof shipment>,
+  invoiceId?:string,
 ) {
   const { tx, orgId } = ctx;
   await lockOrder(ctx, id);
@@ -244,6 +254,8 @@ export async function ship(
     return prior;
   }
   const order = await one(ctx, id);
+  const pending=await tx.financeDocument.findFirst({where:{orgId,orderId:id,kind:"Invoice",postedAt:{not:null},shipmentId:null,resolvedAt:null}});
+  if (!invoiceId && (order.billingRequired || pending)) throw new Problem(409,"Dispatch from the issued Finance invoice.");
   if (!order.confirmedAt) throw new Problem(409, "Confirm the order first.");
   await lockLines(ctx, order);
   const record = await tx.shipment.create({

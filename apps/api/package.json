@@ -11,10 +11,12 @@
     "@prisma/client": "6.19.x",
     "better-auth": "^1.4.0",
     "express": "^5.1.0",
+    "qrcode": "^1.5.4",
     "zod": "^4.0.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
+    "@types/qrcode": "^1.5.6",
     "prisma": "6.19.x",
     "tsx": "^4.20.0"
   }

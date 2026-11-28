@@ -1,6 +1,6 @@
 # PQERP central project plan
 
-**Status** — M1, M2, [M3 purchasing](#m3-purchasing-verification) and M3 sales fulfillment and returns are implemented and verified locally. M2 covers immediate transfers, reversible warehouse closure, delegated Operator staffing and stock corrections. See the [role and controls matrix](permissions.md), [stock-control rules](#m2-warehouse-control-rules) and [verification log](#test-run-log). An [M2 staffing follow-up](#company-managed-staff-accounts) is implemented locally. The [staff access history view](#staff-access-history) is implemented and verified locally. The [M3 purchasing and sales plan](m3-purchasing-and-sales.md) proposes the delivery sequence, pilot defaults and M1/M2 regression checks. Pilot acceptance and production deployment remain open.
+**Status** — M1–M4 are implemented and verified locally. Finance covers dispatch invoicing, receipt-matched supplier bills, credits, cash settlement and operational cash reporting. Pilot GST settings and actual provider acceptance remain open. See [M4 verification](#m4-finance-verification) and [M3 purchasing](#m3-purchasing-verification). M2 covers immediate transfers, reversible warehouse closure, delegated Operator staffing and stock corrections. See the [role and controls matrix](permissions.md), [stock-control rules](#m2-warehouse-control-rules) and [verification log](#test-run-log). An [M2 staffing follow-up](#company-managed-staff-accounts) is implemented locally. The [staff access history view](#staff-access-history) is implemented and verified locally. The [M3 purchasing and sales plan](m3-purchasing-and-sales.md) proposes the delivery sequence, pilot defaults and M1/M2 regression checks. Pilot acceptance and production deployment remain open.
 
 ## 1. Product direction
 
@@ -32,11 +32,25 @@ Build a unified ERP around a business workflow that starts with a product and en
 | **M1 · First inventory workflow** | Set up web, API, migrations, and authentication. Create an organization and warehouse, create a product and SKU with a base unit, post a receipt, then show on-hand stock, movement history, and audit history. Capture receipt cost and currency. Add direct stock issues after the receipt slice. | A user can complete the workflow through the UI against PostgreSQL. The balance matches the posted movements. A repeated submission creates one effect, and a user in another organization cannot access the records. |
 | **M2 · Warehouse control** | Second warehouse, immediate transfers, warehouse lifecycle, delegated staffing, opening balances, corrections, physical counts and adjustments delivered locally. | Transfers change both warehouse balances atomically and preserve total units. An adjustment records its reason. A reversal preserves the original record. Concurrent issues cannot spend the same available stock. |
 | **M3 · Purchasing and sales** | Suppliers, purchase orders, partial receipts and cancellation of outstanding quantities are verified locally. Customer setup, sales orders, reservations, partial shipments, cancellation and shipment reversal are implemented locally. Customer and supplier returns link to posted fulfillment lines. Each warehouse tracks uninspected customer goods in Returns Hold. Add unit conversions and the first bundle behavior when the workflows require them. | A partial order shows what remains open. Shipping releases the associated reservation and posts the issue once. Returns link to their original transactions. If the pilot includes bundles, stock effects are traceable to individual components. See the [M3 acceptance scenarios](m3-purchasing-and-sales.md). |
-| **M4 · Billing, payments, and cash flow** | Implement the [approved Finance plan](m4-finance.md). Prepare native invoices at dispatch, match supplier bills to receipts, and link credits, payments, expenses, refunds and transfers to operational cash reporting. | An unpaid invoice shows an outstanding balance. Recording a later payment changes cash on the payment date and reduces the outstanding amount. Refunds and transfers reconcile without double-counting external inflows or outflows. Split bill and credit allocations pass the [M4 handoff checks](m4-finance.md#m4-evidence-for-m5-valuation-and-margin). |
+| **M4 · Billing, payments, and cash flow** | Delivered locally under the [approved Finance plan](m4-finance.md). Prepare native invoices at dispatch, match supplier bills to receipts, and link credits, payments, expenses, refunds and transfers to operational cash reporting. The [controls follow-up](#finance-controls-milestone-map) is planned. | An unpaid invoice shows an outstanding balance. Recording a later payment changes cash on the payment date and reduces the outstanding amount. Refunds and transfers reconcile without double-counting external inflows or outflows. Split bill and credit allocations pass the [M4 handoff checks](m4-finance.md#m4-evidence-for-m5-valuation-and-margin). |
 | **M5 · Inventory valuation and margin** | Compare FIFO with moving weighted average using the same movements and dated M4 bill and credit allocations. Decide the valuation scope, historical ordering, transfer costing, returns, rounding, and how corrections affect reports. Add valuation and COGS views. | A worked scenario with two different receipt costs reproduces both expected results. Transfers, partial issues, returns, and reversals reconcile. Reconcile late cost differences across stock and issues. The comparison identifies the method, effective cutoff and information available at report time. |
-| **M6 · Dashboards and analysis** | Define metrics from reconciled reports. Add charts, filters, empty states, drill-downs, and exports where needed. | Users can trace a KPI or chart total to its underlying transactions. The same date and warehouse filters yield consistent totals across dashboards and reports. |
+| **M6 · Dashboards and analysis** | Define metrics from the source reports, using posted payments for cash and a separate measure for reconciliation status. Add charts, filters, empty states, drill-downs, and exports where needed. | Users can trace a KPI or chart total to its underlying transactions. The same date and warehouse filters yield consistent totals across dashboards and reports. |
 | **M7 · E-commerce integrations** | Choose one Shopify event and its business effect. Define stock ownership and SKU mapping. Add secure receive endpoints, processing history, retries, and reconciliation. | Repeated deliveries create one business effect. Unknown SKUs and processing failures are visible. An operator can resolve a mapping issue and replay the event safely. |
 | **M8 · Pilot and release** | Complete the full workflow with pilot users. Validate opening balances, onboarding, deployment, migration, backup and restore, monitoring, and support workflows. | A pilot user can onboard and reconcile their stock and cash. A restore has been tested. Core reports, permissions, and integration failures have operational checks. |
+
+### Finance controls milestone map
+
+The next Finance slice belongs to M4. The existing verification results cover the delivered core. The following handoffs are planned acceptance checks for the new controls.
+
+| Milestone | Ownership and acceptance |
+|---|---|
+| M0–M2 · Foundations | Reuse organisation membership, current grants, actor history and retry controls. M2 warehouse transfers move SKU quantities. A Finance transfer moves currency and produces zero stock movements. |
+| M3 · Purchasing and sales | Keep document links and physical posting with fulfillment and returns. Finance approval of a supplier payment or refund must produce zero receipts, shipments or returns. Existing post-count delivery approval stays with M3. |
+| M4 · Finance | Own the transfer preview, approval policy, postings, statement matches and exception review. Follow the [Finance control sequence](m4-finance.md#planned-finance-controls). Prove that posting once and reconciling later produce exactly two transfer legs in total. |
+| M5 · Valuation | Consume dated movements and posted bill and credit evidence. Run the ₹1,040 net billed cost case before and after payment approval and reconciliation. Both runs must yield the same cost inputs and on-hand units. M5 valuation can proceed from the delivered M4 evidence. |
+| M6 · Dashboards | Use posted M4 entries by effective payment date for cash totals. Show outstanding reconciliation work separately and link to M4. Matching a transfer on a later day must preserve both days’ cash totals. |
+| M7 · Integrations | Own mapping, external identifiers and delivery retries. If a future Shopify workflow includes payments, route them through M4 permissions, review policy and posting. Replaying an event or matching an existing receipt must count the payment once. Bank feeds require a separate scope decision. |
+| M8 · Pilot and release | Record the pilot owner’s selected policy and reviewers. Rehearse permitted self-posting and required independent review as applicable. Restore populated records and verify postings, approval decisions, matches, evidence references and unresolved exceptions against the pre-restore report. |
 
 ### M1 closeout and M2 handoff
 
@@ -335,6 +349,7 @@ The [inventory standards and verification guide (PDF)](../output/pdf/pqerp-inven
 | Bundle assembly versus fulfillment from components | Decide before bundle work in M3 |
 | Currency, cash accounts, payment timing, and accounting scope | Receipt costs use the organization currency and up to four decimal places. The [M4 Finance plan](m4-finance.md) defines operational cash scope. Confirm account opening balances and pilot settings before live use. |
 | Cost evidence and official valuation policy | Define the [source records](m4-finance.md#m4-evidence-for-m5-valuation-and-margin) before M4 bill matching. Decide valuation scope and official cost policy before adopting M5 results. |
+| Finance approval and evidence policy | Planned in M4. The pilot owner selects covered transactions, thresholds, reviewer permissions and acceptable evidence before implementation of the policy. M8 verifies the selected settings. See the [milestone map](#finance-controls-milestone-map). |
 | Shopify event and which system owns each quantity | Decide before M7 |
 
 ### Pilot questions after M1
@@ -502,9 +517,64 @@ M5 acceptance should trace a one-unit write-off with a carrying cost of ₹125 t
 
 ### M4 planning decision · 28 Nov 2026
 
-Approved a native Finance section and dispatch-time invoice preparation, reviewable tax defaults, explicit price basis, localised tax breakdowns, traceable round-off and payment-date cash reporting. The [M4 decision log](m4-finance.md) records the rationale, acceptance cases, milestone dependencies and open pilot settings. This entry records design approval; implementation and verification are pending.
+Approved a native Finance section and dispatch-time invoice preparation, reviewable tax defaults, explicit price basis, localised tax breakdowns, traceable round-off and payment-date cash reporting. The [M4 decision log](m4-finance.md) records the rationale, acceptance cases, milestone dependencies and open pilot settings. This entry recorded design approval. The implementation and verification results follow below.
 
 
 ### M4–M5 dependency clarification · 28 Nov 2026
 
 The earlier plan deferred formal costing to M5 but left the inputs from supplier bills and credits implicit. M4 now retains matched quantities and amounts, tax recoverability, price differences, charge evidence, correction links and dates. M5 consumes those records alongside M1–M3 stock history. The roadmap and report definitions now identify these sources for valuation and margin. This prevents a later calculation from counting a receipt and its supplier bill twice or treating settlement as another cost. The [handoff scenarios](m4-finance.md#m4-evidence-for-m5-valuation-and-margin) are planned acceptance tests. Existing posted stock remains the baseline; the accounting owner’s late-cost and recognition policies remain open.
+
+## M4 Finance verification
+
+Implemented from main at c6e69f7 on 28 November 2026. The existing inventory transaction retains responsibility for fulfillment. Separate Finance postings preserve the issued values, supplier matching evidence and actual payment dates. The [Finance decision log and manual inputs](m4-finance.md#implementation-decisions--28-november-2026), [shipped permissions](permissions.md) and [Finance walkthrough](../screenshots/README.md#finance) record the resulting behaviour.
+
+| Final local check | Result |
+|---|---|
+| Full M1–M4 API suite | 51 passed. Includes receipt audit, stock controls, seven-mug transfer and reversal, purchasing, reservations, Returns Hold, role checks, tenant boundaries and Finance worked cases. |
+| Direct PostgreSQL integration suite | 10 passed. Includes audit failure rollback after writing invoice lines and incrementing the series, safe retry, concurrency, restricted grants, lost registration response and provider-confirmed cancellation using a simulated provider. |
+| Browser suite | 16 passed. Three Finance walkthroughs covered dispatch and collection, supplier settlement and cost evidence, and a mixed-rate invoice through failed and successful shipment posting. Seven new screenshots accompany the walkthrough. |
+| Static checks | Prisma client generation, API and web TypeScript checks, and Next.js production build succeeded. |
+| Populated migration | A dedicated PostgreSQL cluster first preserved all 15 baseline movement rows and 25 audit rows by digest. A second database rehearsed the upgrade from the exact c6e69f7 migration set. All 24 historical business-table digests matched, including 64 sales orders, 27 purchase orders, 76 receipts, 54 issues, 218 movements, eight returns and 1,436 audits. Migrated sales orders retained unknown price basis. |
+| Invoice-to-cash trace | The print PDF and issued row both showed ₹525. One ₹200 allocation on the next day left ₹325. Transferring ₹200 produced a negative Cash leg and positive Bank leg with unchanged external flow. Credit and later refund posted separately. |
+| GST trace | ₹118 inclusive produced taxable ₹100 plus ₹9 CGST and ₹9 SGST. Exclusive inter-state produced ₹139.24. Tests covered UTGST, zero-rated and exempt codes, authorised changes, rate history, distinct inclusive/exclusive order bases, and whole-rupee round-off and credit. |
+| M5 handoff | Ten received at ₹100, four shipped, bills for six and four at ₹105 and a ₹10 price credit. Original ₹1,000, net ₹1,040, difference ₹40, six on hand before and after payment. A separate consolidated bill matched two receipts and retained shared freight allocation. |
+
+### Debugging and retests
+
+- **Stale tax approval.** A token based only on draft input could survive recalculation under changed defaults. The reviewed fingerprint includes the proposed snapshot. Old approvals now fail after a refresh. The mixed-rate regression posts only the reviewed version.
+- **Paise boundary.** An exclusive ₹0.0555 line displays a ₹0.06 base. Computing GST against the unrounded extension lost one paise on each 9% component. The calculator now uses the posted exclusive base. The mixed document printed taxable ₹118.06, tax ₹5.92 and due ₹123.98. PostgreSQL and the registration projection both returned ₹123.98. Both acceptance PDFs were rendered and their totals extracted.
+- **Failed dispatch.** A same-date count rejected the first shipment after issuance. A savepoint discards attempted stock writes while retaining the failure reason on the invoice. Retrying with the actual next-day date kept the number. The two-line case produced exactly two issue movements. The invoice audit contained one draft, one issuance, one failure and one successful dispatch.
+- **Registration setup and retry.** Registered addresses belong in the jurisdiction profile. The save path now maps scalar seller fields explicitly, and an API test saves the complete address. Repeated integration runs exposed a reused mock IRN colliding with the uniqueness constraint. Each independent simulated response now has a distinct IRN. The lost-response scenario still reuses the same IRN for reconciliation, retrieves the signed QR and records one issuance.
+- **Browser verification.** The supplier selector test now uses its accessible combobox name. The print test waits for completed issuance before fetching the registration projection; the draft preview legitimately shows the same amount. The final browser run passed both cases. A transient gateway error during local API hot reload cleared on restart; the final API run completed against the ready server.
+
+**Live handoff.** Owner and Admin refund authority is approved. Production tax registration, supply scope, transport documentation, provider authorisation, series, cutover, pricing defaults, commercial rounding, opening balances and supplier variance policy still need pilot sign-off. Neither the government sandbox nor a live IRP received an acceptance-test invoice. M5 valuation and COGS policies remain with the accounting owner.
+
+### Customer-facing invoice follow-up · 28 November 2026
+
+Adopt the [invoice presentation decision](m4-finance.md#customer-facing-invoice-presentation) for the pilot. The shared screen and print view now identifies both parties, labels the invoice date and order, highlights test copies and prints the immutable invoice total. Three Finance browser walkthroughs passed after the presentation change. The two generated PDFs showed INR 525.00 and INR 123.98. Manual pilot review remains open for payment terms, due dates, remittance instructions and a dedicated PDF download independent of browser print preferences.
+
+### Open UI follow-up · Customer receipt entry · 28 November 2026
+
+During the Mimi ltd walkthrough, the receipt reference field contained the invoice number already shown under “Allocate payment”. Rename “Document reference” to “Receipt reference” and “Effective date” to “Payment received on” for customer receipts. Label each invoice allocation with the organisation currency and preview its remaining balance after posting. Acceptance example: entering INR 200 against a posted INR 525 invoice previews INR 325 remaining. Saving the draft keeps the posted balance at INR 525 until the receipt is posted.
+
+### Invoice detail readability · 28 November 2026
+
+The Mimi walkthrough showed that users missed the outstanding balance across the page from the invoice total and adjacent source links read as one reference. The screen now groups the two amounts, places each source link on a separate row, shows the shipment reference and labels invoice creation, issuance and dispatch in the posting history. Print continues to use the issued total. TypeScript checks and all three Finance browser walkthroughs passed.
+
+### Deferred UI change · Related documents on invoices
+
+Group the sales order and receipt links under “Related documents”. Keep the chronological bullets in Posting history. Beside each posted customer receipt link, show the amount allocated to this invoice in the invoice currency. For the Mimi walkthrough, the link should show ₹200 applied, explaining how the ₹525 invoice reached ₹325 outstanding. For a receipt split across invoices, each invoice should show its own allocation.
+
+### Cash Flow date-range recovery · 28 November 2026
+
+A reversed range correctly triggered validation but hid both date inputs because their panel depended on a successful report response. The filters now remain editable during loading and validation. The browser regression enters a reversed range, corrects it to a single day, and opens that day's receipt. All three Finance browser walkthroughs and the TypeScript checks passed.
+
+### Proposed pilot controls for approvals and reconciliation
+
+The ₹200 transfer walkthrough verified that the two account entries balance. For live use, Finance also needs to know who authorised the entry and what evidence confirms the money moved. Review the following proposal during pilot sign-off. Current M4 permissions allow Operators to draft and Owners or Admins to post, including their own drafts.
+
+- **Approval.** Support sole-owner self-posting and an organisation policy requiring a different authorised person to approve selected transactions. Start the policy discussion with refunds and supplier payments. Record the preparer, approver, decision and time. Where independent approval applies, check it before posting the reviewed transaction.
+- **Reconciliation.** Show a transfer as posted when its account entries are recorded. Let a reviewer match the bank entry to the statement and check the corresponding cash record, then mark the transfer reconciled with the evidence reference, reviewer and time. Acceptance case: reconciling a ₹200 cash deposit links the evidence to the existing transfer exactly once and creates zero additional cash movements.
+- **Pilot decisions.** Agree which transactions and amounts require independent approval, who may approve or reconcile them, and what evidence is sufficient. Schedule implementation after those choices are approved.
+
+**Scheduling note · 28 November 2026.** Start the M4 transfer preview now. Schedule approval enforcement after the transaction and approver policy is signed off, and evidence matching after the reviewer and evidence rules are agreed. M5 may proceed in parallel using posted cost evidence. M8 verifies the configured controls before live release. [Implementation readiness and manual pilot results](m4-finance.md#planned-finance-controls)

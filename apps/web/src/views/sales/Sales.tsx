@@ -10,6 +10,7 @@ type Line = {
   price: string;
   ordered: number;
   reserved: number;
+  billed:number; eligible:number;
   awaiting: number;
   shipped: number;
   cancelled: number;
@@ -23,6 +24,7 @@ type Order = {
   currency: string;
   status: string;
   revision: number;
+  billingRequired:boolean; priceBasis:string|null; invoices:{id:string;number:string|null;reference:string}[];
   lines: Line[];
   shipments: {
     id: string;
@@ -57,6 +59,7 @@ export function Sales({
     "sales/customers",
     org.id,
   );
+  const setup=useRead<{profile:{basis:string}|null}>("finance/setup",org.id);
   const orders = useRead<Order[]>(path, org.id);
   const [mode, setMode] = useState("list");
   const [rows, setRows] = useState([0]);
@@ -152,7 +155,7 @@ export function Sales({
               create.mutate({
                 path,
                 body: {
-                  customerId: f.customerId,
+                  customerId: f.customerId,priceBasis:f.priceBasis,
                   warehouseId: f.warehouseId,
                   reference: f.reference,
                   lines: rows.map((i) => ({
@@ -192,6 +195,7 @@ export function Sales({
                 </select>
               </label>
             </div>
+            <label>Agreed price basis<select name="priceBasis" defaultValue={setup.data?.profile?.basis??"Exclusive"}><option>Exclusive</option><option>Inclusive</option></select></label>
             {rows.map((i, n) => (
               <fieldset className="purchase-line" key={i}>
                 <legend>Line {n + 1}</legend>
@@ -267,18 +271,19 @@ export function SaleDetail({
   org,
   id,
   manage,
-  openIssue,
+  openIssue,openInvoice,
 }: {
   org: Org;
   id: string;
   manage: boolean;
-  openIssue: (id: string) => void;
+  openIssue: (id: string) => void; openInvoice:(id:string)=>void;
 }) {
   const base = path + "/" + id;
   const query = useRead<Order>(base, org.id);
   const [mode, setMode] = useState("");
   const [requestId, setRequest] = useState("");
   const write = useWrite(org.id, () => setMode(""));
+  const prepare=useWrite<{id:string}>(org.id,d=>openInvoice(d.id));
   const o = query.data;
   if (!o) return <p>{query.error?.message || "Loading sales order…"}</p>;
   const ship = mode === "ship";
@@ -311,7 +316,7 @@ export function SaleDetail({
                   "Awaiting stock",
                   "Shipped",
                   "Cancelled",
-                  "Outstanding",
+                  "Outstanding","Billed","Eligible to bill",
                 ].map((h) => (
                   <th key={h}>{h}</th>
                 ))}
@@ -328,7 +333,7 @@ export function SaleDetail({
                     l.awaiting,
                     l.shipped,
                     l.cancelled,
-                    l.outstanding,
+                    l.outstanding,l.billed,l.eligible,
                   ].map((v, i) => (
                     <td key={i}>{v}</td>
                   ))}
@@ -396,6 +401,10 @@ export function SaleDetail({
               const lines = rows
                 .map((l) => ({ lineId: l.id, quantity: Number(f[l.id]) }))
                 .filter((l) => l.quantity > 0);
+              if(ship && ((e.nativeEvent as SubmitEvent).submitter?.getAttribute("value")==="invoice" || o.billingRequired)){
+                prepare.mutate({path:"finance/documents",body:{kind:"Invoice",orderId:o.id,reference:f.reference||o.reference,requestId,effective:f.date,lines}});
+                return;
+              }
               write.mutate({
                 path: base + (ship ? "/shipments" : "/cancel"),
                 body: ship
@@ -423,7 +432,7 @@ export function SaleDetail({
                 </label>
                 <label>
                   Shipment reference
-                  <input name="reference" maxLength={200} />
+                  <input name="reference" required={o.billingRequired} maxLength={160} />
                 </label>
               </div>
             ) : (
@@ -448,9 +457,8 @@ export function SaleDetail({
               </label>
             ))}
             <div className="actions">
-              <button disabled={write.isPending}>
-                {ship ? "Post shipment" : "Confirm cancellation"}
-              </button>
+              {ship && <button value="invoice" disabled={prepare.isPending}>Prepare dispatch invoice</button>}
+              {(!ship || !o.billingRequired) && <button disabled={write.isPending}>{ship?"Post shipment":"Confirm cancellation"}</button>}
               <button
                 className="secondary"
                 type="button"
@@ -462,6 +470,8 @@ export function SaleDetail({
           </form>
         </section>
       )}
+      {o.invoices?.map(d=><button className="link" key={d.id} onClick={()=>openInvoice(d.id)}>{d.number??"Draft invoice"} · {d.reference}</button>)}
+      {prepare.error && <p role="alert">{prepare.error.message}</p>}
       {write.error && <p role="alert">{write.error.message}</p>}
       {o.shipments.length > 0 && (
         <section className="panel">

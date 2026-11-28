@@ -107,6 +107,14 @@ export async function postEntry(ctx: Context, input: z.infer<typeof posting>) {
     where:{orgId, issue:{movement:{id:input.movementId}}}
   }) : null;
   if (sale) await tx.$queryRaw`SELECT id FROM "SalesOrder" WHERE id=${sale.orderId} AND "orgId"=${orgId} FOR UPDATE`;
+  if (sale) {
+    const invoice=await tx.financeDocument.findFirst({where:{orgId,shipmentId:sale.shipmentId,resolvedAt:null}});
+    if(invoice)throw new Problem(409,"Fully credit and resolve invoice "+invoice.number+" before reversing its shipment.");
+  }
+  if (purchase) {
+    const match=await tx.financePortion.findFirst({where:{orgId,sourceId:purchase.receiptId,document:{kind:"Bill",postedAt:{not:null}}},include:{document:true}});
+    if(match)throw new Problem(409,"Receipt is matched to supplier bill "+match.document.reference+". Use a linked return and credit.");
+  }
   const locations = [...new Set(legs.map(l => l.warehouseId))].sort();
   await requireActive(ctx, locations);
   for (const id of locations) {

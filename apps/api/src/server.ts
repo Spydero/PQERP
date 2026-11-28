@@ -1,3 +1,4 @@
+import finance from "./modules/finance/routes";
 import { activate, activation } from "./modules/organization/models/staff";
 import express, { type ErrorRequestHandler } from "express";
 import { betterAuth } from "better-auth";
@@ -45,6 +46,7 @@ app.use("/api/organizations", organizations);
 app.use("/api/catalog", catalog);
 app.use("/api/inventory", inventory);
 app.use("/api/purchasing", purchasing);
+app.use("/api/finance",finance);
 app.use("/api/sales", sales);
 app.use("/api/returns", returns);
 const errors: ErrorRequestHandler = (err, _req, res, _next) => {

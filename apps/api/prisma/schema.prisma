@@ -62,6 +62,9 @@ enum Role {
   Operator
 }
 model Organization {
+  financeProfile FinanceProfile?
+  financeDocs FinanceDocument[]
+  taxCodes TaxCode[]
   returns GoodsReturn[]
   customers Customer[]
   suppliers Supplier[]
@@ -107,6 +110,7 @@ model Product {
   @@unique([orgId,id])
 }
 model Sku {
+  classification String?
   salesLines SalesLine[]
   orderLines PurchaseLine[]
   entries StockEntry[]
@@ -370,6 +374,9 @@ model Customer {
   @@unique([orgId,name])
 }
 model SalesOrder {
+  financialDocuments FinanceDocument[]
+  priceBasis String?
+  billingRequired Boolean @default(false)
   id String @id @default(cuid())
   orgId String
   customerId String
@@ -404,6 +411,7 @@ model SalesLine {
   @@unique([orgId,orderId,id])
 }
 model Shipment {
+  financialDocuments FinanceDocument[]
   id String @id @default(cuid())
   orgId String
   orderId String
@@ -430,6 +438,7 @@ model ShipmentLine {
 }
 
 model GoodsReturn {
+  financialDocuments FinanceDocument[]
   id String @id @default(cuid())
   requestId String
   orgId String
@@ -446,4 +455,91 @@ model GoodsReturn {
   @@unique([orgId,requestId])
   @@index([orgId,sourceId])
   @@index([orgId,warehouseId,status])
+}
+
+model FinanceProfile {
+  orgId String @id
+  organization Organization @relation(fields:[orgId],references:[id])
+  registration String
+  state String
+  mode String
+  basis String
+  rounding String
+  series String
+  cutover DateTime @db.Date
+  jurisdiction Json
+  nextNumber Int @default(1)
+  unionTerritory Boolean @default(false)
+}
+model TaxCode {
+  id String @id @default(cuid())
+  orgId String
+  organization Organization @relation(fields:[orgId],references:[id])
+  registration String
+  classification String
+  code String
+  treatment String
+  effective DateTime @db.Date
+  rate Decimal @db.Decimal(8,4)
+  cess Decimal @db.Decimal(8,4)
+  @@unique([orgId,registration,classification,code,effective])
+}
+model FinanceDocument {
+  order SalesOrder? @relation(fields:[orgId,orderId],references:[orgId,id],onDelete:NoAction,onUpdate:NoAction)
+  shipment Shipment? @relation(fields:[orgId,orderId,shipmentId],references:[orgId,orderId,id],onDelete:NoAction,onUpdate:NoAction)
+  goodsReturn GoodsReturn? @relation(fields:[orgId,returnId],references:[orgId,id],onDelete:NoAction,onUpdate:NoAction)
+  source FinanceDocument? @relation("financeSource",fields:[orgId,sourceId],references:[orgId,id],onDelete:NoAction,onUpdate:NoAction)
+  corrections FinanceDocument[] @relation("financeSource")
+  id String @id @default(uuid())
+  orgId String
+  organization Organization @relation(fields:[orgId],references:[id])
+  requestId String
+  fingerprint String
+  kind String
+  effective DateTime @db.Date
+  postedAt DateTime?
+  reference String
+  number String?
+  currency String
+  partyId String?
+  partyName String?
+  orderId String?
+  registrationState String?
+  registrationResponse Json?
+  registrationPayload Json?
+  irn String?
+  resolvedAt DateTime?
+  shipmentId String? @unique
+  sourceId String?
+  returnId String?
+  amount Decimal @default(0) @db.Decimal(32,2)
+  input Json
+  snapshot Json
+  lines FinancePortion[]
+  entries CashEntry[]
+  @@unique([orgId,id])
+  @@unique([orgId,requestId])
+  @@unique([orgId,number])
+  @@index([orgId,sourceId])
+  @@index([orgId,orderId])
+}
+model FinancePortion {
+  id String @id @default(cuid())
+  orgId String
+  documentId String
+  document FinanceDocument @relation(fields:[orgId,documentId],references:[orgId,id])
+  sourceId String
+  quantity Int
+  amount Decimal @db.Decimal(32,2)
+  evidence Json
+  @@index([orgId,sourceId])
+}
+model CashEntry {
+  id String @id @default(cuid())
+  orgId String
+  documentId String
+  document FinanceDocument @relation(fields:[orgId,documentId],references:[orgId,id])
+  account String
+  amount Decimal @db.Decimal(32,2)
+  @@unique([documentId,account])
 }

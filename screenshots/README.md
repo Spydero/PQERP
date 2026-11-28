@@ -249,3 +249,49 @@ Two mugs came back from the same shipment. Inspection released the first for sal
 The supplier accepted one mug back from delivery RB-208. Posting dispatch reduced Main’s balance from ten mugs to nine. Five notebooks remain in stock.
 
 ![Supplier return recorded against its original purchase receipt](39-supplier-return.png)
+
+## Finance
+
+These walkthroughs use isolated India/INR organisations. All displayed invoice numbers are verification numbers.
+
+### 40. Configure invoicing
+
+Mira configures the seller, Karnataka state code, GST fixture mode, MUG series, cutover, price basis and paise rounding. Live use requires the business's confirmed settings.
+
+![India invoicing setup](40-invoicing-setup.png)
+
+### 41. Issue and dispatch three mugs
+
+SO-1001 reserved five mugs. The invoice bills three at ₹175. The immutable print view shows ₹525 before collection. The linked shipment posts the three-unit issue.
+
+![Issued dispatch invoice](41-dispatch-invoice.png)
+
+### 42. Reconcile billing
+
+After cancelling two units, Riverbend Books pays ₹200 the following day. Both the customer balance and the invoice show ₹325 outstanding.
+
+![Customer balance after collection](42-billing-balances.png)
+
+### 43. Move cash to bank
+
+CASH-TO-BANK moves ₹200 between the two accounts. Open the posted transfer to inspect both signed entries.
+
+![Both cash transfer entries](43-cash-transfer.png)
+
+### 44. Review operational cash flow
+
+The receipt contributes ₹200 of external inflow on 11 April. The two transfer entries on 12 April leave closing cash at ₹200. Each reference opens its transaction.
+
+![Payment-date cash flow with transfer drill-down](44-cash-flow.png)
+
+### 45. Trace supplier cost evidence
+
+RB-201 delivered ten mugs at ₹100. Two bills matched six and four units at ₹105. The ₹10 supplier allowance brings net matched cost to ₹1,040 and the difference to ₹40. Payment clears the supplier balance.
+
+![Receipt matching after supplier credit and payment](45-supplier-cost-evidence.png)
+
+### 46. Inspect a mixed-rate invoice after a dispatch retry
+
+The mug and sample label have illustrative rates of 5% and 18%. Stored taxable value of ₹118.06 plus ₹5.92 tax gives ₹123.98. A count closed the original dispatch date. The issued invoice retained its number when dispatch succeeded the following day.
+
+![Issued invoice with named GST components](46-issued-gst-invoice.png)
