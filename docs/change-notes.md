@@ -35,3 +35,9 @@ The fast-forward from the approved plan at `f85eca4` includes the core report an
 Verification used the exact application tree at `9772e61` with an isolated PostgreSQL database. All 63 API tests, 11 PostgreSQL integration tests and 19 Chromium workflows passed, including staff creation with a custom role and the signed valuation walkthrough. Both TypeScript checks and the Next.js production build passed. The handoff commit adds this entry to the tested tree.
 
 For production cutover, apply the three M5 migrations and [runtime grants](../README.md#finance-runtime-grants) before the updated application serves traffic. Production deployment, volume and restore checks and Finance policy adoption remain separate release steps. [Milestone verification log](plan.md#m5-implementation-and-verification--29-november-2026)
+
+## M6 reporting plan · 29 November 2026
+
+Recorded the pilot decision to include low-stock warnings alongside confirmed order shortages. The [M6 plan and decision log](m6-dashboards-and-analysis.md) specifies reports, filter scope and acceptance checks. The initial draft left first-shipment performance open.
+
+The follow-up decision includes Orders shipped complete on first dispatch alongside current fulfilment progress. The measure counts each eligible order once and keeps an intentional split visible. Updated the central scope, roadmap acceptance criteria and metric definitions. Checked the [M6 milestone handoffs](m6-dashboards-and-analysis.md#milestone-alignment) against stock posting, M3 order handling, M4 cash, M5 valuation, M7 integration retries and M8 pilot verification. This entry records planning. Implementation and acceptance runs are pending.
