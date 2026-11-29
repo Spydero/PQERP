@@ -172,3 +172,7 @@ Narrowed the expansion to WooCommerce order reconciliation, demand and availabil
 ### 2026-11-30 — Standalone store kept local
 
 Removed the standalone WooCommerce test project from the current branch snapshot and added its directory to Git ignores. The local installation and its existing orders are preserved. Earlier published revisions contain the previously tracked setup files. The ERP receiver, its tests and the redacted operator walkthrough remain part of PQERP. [M7 acceptance](m7-acceptance.md)
+
+### 2026-11-30 — Manual order recovery across stores
+
+Switching WooCommerce connections kept the previous store’s unsent recovery JSON in the form. A Chromium regression reproduced this with two test connections. Changing the source now clears that form, and pausing a connection disables manual recovery there. Both TypeScript checks and all four commerce and Sales browser tests passed. The full suite was not rerun for this UI fix. [M7 operator procedure](m7-acceptance.md#operator-procedure)

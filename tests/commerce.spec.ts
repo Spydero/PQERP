@@ -194,4 +194,22 @@ test("owner creates a native WooCommerce connection and gets its delivery URL", 
   const pause = await page.getByRole("button", {name:"Pause intake"}).boundingBox();
   const rotate = await page.getByRole("button", {name:"Rotate signing credential"}).boundingBox();
   expect(pause && rotate && (rotate.y >= pause.y + pause.height + 4 || rotate.x >= pause.x + pause.width + 4)).toBeTruthy();
+  await page.getByText("Recover missed orders", {exact:true}).click();
+  const recovery = page.getByLabel("WooCommerce order (REST API v3 JSON)");
+  await recovery.fill('{"id":42}');
+  const original = await page.getByLabel("Source connection").inputValue();
+  const [{organization}] = await (await api.get("/api/organizations")).json();
+  const second = await api.post("/api/sales/intake", {
+    headers: {"X-Organization": organization.id},
+    data: {name:"Second Woo shop", kind:"WooCommerce", defaultWarehouseId:organization.warehouses[0].id},
+  });
+  expect(second.ok()).toBeTruthy();
+  const secondId = (await second.json()).id;
+  await page.getByRole("button", {name:"Refresh intake"}).click();
+  await page.getByLabel("Source connection").selectOption(secondId);
+  await expect(recovery).toHaveValue("");
+  await page.getByLabel("Source connection").selectOption(original);
+  await expect(recovery).toHaveValue("");
+  await page.getByRole("button", {name:"Pause intake"}).click();
+  await expect(page.getByRole("button", {name:"Recover order"})).toBeDisabled();
 });

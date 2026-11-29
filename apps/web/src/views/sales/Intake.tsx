@@ -317,6 +317,7 @@ export function Intake({
                 </>
               ) : (
                 <form
+                  key={c.id}
                   onSubmit={(e) => {
                     const f = form(e);
                     try {
@@ -330,7 +331,7 @@ export function Intake({
                     {c.kind === "WooCommerce" ? "WooCommerce order (REST API v3 JSON)" : "Order from source list (v1 JSON)"}
                     <textarea required name="order" />
                   </label>
-                  <button disabled={write.isPending}>Recover order</button>
+                  <button disabled={write.isPending || !c.enabled}>Recover order</button>
                 </form>
               )}
             </details>

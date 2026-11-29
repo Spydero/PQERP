@@ -13,6 +13,8 @@ Local verification on 29 November 2026 covers signed intake v1, the standalone i
 5. For an earlier order, compare source quantities against existing reservations, dispatch, billing and cash, then **Record disposition** with the references and outstanding commitments. For a changed, fulfilled or cancelled order, record the discrepancy and use the native correction workflow for any existing commitment. A note or stale delivery cannot clear the hold. No automatic replacement draft is created.
 6. To recover a missed Shopify order, choose **Scan Shopify orders** and **Continue recovery** until a completed checkpoint appears. Each page commits with its cursor, and subsequent scans overlap the last completed window by one minute. A failed page can be retried. For an independent store, compare its own order list with the connection’s accepted IDs and import any missing original order. Local test-store commands are available in the separately maintained store README.
 
+Manual JSON recovery uses the selected active connection. Switching stores clears an unsent order. Confirm the store before pasting its source order.
+
 ## Tested revision and environment
 
 Application, migration, store and acceptance fixtures were tested at local commit `9d95457818abc4b19fc81d0d7e5204d9819beab2`. The verification stack used Node 24.22.2, PostgreSQL 18.6, Prisma 6.19.3, TypeScript 5.9.3, Next 16.4.6, Python 3.13.18 and Playwright 1.65.1 Chromium. The API listened on 4127 and the web workspace on 3027. The worker interruption case deployed all 22 migrations to its own disposable database.
