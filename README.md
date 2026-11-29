@@ -6,6 +6,8 @@ PQERP tracks warehouse stock, purchasing, sales, returns, billing and cash. Fina
 
 Use the [roadmap](docs/plan.md) for milestone decisions, the [development change notes](docs/change-notes.md) for pilot findings and fixes, and the [database workflow map](docs/database-workflows.md) to trace a posting from its source document to stock, cash or valuation records.
 
+M7 imports signed storefront and Shopify orders into Sales drafts. Open the [verification and replay guide](docs/m7-acceptance.md), [v1 sender contract](docs/m7-webhook-v1.md), [standalone WooCommerce store](commerce-store/README.md) or [M8 pilot plan](docs/m8-pilot-and-release.md).
+
 ## Screenshots
 
 The [illustrated walkthrough](screenshots/README.md) covers setup, stock, orders, staffing and Finance. For the latest milestones, open [M5 valuation and margin](screenshots/README.md#m5-valuation-and-margin) or [M6 dashboards and analysis](screenshots/README.md#m6-dashboards-and-analysis).
@@ -112,7 +114,7 @@ GRANT SELECT, INSERT ON TABLE public."Audit", public."StockEntry" TO pqerp_app;
 COMMIT;
 ```
 
-Point the API’s `DATABASE_URL` at the restricted login. For local setup, place the migration owner’s `DATABASE_URL` in the ignored `.local/migrate.env` file with owner-only file permissions. `npm run migrate` reads that file when present. In deployed environments, provide the owner credentials to the migration process only. Repeat the audit-permission check after changing role grants or ownership. The PostgreSQL integration test creates a temporary role to verify the audit grants and requires role-creation privileges on the isolated verification database.
+Point the API’s `DATABASE_URL` at the restricted login. For local setup, place the migration owner’s `DATABASE_URL` in the ignored `.local/migrate.env` file with owner-only file permissions. `npm run migrate` reads that file when present. In deployed environments, provide the owner credentials to the migration process only. Repeat the audit-permission check after changing role grants or ownership. The commerce worker-interruption test creates, migrates and removes its own temporary database and needs CREATEDB on the isolated verification login. The PostgreSQL integration test creates a temporary role to verify the audit grants and requires role-creation privileges on the isolated verification database.
 
 ### Finance runtime grants
 
@@ -137,4 +139,13 @@ After applying the M6 migration, grant the application login access to the wareh
 
 ```sql
 GRANT SELECT, INSERT, UPDATE, DELETE ON "StockMinimum" TO pqerp_app;
+```
+
+### Commerce runtime grants
+
+Apply after migration `202611290005_commerce` as the migration owner.
+
+```sql
+GRANT SELECT, INSERT, UPDATE ON "CommerceConnection", "CommerceMapping", "CommerceOrder" TO pqerp_app;
+GRANT SELECT, INSERT ON "CommerceEvent" TO pqerp_app;
 ```

@@ -1,0 +1,39 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+umask 077
+case "${1:-}" in
+init)
+  if [ ! -f .env ]; then
+    for name in STORE_DB_PASSWORD STORE_DB_ROOT_PASSWORD STORE_ADMIN_PASSWORD WOO_WEBHOOK_SECRET; do
+      printf '%s=%s\n' "$name" "$(openssl rand -hex 24)"
+    done > .env
+    sed -n '/^PQERP_ENDPOINT=/,$p' .env.example >> .env
+  fi ;;
+start)
+  ./store init
+  docker compose up -d database web
+  mkdir -p .local
+  zip=.local/woocommerce-10.5.3.zip
+  if [ ! -s "$zip" ]; then
+    curl --fail --location --retry 3 https://downloads.wordpress.org/plugin/woocommerce.10.5.3.zip -o "$zip.tmp"
+    mv "$zip.tmp" "$zip"
+  fi
+  digest=$(openssl dgst -sha256 "$zip")
+  [ "${digest##* }" = "b01417fe7471abb6ce12cd6c6210af53b81b60d57449df79fe4906a8b4014972" ] || { echo "WooCommerce package checksum mismatch" >&2; exit 1; }
+  until docker compose exec -T web test -f wp-config.php; do sleep 1; done
+  if ! docker compose exec -T web test -f wp-content/plugins/woocommerce/woocommerce.php; then
+    docker compose cp "$zip" web:/tmp/pq-woo.zip
+    docker compose exec -T web php -r '$zip=new ZipArchive(); if ($zip->open("/tmp/pq-woo.zip")!==true || !$zip->extractTo("wp-content/plugins")) exit(1);'
+  fi
+  ./store install
+  ./store seed
+  ./store permalinks ;;
+export)
+  docker compose exec -T -u www-data -e STORE_COMMAND=export -e STORE_ORDER_ID="${2:?order ID required}" web php < setup.php | docker compose exec -T adapter python /app/adapter.py contract ;;
+status) docker compose exec -T adapter python /app/adapter.py status ;;
+install|seed|permalinks|orders|replay|hook|unhook)
+  docker compose exec -T -u www-data -e STORE_COMMAND="$1" -e STORE_ORDER_ID="${2:-}" web php < setup.php ;;
+stop) docker compose --profile integration --profile local-tls stop ;;
+*) echo "Usage: ./store init|start|stop|seed|orders|hook|unhook|replay ORDER_ID" >&2; exit 2 ;;
+esac

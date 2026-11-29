@@ -83,3 +83,23 @@ Revised the [standards guide](../output/pdf/pqerp-inventory-standards.pdf) and p
 ## Documentation status through M6 · 29 November 2026
 
 The roadmap opening still stopped at M4, although the later verification entries recorded M5 and M6. Updated the roadmap summary and M6 row, README navigation, milestone handoffs, permissions guidance and screenshot index. The M6 guide now identifies the final tested application revision and clarifies the incoming-stock population and first-dispatch evidence display. The repository maintenance instructions now call for checking current summaries alongside the dated milestone records. Checked the documentation against the [M5 handoff](#m5-main-branch-handoff--29-november-2026) and [M6 acceptance record](m6-dashboards-and-analysis.md#implementation-and-acceptance--29-november-2026), validated local Markdown links and heading targets, and ran the Git whitespace check.
+
+## Shopify intake and pilot release scope · 29 November 2026
+
+Selected Shopify order creation into a native Sales draft for M7. M8 now defines a measured release decision for the inventory pilot, including accounting handoff, recovery targets and evidence. Checked the [roadmap cases](m7-commerce-order-intake.md) against M3 confirmation and dispatch, M4 invoice ownership and the M6 report handoff. These are planning changes. Implementation and pilot evidence are pending.
+
+## Multi-platform order webhook scope · 29 November 2026
+
+Expanded the planned M7 intake to a documented signed webhook for custom senders and a native Shopify adapter feeding the same Sales workflow. Added a two-store acceptance case covering overlapping order IDs, retries and connection credentials. M8 retains Shopify as its first pilot. Reviewed roadmap references and ran the Git whitespace check. Connector implementation and acceptance runs are pending.
+
+## M7 and M8 planning review · 29 November 2026
+
+Aligned import confirmation with existing Sales permissions and distinguished Shopify installation verification from custom sender credentials. Added expected results for interrupted processing, mismatched commercial totals, paid orders, cutover and pause/resume. Checked official Shopify and Business Central guidance and the Dynamics go-live checklist. The [milestone plan](m7-commerce-order-intake.md) at that point recorded a proposed cutover policy awaiting the pilot owner's decision. Reviewed local links and ran the Git whitespace check. Milestone execution and release sign-off remain pending.
+
+## Cutover approved and milestone plans separated · 29 November 2026
+
+The owner approved automatic intake from the cutover instant and individual reconciliation of earlier open orders. Earlier orders can already carry reservations, shipments, invoices and payments. Importing them wholesale risks duplicating those obligations. The [M7 implementation plan](m7-commerce-order-intake.md) applies source creation time across webhook, recovery and replay and tests the exact boundary. The [M8 release plan](m8-pilot-and-release.md) assigns opening reconciliation and sign-off to the merchant and Finance. Splitting the plans gives connector delivery and operational release separate acceptance records. Reviewed local links and whitespace. Implementation, pilot-specific targets and live release evidence remain pending.
+
+## M7 implementation · 29 November 2026
+
+Implemented signed v1 intake and Shopify Admin recovery into native Sales drafts, with connection-scoped identities, original-time cutover, durable receipt, mapping exceptions, replay and audit history. Added an independent WooCommerce shop, native webhook adapter and persistent delivery outbox. The separate store can complete checkout during an ERP outage. The approved planning entries above remain as history. [Acceptance, regression results and remaining provider work](m7-acceptance.md)

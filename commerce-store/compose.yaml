@@ -1,0 +1,58 @@
+name: pqerp-m7-store
+services:
+  database:
+    image: mariadb:11.4.5
+    environment:
+      MARIADB_DATABASE: shop
+      MARIADB_USER: shop
+      MARIADB_PASSWORD: ${STORE_DB_PASSWORD:?run ./store init}
+      MARIADB_ROOT_PASSWORD: ${STORE_DB_ROOT_PASSWORD:?run ./store init}
+    volumes: [store-db:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  web:
+    image: wordpress:6.9.4-php8.3-apache
+    depends_on:
+      database: {condition: service_healthy}
+    ports: ["127.0.0.1:8187:80"]
+    environment:
+      WORDPRESS_DB_HOST: database
+      WORDPRESS_DB_NAME: shop
+      WORDPRESS_DB_USER: shop
+      WORDPRESS_DB_PASSWORD: ${STORE_DB_PASSWORD}
+      STORE_ADMIN_PASSWORD: ${STORE_ADMIN_PASSWORD}
+      WOO_WEBHOOK_SECRET: ${WOO_WEBHOOK_SECRET}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_AUTO_UPDATE_CORE', false);
+        define('DISALLOW_FILE_EDIT', true);
+    volumes:
+      - store-wp:/var/www/html
+      - ./local-webhook.php:/var/www/html/wp-content/mu-plugins/local-webhook.php:ro
+  pqerp-test:
+    profiles: [local-tls]
+    image: nginx:1.28.0-alpine
+    volumes:
+      - ./verify-tls.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./.local/tls:/tls:ro
+  adapter:
+    profiles: [integration]
+    image: python:3.13.3-alpine
+    command: ["python","/app/adapter.py"]
+    environment:
+      PQERP_ENDPOINT: ${PQERP_ENDPOINT:-}
+      PQERP_SENDER_KEY: ${PQERP_SENDER_KEY:-}
+      WOO_WEBHOOK_SECRET: ${WOO_WEBHOOK_SECRET}
+      WAREHOUSE_REF: ${WAREHOUSE_REF:-Main}
+      SKU_MAP: ${SKU_MAP:-{}}
+      PQERP_CA_FILE: ${PQERP_CA_FILE:-}
+    volumes:
+      - ./adapter.py:/app/adapter.py:ro
+      - ./.local/trust:/trust:ro
+      - outbox:/data
+volumes:
+  outbox:
+  store-db:
+  store-wp:

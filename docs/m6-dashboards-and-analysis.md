@@ -41,7 +41,7 @@ Include **Orders shipped complete on first dispatch** to measure how often fulfi
 | M1–M2 | Read organisation-scoped stock movements and warehouse history. A threshold is a reporting setting. Editing it has zero effect on stock, reservations or warehouse count cutoffs. |
 | M3 | Purchasing, reservations, cancellations, shipments, reversals and returns keep their existing posting rules. M6 reads confirmed lines and posted shipments. Needs stock is a current queue. Below minimum is an early warning. Neither creates a PO or allocates stock. [M3 workflows](m3-purchasing-and-sales.md) |
 | M4–M5 | M4 remains the source for cash, outstanding balances and reconciliation; M5 supplies valuation, margin, evidence cutoffs and signed periods. Reuse source permissions for each report and export. [M4 Finance](m4-finance.md) · [M5 valuation](m5-inventory-valuation.md) |
-| M7 | Shopify event selection, external SKU/location mappings, intake, retries and integration reconciliation belong to M7. M6 works from native records today. A future mapped event reaches reports through the same posted record as a manual transaction. Count its order and shipment once across webhook retries. |
+| M7 | M7 maps external order creation (Shopify or a sender using the PQERP webhook contract) to a native Sales draft and owns external SKU/location mappings, retries and missed-delivery reconciliation. M6 works from native records today. A future mapped event reaches reports through the same posted record as a manual transaction. Count its order and shipment once across webhook retries. |
 | M8 | M6 verifies report arithmetic, permissions and drill-downs on isolated fixtures. Cross-milestone pilot and recovery checks remain in M8. |
 
 ## Implementation, verification and handoff

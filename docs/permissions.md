@@ -88,3 +88,9 @@ Staffed organisations need an independent Owner/Admin for supplier payments and 
 Reports, their summary counts, chart source rows and JSON exports use current membership in the selected organisation. Operations requires `inventory.view`, `purchasing.view` or `sales.view` for the corresponding report. Inventory readers can see a shortfall. The server includes incoming PO quantities and links only with purchasing view access. Editing or clearing a minimum uses `inventory.stockControl`. The minimum history uses `inventory.view`.
 
 Cash, outstanding balances and reconciliation status use `finance.view`. Matching still requires the existing reconciliation grant. Company-wide valuation and margin reuse `finance.valuationView` or `finance.valuationClose`. Source documents enforce their own grants when opened. See the [M6 milestone](m6-dashboards-and-analysis.md).
+
+## Commerce intake
+
+Sales view opens the organisation's connections, source orders, dispositions and linked drafts. Built-in Owner and Admin can provision, pause, resume and rotate connections. Built-in Operator can correct mappings, reconcile missing orders, record a disposition or replay. Named roles use `sales.view` for the queue and `sales.draft` for these actions. Connection administration is reserved to built-in administrators.
+
+Confirmation and allocation use `sales.salesApproval`. Dispatch uses `sales.post` and the existing billing controls. A signed sender can submit only to its own active connection. Shopify additionally requires an installation registered for the organisation and an identity check with that shop. [Operator instructions and acceptance](m7-acceptance.md)

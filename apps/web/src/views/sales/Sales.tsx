@@ -1,9 +1,11 @@
+import { Intake } from "./Intake";
 import { useState } from "react";
 import { fields, useRead, useWrite, type Org, type Sku } from "../../lib/api";
 import { OrderSku } from "../catalog/OrderSku";
 
 type Line = {
   id: string;
+  externalLineId?:string;
   position: number;
   sku: { code: string };
   unit: string;
@@ -18,6 +20,7 @@ type Line = {
 };
 type Order = {
   id: string;
+  source?: { external:string;status:string;reason:string;connection:{name:string} };
   reference: string;
   customer: { name: string };
   warehouse: { name: string };
@@ -49,9 +52,10 @@ const path = "sales/orders";
 export function Sales({
   org,
   items,
-  open,
+  open, admin, edit,
 }: {
   org: Org;
+  admin:boolean; edit:boolean;
   items: Sku[];
   open: (id: string) => void;
 }) {
@@ -71,12 +75,13 @@ export function Sales({
         <h1>
           {mode === "list"
             ? "Sales"
-            : mode === "customer"
+            : mode === "intake" ? "Order intake" : mode === "customer"
               ? "New customer"
               : "New sales order"}
         </h1>
         {mode === "list" && (
           <div className="actions">
+            <button className="secondary" onClick={() => setMode("intake")}>Commerce intake</button>
             <button className="secondary" onClick={() => setMode("customer")}>
               Add customer
             </button>
@@ -92,6 +97,7 @@ export function Sales({
           </div>
         )}
       </div>
+      {mode==="intake" && <><button className="link" onClick={()=>setMode("list")}>Back to Sales</button><Intake org={org} items={items} customers={customers.data??[]} admin={admin} edit={edit} open={open}/></>}
       {mode === "list" && (
         <>
           <section className="panel">
@@ -100,7 +106,7 @@ export function Sales({
             {orders.data?.map((o) => (
               <div key={o.id} className="row document-row">
                 <button className="link" onClick={() => open(o.id)}>
-                  {o.reference}
+                  {o.source ? o.source.connection.name+" · "+o.source.external : o.reference}
                 </button>
                 <span>{o.customer.name}</span>
                 <span>{o.status}</span>
@@ -297,6 +303,7 @@ export function SaleDetail({
         <h1>Sales order {o.reference}</h1>
         <span className="status">{o.status}</span>
       </div>
+      {o.source && <p>Source {o.source.connection.name} · Order {o.source.external} · {o.source.status} {o.source.reason}</p>}
       <section className="panel">
         <div className="heading">
           <h2>{o.customer.name}</h2>
@@ -326,7 +333,7 @@ export function SaleDetail({
               {o.lines.map((l) => (
                 <tr key={l.id}>
                   {[
-                    l.sku.code,
+                    l.sku.code+(l.externalLineId?" · "+l.externalLineId:""),
                     l.price,
                     l.ordered,
                     l.reserved,

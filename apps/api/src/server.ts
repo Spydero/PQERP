@@ -16,6 +16,9 @@ import returns from "./modules/returns/routes/returns";
 import sales from "./modules/sales/routes/orders";
 import purchasing from "./modules/purchasing/routes/orders";
 
+import { commerce, hooks } from "./modules/commerce/routes";
+import { startWorker } from "./modules/commerce/intake";
+
 const origin = new URL(process.env.BETTER_AUTH_URL!).origin;
 const auth = betterAuth({
   databaseHooks: { user: { create: { before: async user => !user.email.toLowerCase().endsWith("@staff.invalid") } } },
@@ -23,6 +26,7 @@ const auth = betterAuth({
   emailAndPassword: { enabled: true },
 });
 const app = express();
+app.use("/api/webhooks/v1/orders", hooks);
 app.all("/api/auth/{*path}", toNodeHandler(auth));
 app.use("/api", express.json(), async (req, res, next) => {
   if (
@@ -49,7 +53,7 @@ app.use("/api/catalog", catalog);
 app.use("/api/inventory", inventory);
 app.use("/api/purchasing", purchasing);
 app.use("/api/finance",finance);
-app.use("/api/sales", sales);
+app.use("/api/sales", commerce, sales);
 app.use("/api/returns", returns);
 const errors: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof ZodError) {
@@ -82,6 +86,7 @@ const errors: ErrorRequestHandler = (err, _req, res, _next) => {
     });
 };
 app.use(errors);
+startWorker();
 const port = Number(process.env.PQERP_API_PORT ?? 4100);
 app.listen(port, "127.0.0.1", () =>
   console.log(`PQERP API listening on port ${port}`),

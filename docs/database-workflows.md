@@ -47,3 +47,14 @@ WHERE a."orgId" = $1 AND a."portionId" = $2;
 ```
 
 For a signed total, use the snapshot selected by organisation and report date. For the actions recorded by Roles & approvals, use the organisation's access-related audit entries. Successful valuation reads and exports currently have no dedicated audit event.
+
+## Commerce intake and draft evidence
+
+| Workflow | Stored identity and transaction |
+|---|---|
+| Authorise a sender | `CommerceConnection` belongs to `Organization`. Its ID scopes the sender, mappings and immutable cutover setting. Custom rotation changes the nonce used to derive the signing key. Shopify uses the installed shop, organisation-bound server credentials and a verified Admin shop ID. Connection setup, lifecycle changes and mapping writes have actor-attributed audit records. |
+| Receive and recover | `CommerceOrder(connectionId, external)` is unique. Its connection foreign key includes `orgId`. The first normalized `snapshot` and original `created` are retained. `CommerceEvent.at` records receipt and processing time separately. Producers lock the connection before changing source state. A Shopify scan commits its page of source evidence and its `cursor/windowEnd` or completed `checkpoint` together. |
+| Map and import | `CommerceMapping(connectionId, kind, external)` selects one target validated in the connection's organisation. The worker calls native Sales creation. `CommerceOrder.draftId` joins the unique `(orgId,id)` of `SalesOrder`. Native lines retain `SalesLine.externalLineId`. Draft, lines, link, outcome and import audit commit together. The import audit references the source row and uses the connection's provisioning actor. Processing failures roll back and retry using `retryAt`. |
+| Confirm, dispatch and report | The native Sales lock and source hold check guard confirmation, allocation and dispatch. Finance also checks the source while calculating a dispatch invoice. Earlier or discrepant orders remain in review. The source paid flag has no posting effect. Existing M3–M6 stock, invoice, cash and report joins continue to read native postings. |
+
+[Acceptance and retry evidence](m7-acceptance.md)

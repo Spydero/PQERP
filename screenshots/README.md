@@ -411,3 +411,13 @@ A ₹200 collection against a ₹525 invoice leaves ₹325 receivable. Selecting
 ![Zero-flow transfer point with both cash entries](69-cash-transfer-drilldown.png)
 ![Cash transactions awaiting reconciliation](70-cash-reconciliation.png)
 ![December valuation and margin by method](71-period-margin.png)
+
+## M7 commerce intake
+
+The independent WooCommerce storefront and merchant both saw two mugs at ₹175 each. The PQERP operator reviewed an earlier order, recorded its disposition, corrected a SKU mapping and followed the replay to the native Sales draft. The Shopify recovery screen uses a simulated Admin API. [Case-by-case evidence](../docs/m7-acceptance.md)
+
+![WooCommerce customer order detail](72-woo-account.png)
+![WooCommerce admin line and total](73-woo-admin.png)
+![Earlier order and reconciliation disposition](74-earlier-review.png)
+![Mapping replay and linked draft](75-intake-replay.png)
+![Simulated Shopify checkpoint and delayed delivery](76-shopify-recovery.png)

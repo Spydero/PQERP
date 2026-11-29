@@ -200,7 +200,7 @@ function Workspace({ membership }: { membership: Membership }) {
             {tab==="Inventory at cost" && valuationView && <Valuation org={org} canViewStock={may("inventory.view")} canClose={rights?rights.includes("finance.valuationClose"):manage}
               openSource={(kind,id,skuId,warehouseId)=>{if(kind==="Entry" && skuId){setValuationEntry(id);setCutoff("");stock(skuId,warehouseId)} if(kind==="Finance")openFinance(id); if(kind==="Receipt")open(id); if(kind==="Issue")openIssue(id); if(kind==="Transfer")openTransfer(id)}}/>}
             {["Billing","Cash & Bank","Cash Flow"].includes(tab) && <Finance key={tab} org={org} area={tab} manage={manage} owner={membership.role==="Owner"} rights={rights} items={items} selected={financeId} select={setFinanceId} openSale={openSale} openReceipt={open}/>}
-            {tab === "Sales" && <Sales org={org} items={items} open={openSale}/>}
+            {tab === "Sales" && <Sales org={org} admin={manage && !rights} edit={!rights || rights.includes("sales.draft")} items={items} open={openSale}/>}
             {tab === "Sales order" && <SaleDetail key={order} org={org} id={order} manage={manage || !!rights?.includes("sales.salesApproval")} openIssue={openIssue} openInvoice={openFinance}/>}
             {tab === "Purchasing" && <Purchasing org={org} items={items} open={openOrder}/>}
             {tab === "Order" && <OrderDetail key={order} id={order} org={org} manage={manage || !!rights?.includes("purchasing.purchaseApproval")} focus={focus} openReceipt={open}/>}

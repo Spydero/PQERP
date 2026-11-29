@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+umask 077
+mkdir -p .local/tls .local/trust
+if [ ! -f .local/tls/key.pem ]; then
+  openssl req -x509 -newkey rsa:2048 -nodes -days 90 -subj '/CN=pqerp-test' -addext 'subjectAltName=DNS:pqerp-test' -keyout .local/tls/key.pem -out .local/tls/cert.pem
+fi
+cp .local/tls/cert.pem .local/trust/cert.pem
+docker compose --profile local-tls up -d pqerp-test
