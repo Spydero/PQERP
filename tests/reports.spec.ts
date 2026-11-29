@@ -121,6 +121,12 @@ test("Reports preserves the low-stock selection across sources, charts, keyboard
     .getByRole("combobox", { name: "Report", exact: true })
     .selectOption("first-dispatch");
   await expect(btn("Percentage 50%")).toBeVisible();
+  const splitRow = page.getByRole("row").filter({ hasText: "Planned split" });
+  await splitRow.getByText("Evidence", { exact: true }).click();
+  const splitLines = splitRow.getByRole("listitem");
+  await expect(splitLines).toHaveCount(2);
+  await expect(splitLines.filter({ hasText: "7 outstanding before dispatch" })).toContainText("2 dispatched");
+  await expect(splitLines.filter({ hasText: "1 outstanding before dispatch" })).toContainText("0 dispatched");
   await btn("Complete 1").focus();
   await page.keyboard.press("Enter");
   await expect(
@@ -129,6 +135,14 @@ test("Reports preserves the low-stock selection across sources, charts, keyboard
   await expect(
     page.getByRole("row").filter({ hasText: "Complete" }),
   ).toHaveCount(1);
+  const evidence = page.getByText("Evidence", { exact: true });
+  await evidence.focus();
+  await page.keyboard.press("Enter");
+  for (const position of [1, 2]) {
+    const line = page.getByRole("listitem").filter({ hasText: `Line ${position} · CUP` });
+    await expect(line).toContainText("1 outstanding before dispatch");
+    await expect(line).toContainText("1 dispatched (each)");
+  }
   await page
     .getByRole("combobox", { name: "Report", exact: true })
     .selectOption("position");

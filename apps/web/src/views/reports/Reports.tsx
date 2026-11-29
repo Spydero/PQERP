@@ -77,7 +77,14 @@ export type ReportSource = {
 type Row = {
   cells: Record<string, string | number | null>;
   sources: ReportSource[];
-  evidence?: unknown;
+  evidence?: {
+    lineId: string;
+    position?: number;
+    sku?: string;
+    unit?: string;
+    outstanding: number;
+    dispatched: number;
+  }[] | Record<string, unknown>;
 };
 type Data = {
   rows: Row[];
@@ -323,7 +330,19 @@ export function Reports({
                   {r.evidence != null && (
                     <details>
                       <summary>Evidence</summary>
-                      <pre>{JSON.stringify(r.evidence, null, 2)}</pre>
+                      {Array.isArray(r.evidence) ? (
+                        <ul className="dispatch-evidence">
+                          {r.evidence.map((line) => (
+                            <li key={line.lineId}>
+                              <strong>Line {line.position ?? line.lineId}{line.sku && ` · ${line.sku}`}</strong>
+                              <span>{line.outstanding} outstanding before dispatch</span>
+                              <span>{line.dispatched} dispatched{line.unit && ` (${line.unit})`}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <pre>{JSON.stringify(r.evidence, null, 2)}</pre>
+                      )}
                     </details>
                   )}
                   {settings && manage && (

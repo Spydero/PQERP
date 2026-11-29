@@ -127,7 +127,7 @@ export async function dispatches(
     include: {
       customer: true,
       warehouse: true,
-      lines: true,
+      lines: { include: { sku: { select: { code: true } } } },
       shipments: {
         include: {
           items: {
@@ -260,7 +260,10 @@ export async function dispatches(
           ? null
           : "Missing reliable first shipment or pre-dispatch line evidence",
       },
-      evidence,
+      evidence: evidence?.map((observation) => {
+        const line = order.lines.find((line) => line.id === observation.lineId);
+        return { ...observation, position: line?.position, sku: line?.sku.code, unit: line?.unit };
+      }),
       sources: [
         { kind: "Sale", id: order.id },
         ...order.shipments
