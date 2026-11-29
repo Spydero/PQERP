@@ -116,3 +116,25 @@ test("reserve five mugs, ship three, trace the issue and cancel two", async ({
     "Reserved 0 · Available 5",
   );
 });
+
+test("a failed Sales order list identifies the failed panel and retries with existing customers intact", async ({page}, info) => {
+  const api = page.request;
+  expect((await api.post("/api/auth/sign-up/email", {data:{name:"Sales reviewer",email:randomUUID()+"@example.test",password:randomUUID()}})).ok()).toBeTruthy();
+  const org = await (await api.post("/api/organizations",{data:{name:"Sales recovery",warehouse:"Main",currency:"INR",timezone:"UTC"}})).json();
+  const headers={"X-Organization":org.id};
+  const customer=await (await api.post("/api/sales/customers",{headers,data:{name:"Existing buyer"}})).json();
+  const sku=await (await api.post("/api/catalog/skus",{headers,data:{code:"MUG",name:"Mug"}})).json();
+  const [{organization}]=await (await api.get("/api/organizations")).json();
+  expect((await api.post("/api/sales/orders",{headers,data:{reference:"SO-existing",customerId:customer.id,warehouseId:organization.warehouses[0].id,lines:[{skuId:sku.id,ordered:2,price:"175"}]}})).ok()).toBeTruthy();
+  await page.route("**/api/sales/orders", route=>route.fulfill({status:500,json:{message:"Request failed."}}),{times:1});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Sales",exact:true}).click();
+  await expect(page.getByRole("alert").filter({hasText:"Couldn’t load sales orders."})).toContainText("Couldn’t load sales orders.");
+  await expect(page.getByText("Existing buyer",{exact:true})).toBeVisible();
+  await page.getByRole("alert").filter({hasText:"Couldn’t load sales orders."}).locator("..").screenshot({
+    path: process.env.PQERP_WALKTHROUGH === "1" ? "screenshots/77-sales-retry.png" : info.outputPath("77-sales-retry.png"),
+  });
+  await page.getByRole("button",{name:"Retry sales orders"}).click();
+  await expect(page.getByRole("button",{name:"SO-existing"})).toBeVisible();
+  await expect(page.getByRole("alert").filter({hasText:"Couldn’t load sales orders."})).toHaveCount(0);
+});

@@ -102,6 +102,11 @@ export function Sales({
         <>
           <section className="panel">
             <h2>Sales orders</h2>
+            {orders.isPending && <p>Loading sales orders…</p>}
+            {orders.error && <div role="alert">
+              <p>Couldn’t load sales orders. {orders.error.message}</p>
+              <button className="secondary" disabled={orders.isFetching} onClick={() => orders.refetch()}>Retry sales orders</button>
+            </div>}
             {orders.data?.length === 0 && <p>No sales orders yet.</p>}
             {orders.data?.map((o) => (
               <div key={o.id} className="row document-row">
@@ -115,6 +120,11 @@ export function Sales({
           </section>
           <section className="panel">
             <h2>Customers</h2>
+            {customers.isPending && <p>Loading customers…</p>}
+            {customers.error && <div role="alert">
+              <p>Couldn’t load customers. {customers.error.message}</p>
+              <button className="secondary" disabled={customers.isFetching} onClick={() => customers.refetch()}>Retry customers</button>
+            </div>}
             {customers.data?.length === 0 && (
               <p>Add a customer to start a sales order.</p>
             )}
@@ -261,10 +271,10 @@ export function Sales({
           </form>
         </section>
       )}
-      {(orders.error || customers.error || add.error || create.error) && (
+      {(add.error || create.error) && (
         <p role="alert">
           {
-            (orders.error || customers.error || add.error || create.error)
+            (add.error || create.error)
               ?.message
           }
         </p>
