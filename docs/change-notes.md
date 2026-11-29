@@ -49,3 +49,23 @@ The [M6 verification and handoff instructions](m6-dashboards-and-analysis.md#imp
 Added the Reports workspace for Operations and Finance. Warehouse minima are audited reporting settings. The existing shipment transaction now records each sales line's pre-dispatch demand on the first posted shipment. The dashboard uses that observation for split-shipment history and M3 corrected quantities for current fulfilment. Cash, balances and cost reports use the M4 and M5 ledgers, dates, grants and signed periods. The [database workflow map](database-workflows.md#dashboard-reads-and-reporting-settings) records the joins and retry rules.
 
 On the dedicated M6 branch, all five [acceptance groups](m6-dashboards-and-analysis.md#implementation-and-acceptance--29-november-2026) passed against isolated PostgreSQL. Final runs passed 68 API tests, 12 database tests, 20 Chromium workflows, both TypeScript checks and the production build. Manual empty-organisation review and responsive screenshot inspection are recorded with the walkthrough. Production deployment requires the migration and restricted-login grant. M8 owns volume and restore verification.
+
+## Reports sidebar and local demo repair · 29 November 2026
+
+Added icons to Reports, Billing, Cash & Bank, Cash Flow and Valuation & margin so their labels follow the same sidebar column as Inventory and the other workspace destinations. The Chromium Reports workflow measured the left edge of every visible desktop navigation label and passed its existing narrow-screen, source navigation and export checks. API and web TypeScript checks passed.
+
+The local M5 demo API logged a missing `StockMinimum` table when loading Stock position and Below minimum. Its database had one pending migration, `202611290004_reports`. Applied it to that demo and reran both report reads. Two purchase prices and November close each returned one stock row and zero below-minimum pairs. Verification covered the local demo and isolated browser fixture. [M6 acceptance record](m6-dashboards-and-analysis.md#implementation-and-acceptance--29-november-2026)
+
+## Reports layout · 29 November 2026
+
+The [M6 Reports workspace](m6-dashboards-and-analysis.md) now displays clickable overview cards with prominent figures and units, highlights the selected card, and groups the report picker, export and filters above the table. The source-row count sits beside the table heading. Reviewed desktop and 390 px browser captures. Both TypeScript checks and five Chromium report, Finance and valuation workflows passed, including keyboard drill-down, source return, export and error recovery.
+
+## M6 final layout verification · 29 November 2026
+
+Reran the full suite on the working tree containing the sidebar and Reports layout changes. All 68 API tests, 12 PostgreSQL integration tests and 20 Chromium workflows passed against the isolated verification environment. Both TypeScript checks and the production build passed. The initial sandboxed runs could not connect to the local services or launch Chromium. The successful runs used the same suites with local access.
+
+The manual demo walkthrough traced both eligible orders to Sales. Main dispatched 10 of 11 mugs. Demo Outlet dispatched both bottles and its one flask in one shipment. Those source quantities agree with the report's one complete order out of two (50%). All five [M6 acceptance groups](m6-dashboards-and-analysis.md#implementation-and-acceptance--29-november-2026) have passed. Production migration and runtime grants remain release steps. Volume and restore checks are scheduled for M8.
+
+## First-dispatch evidence checkpoint · 29 November 2026
+
+Before changing the [M6 first-dispatch report](m6-dashboards-and-analysis.md), saved the verified Reports layout and browser fixture as a Git checkpoint. Expanding Evidence currently prints line IDs, outstanding quantities and dispatched quantities as JSON inside the Source cell. The planned display will identify each sales line and SKU and show its quantities in readable text. The demo baseline is one complete order out of two eligible orders. The presentation change will have its own commit so it can be reversed with git revert.

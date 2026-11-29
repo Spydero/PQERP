@@ -144,11 +144,11 @@ function Workspace({ membership }: { membership: Membership }) {
             <Icon name={t} />{t}
           </button>
         ))}
-        {(valuationView || ["inventory","sales","purchasing","finance"].some(m=>may(m+".view"))) && <button aria-current={tab==="Reports"?"page":undefined} onClick={()=>setTab("Reports")}>Reports</button>}
+        {(valuationView || ["inventory","sales","purchasing","finance"].some(m=>may(m+".view"))) && <button aria-current={tab==="Reports"?"page":undefined} onClick={()=>setTab("Reports")}><Icon name="Reports"/>Reports</button>}
         {membership.role==="Owner" && <button aria-current={tab==="Roles & approvals"?"page":undefined} onClick={()=>setTab("Roles & approvals")}><Icon name="Access"/>Roles &amp; approvals</button>}
         {may("finance.view") && <strong className="navtitle">Finance</strong>}
-        {may("finance.view") && (["Billing","Cash & Bank","Cash Flow"] as const).map(t=><button key={t} aria-current={tab===t?"page":undefined} onClick={()=>{setFinanceId("");setTab(t)}}>{t}</button>)}
-        {valuationView && <button aria-current={tab==="Inventory at cost"?"page":undefined} onClick={()=>setTab("Inventory at cost")}>Valuation &amp; margin</button>}
+        {may("finance.view") && (["Billing","Cash & Bank","Cash Flow"] as const).map(t=><button key={t} aria-current={tab===t?"page":undefined} onClick={()=>{setFinanceId("");setTab(t)}}><Icon name={t}/>{t}</button>)}
+        {valuationView && <button aria-current={tab==="Inventory at cost"?"page":undefined} onClick={()=>setTab("Inventory at cost")}><Icon name="Valuation"/>Valuation &amp; margin</button>}
         </nav>
         <div className="location">
           <Icon name="Warehouses" />

@@ -107,6 +107,16 @@ test("Reports preserves the low-stock selection across sources, charts, keyboard
   await page.goto("/");
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   await btn("Reports").click();
+  const nav=page.getByRole("navigation",{name:"Workspace"});
+  const labelStarts=await nav.getByRole("button").evaluateAll(buttons=>buttons.map(button=>{
+    const text=Array.from(button.childNodes).find(node=>node.nodeType===Node.TEXT_NODE && node.textContent?.trim());
+    if(!text)return null;
+    const range=document.createRange();
+    range.selectNodeContents(text);
+    return Math.round(range.getBoundingClientRect().left);
+  }));
+  expect(labelStarts).not.toContain(null);
+  expect(new Set(labelStarts).size).toBe(1);
   await page
     .getByRole("combobox", { name: "Report", exact: true })
     .selectOption("first-dispatch");

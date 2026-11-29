@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Icon } from "../workspace/Icon";
 import { api, useRead, useWrite, type Org, type Sku } from "../../lib/api";
 
 const catalog = [
@@ -114,40 +115,42 @@ function Overview({
   entry,
   org,
   choose,
+  selected,
 }: {
   entry: string[];
   org: Org;
   choose: () => void;
+  selected: boolean;
 }) {
   const [id, title, module] = entry;
   const data = useRead<Data>(module + "/reports/" + id + "/summary", org.id);
   const t = data.data?.totals;
-  const value = !t
-    ? data.error
-      ? "Request failed"
-      : "Loading…"
-    : id === "first-dispatch"
-      ? t.eligible
-        ? t.complete +
-          " / " +
-          t.eligible +
-          " (" +
-          Number(Number(t.percentage).toFixed(2)) +
-          "%)"
-        : "No eligible first dispatches"
-      : id === "cash"
-        ? org.currency + " " + t.inflow + " in · " + t.outflow + " out"
-        : id === "outstanding"
-          ? org.currency +
-            " " +
-            t.receivables +
-            " receivable · " +
-            t.payables +
-            " payable"
-          : t.count;
+  let value: string | number = t?.count ?? "—";
+  let detail = id === "below-minimum" ? "SKU / warehouse pairs" : "Order lines";
+  if (!t) {
+    detail = data.error ? "Request failed" : "Loading…";
+  } else if (id === "first-dispatch") {
+    value = t.eligible ? Number(Number(t.percentage).toFixed(2)) + "%" : "—";
+    detail = t.eligible
+      ? t.complete + " of " + t.eligible + " orders"
+      : "No eligible first dispatches";
+  } else if (id === "cash") {
+    value = org.currency + " " + t.inflow;
+    detail = "Inflow · " + org.currency + " " + t.outflow + " outflow";
+  } else if (id === "outstanding") {
+    value = org.currency + " " + t.receivables;
+    detail = "Receivable · " + org.currency + " " + t.payables + " payable";
+  } else if (id === "reconciliation") {
+    detail = "Awaiting match";
+  }
   return (
-    <button onClick={choose}>
-      {title} · {value}
+    <button className="report-metric" aria-pressed={selected} onClick={choose}>
+      <span>{title}</span>
+      <strong>{value}</strong>
+      <small>{detail}</small>
+      <i aria-hidden="true">
+        <Icon name="Forward" />
+      </i>
     </button>
   );
 }
@@ -338,20 +341,22 @@ export function Reports({
   const points = data?.points ?? [];
   const max = Math.max(1, ...points.map((p) => Math.abs(Number(p.value))));
   return (
-    <section className="panel reports">
-      <h1>Reports</h1>
-      <div className="access-sections">
-        {areas.map((a) => (
-          <button
-            key={a}
-            aria-pressed={a === area}
-            onClick={() => change("", a)}
-          >
-            {a}
-          </button>
-        ))}
+    <section className="reports">
+      <div className="report-heading">
+        <h1>Reports</h1>
+        <div className="access-sections">
+          {areas.map((a) => (
+            <button
+              key={a}
+              aria-pressed={a === area}
+              onClick={() => change("", a)}
+            >
+              {a}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="report-cards">
+      <div className="report-overview">
         {entries
           .filter((e) =>
             [
@@ -367,180 +372,201 @@ export function Reports({
           .map((e) => (
             <Overview
               key={e[0]}
+              selected={id === e[0]}
               entry={e}
               org={org}
               choose={() => change(e[0])}
             />
           ))}
       </div>
-      <label>
-        Report
-        <select value={id} onChange={(e) => change(e.target.value)}>
-          {entries.map((e) => (
-            <option key={e[0]} value={e[0]}>
-              {e[1]}
-            </option>
-          ))}
-        </select>
-      </label>
-      {id === "cash" && (
-        <p>Account balances through the end date · {org.currency}</p>
-      )}
-      <div className="report-filters">
-        {[...fields.split(" "), "search"].map((k) => (
-          <label key={k}>
-            {label(k)}
-            {k === "warehouseId" ||
-            (k === "skuId" && items.length) ||
-            options[k] ? (
-              <select
-                value={f[k] ?? ""}
-                onChange={(e) => set(k, e.target.value)}
-              >
-                <option value="">
-                  {k === "status" && id === "reconciliation"
-                    ? "Awaiting match (default)"
-                    : "All"}
+      <div className="panel report-detail">
+        <div className="report-toolbar">
+          <label>
+            Report
+            <select value={id} onChange={(e) => change(e.target.value)}>
+              {entries.map((e) => (
+                <option key={e[0]} value={e[0]}>
+                  {e[1]}
                 </option>
-                {(k === "warehouseId"
-                  ? org.warehouses.map((w) => [w.id, w.name])
-                  : k === "skuId"
-                    ? items.map((s) => [s.id, s.code])
-                    : options[k].map((v) => [v, v])
-                ).map(([v, t]) => (
-                  <option key={v} value={v}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <input
-                type={k === "from" || k === "to" ? "date" : "text"}
-                value={f[k] ?? ""}
-                onChange={(e) => set(k, e.target.value)}
-                placeholder={
-                  k === "evidenceAt" ? "YYYY-MM-DDTHH:mm:ssZ" : undefined
-                }
-              />
-            )}
+              ))}
+            </select>
           </label>
-        ))}
-      </div>
-      {id === "movements" && (
-        <p>
-          Opening and closing balances include every movement for the selected
-          SKU and warehouse. Type and reference narrow the movement list.
-        </p>
-      )}
-      {missing ? (
-        <p>Choose a through date to calculate inventory at cost.</p>
-      ) : request.error ? (
-        <p role="alert">
-          {request.error.message}{" "}
-          <button onClick={() => request.refetch()}>Retry report</button>
-        </p>
-      ) : !data ? (
-        <p>Loading report…</p>
-      ) : (
-        <>
-          {data.close && (
-            <p>Signed through {data.close.through.slice(0, 10)}</p>
+          {data && !request.error && !missing && (
+            <button
+              className="secondary report-export"
+              aria-label="Export selected report"
+              onClick={download}
+            >
+              <Icon name="Issues" />
+              Export
+            </button>
           )}
-          {data.evidenceAt && <p>Evidence cutoff {data.evidenceAt}</p>}
-          {data.notices?.map((n, i) => (
-            <p key={i}>{n.message}</p>
+        </div>
+        {id === "cash" && (
+          <p>Account balances through the end date · {org.currency}</p>
+        )}
+        <div className="report-filters">
+          {[...fields.split(" "), "search"].map((k) => (
+            <label key={k}>
+              {label(k)}
+              {k === "warehouseId" ||
+              (k === "skuId" && items.length) ||
+              options[k] ? (
+                <select
+                  value={f[k] ?? ""}
+                  onChange={(e) => set(k, e.target.value)}
+                >
+                  <option value="">
+                    {k === "status" && id === "reconciliation"
+                      ? "Awaiting match (default)"
+                      : "All"}
+                  </option>
+                  {(k === "warehouseId"
+                    ? org.warehouses.map((w) => [w.id, w.name])
+                    : k === "skuId"
+                      ? items.map((s) => [s.id, s.code])
+                      : options[k].map((v) => [v, v])
+                  ).map(([v, t]) => (
+                    <option key={v} value={v}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type={k === "from" || k === "to" ? "date" : "text"}
+                  value={f[k] ?? ""}
+                  onChange={(e) => set(k, e.target.value)}
+                  placeholder={
+                    k === "evidenceAt" ? "YYYY-MM-DDTHH:mm:ssZ" : undefined
+                  }
+                />
+              )}
+            </label>
           ))}
-          {id === "first-dispatch" && !data.totals.eligible && (
-            <p>No eligible first dispatches.</p>
-          )}
-          <div className="report-cards">
-            {Object.entries(data.totals).map(([k, v]) => (
-              <button
-                key={k}
-                onClick={() => {
-                  if (id === "first-dispatch")
-                    set("cohort", k === "percentage" ? "Eligible" : label(k));
-                  if (id === "cash") set("metric", k);
-                  if (id === "outstanding")
-                    set("type", k === "payables" ? "Bill" : "Invoice");
-                  results.current?.focus();
-                }}
-              >
-                {label(k)}{" "}
-                {k === "percentage" && typeof v === "number"
-                  ? Number(v.toFixed(2)) + "%"
-                  : (v ?? "—")}
+        </div>
+        {id === "movements" && (
+          <p>
+            Opening and closing balances include every movement for the selected
+            SKU and warehouse. Type and reference narrow the movement list.
+          </p>
+        )}
+        {missing ? (
+          <p>Choose a through date to calculate inventory at cost.</p>
+        ) : request.error ? (
+          <p role="alert">
+            {request.error.message}{" "}
+            <button onClick={() => request.refetch()}>Retry report</button>
+          </p>
+        ) : !data ? (
+          <p>Loading report…</p>
+        ) : (
+          <>
+            {data.close && (
+              <p>Signed through {data.close.through.slice(0, 10)}</p>
+            )}
+            {data.evidenceAt && <p>Evidence cutoff {data.evidenceAt}</p>}
+            {data.notices?.map((n, i) => (
+              <p key={i}>{n.message}</p>
+            ))}
+            {id === "first-dispatch" && !data.totals.eligible && (
+              <p>No eligible first dispatches.</p>
+            )}
+            <div className="report-cards">
+              {Object.entries(data.totals)
+                .filter(([key]) => key !== "count")
+                .map(([k, v]) => (
+                  <button
+                    key={k}
+                    onClick={() => {
+                      if (id === "first-dispatch")
+                        set(
+                          "cohort",
+                          k === "percentage" ? "Eligible" : label(k),
+                        );
+                      if (id === "cash") set("metric", k);
+                      if (id === "outstanding")
+                        set("type", k === "payables" ? "Bill" : "Invoice");
+                      results.current?.focus();
+                    }}
+                  >
+                    {label(k)}{" "}
+                    {k === "percentage" && typeof v === "number"
+                      ? Number(v.toFixed(2)) + "%"
+                      : (v ?? "—")}
+                  </button>
+                ))}
+            </div>
+            {data.methodTotals?.map((m) => (
+              <button key={m.method} onClick={() => set("method", m.method)}>
+                {m.method} · {m.currency} · Ending stock {m.inventory} · Net
+                sales {m.netSales} · COGS {m.cogs} · Gross profit{" "}
+                {m.grossProfit}
               </button>
             ))}
-          </div>
-          {data.methodTotals?.map((m) => (
-            <button key={m.method} onClick={() => set("method", m.method)}>
-              {m.method} · {m.currency} · Ending stock {m.inventory} · Net sales{" "}
-              {m.netSales} · COGS {m.cogs} · Gross profit {m.grossProfit}
-            </button>
-          ))}
-          {chart && points.length > 0 && (
-            <figure>
-              <figcaption>
-                {id === "cash"
-                  ? "Net external cash flow by payment date"
-                  : "Closing stock by business date"}
-              </figcaption>
-              {points.map(({ date: d, value: v }) => (
-                <button
-                  className="report-point"
-                  key={d}
-                  onClick={() => set("point", d)}
-                >
-                  <span>{d}</span>
-                  <i
-                    style={{
-                      width:
-                        Math.max(1, (Math.abs(Number(v)) / max) * 45) + "%",
-                    }}
-                  />
-                  {v}
-                </button>
-              ))}
-            </figure>
-          )}
-          {id === "movements" && !f.skuId && (
-            <p>Select one SKU to see its stock trend.</p>
-          )}
-          {data.balances && id === "movements" && (
-            <>
-              <h3>Period balances in base units</h3>
-              {table(data.balances)}
-            </>
-          )}
-          {(f.cohort || f.point || f.metric) && (
-            <button
-              onClick={() =>
-                select({
-                  ...selection,
-                  filters: { ...f, cohort: "", point: "", metric: "" },
-                })
-              }
-            >
-              Clear drill-down · {f.cohort || f.point || f.metric}
-            </button>
-          )}
-          <h3 ref={results} tabIndex={-1}>
-            Source rows
-          </h3>
-          {table(data.rows, id === "position" || id === "below-minimum")}
-          {editing && (
-            <Minimum
-              key={JSON.stringify(editing.sources)}
-              row={editing}
-              org={org.id}
-              done={() => edit(null)}
-            />
-          )}
-          <button onClick={download}>Export selected report</button>
-          {downloadError && <p role="alert">{downloadError}</p>}
-        </>
-      )}
+            {chart && points.length > 0 && (
+              <figure>
+                <figcaption>
+                  {id === "cash"
+                    ? "Net external cash flow by payment date"
+                    : "Closing stock by business date"}
+                </figcaption>
+                {points.map(({ date: d, value: v }) => (
+                  <button
+                    className="report-point"
+                    key={d}
+                    onClick={() => set("point", d)}
+                  >
+                    <span>{d}</span>
+                    <i
+                      style={{
+                        width:
+                          Math.max(1, (Math.abs(Number(v)) / max) * 45) + "%",
+                      }}
+                    />
+                    {v}
+                  </button>
+                ))}
+              </figure>
+            )}
+            {id === "movements" && !f.skuId && (
+              <p>Select one SKU to see its stock trend.</p>
+            )}
+            {data.balances && id === "movements" && (
+              <>
+                <h3>Period balances in base units</h3>
+                {table(data.balances)}
+              </>
+            )}
+            {(f.cohort || f.point || f.metric) && (
+              <button
+                onClick={() =>
+                  select({
+                    ...selection,
+                    filters: { ...f, cohort: "", point: "", metric: "" },
+                  })
+                }
+              >
+                Clear drill-down · {f.cohort || f.point || f.metric}
+              </button>
+            )}
+            <h3 ref={results} tabIndex={-1}>
+              Source rows <small>{data.rows.length}</small>
+            </h3>
+            {table(data.rows, id === "position" || id === "below-minimum")}
+            {editing && (
+              <Minimum
+                key={JSON.stringify(editing.sources)}
+                row={editing}
+                org={org.id}
+                done={() => edit(null)}
+              />
+            )}
+
+            {downloadError && <p role="alert">{downloadError}</p>}
+          </>
+        )}
+      </div>
     </section>
   );
 }
