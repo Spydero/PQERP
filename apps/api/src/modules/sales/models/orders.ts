@@ -41,6 +41,7 @@ const items = {
   orderBy: { lineId: "asc" as const },
 };
 const include = {
+  source: { select: { external:true, status:true, reason:true, connection:{select:{name:true}} } },
   customer: true,
   warehouse: true,
   lines: { include: { sku: true }, orderBy: { position: "asc" } },
@@ -110,7 +111,7 @@ export async function one({ tx, orgId }: Context, id: string) {
     return {...l,billed:units(active),eligible:l.reserved-units(active.filter(d=>!d.shipmentId))};
   }), events };
 }
-export async function create(ctx: Context, input: z.infer<typeof draft>) {
+export async function create(ctx: Context, input: z.infer<typeof draft>, sourceId?:string) {
   const { tx, orgId } = ctx;
   await requireActive(ctx, [input.warehouseId]);
   const org = await tx.organization.findUniqueOrThrow({ where: { id: orgId } });
@@ -138,11 +139,15 @@ export async function create(ctx: Context, input: z.infer<typeof draft>) {
       };
     }),
   });
-  await audit(ctx, order.id, "sales.created");
+  await audit(ctx, order.id, sourceId ? "sales.imported" : "sales.created", sourceId ? { sourceId } : undefined);
   return one(ctx, order.id);
 }
 export async function lockOrder({ tx, orgId }: Context, id: string) {
   await tx.$queryRaw`SELECT id FROM "SalesOrder" WHERE id=${id} AND "orgId"=${orgId} FOR UPDATE`;
+}
+export async function checkIntake({tx, orgId}: Context, id: string) {
+  const [source] = await tx.$queryRaw<{status:string}[]>`SELECT status FROM "CommerceOrder" WHERE "orgId"=${orgId} AND "draftId"=${id} FOR SHARE`;
+  if (source && source.status !== "Imported") throw new Problem(409, "Review the source order in Commerce intake.");
 }
 async function lockLines(ctx: Context, order: Order) {
   await requireActive(ctx, [order.warehouseId]);
@@ -157,6 +162,7 @@ export async function allocate(
 ) {
   await lockOrder(ctx, id);
   const order = await one(ctx, id);
+  await checkIntake(ctx,id);
   if (confirm && order.confirmedAt) return order;
   if (order.revision !== reviewed || order.status === "Closed")
     throw new Problem(409, "Reload the order before allocating.");
@@ -254,6 +260,7 @@ export async function ship(
     return prior;
   }
   const order = await one(ctx, id);
+  await checkIntake(ctx,id);
   const pending=await tx.financeDocument.findFirst({where:{orgId,orderId:id,kind:"Invoice",postedAt:{not:null},shipmentId:null,resolvedAt:null}});
   if (!invoiceId && (order.billingRequired || pending)) throw new Problem(409,"Dispatch from the issued Finance invoice.");
   if (!order.confirmedAt) throw new Problem(409, "Confirm the order first.");

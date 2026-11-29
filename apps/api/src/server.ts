@@ -7,6 +7,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import { Prisma } from "@prisma/client";
 import { ZodError } from "zod";
+import { checkDatabase } from "./database-readiness";
 import { db, Problem } from "./http";
 import organizations from "./modules/organization/routes/organizations";
 import catalog from "./modules/catalog/routes/skus";
@@ -16,6 +17,10 @@ import returns from "./modules/returns/routes/returns";
 import sales from "./modules/sales/routes/orders";
 import purchasing from "./modules/purchasing/routes/orders";
 
+import { commerce, hooks } from "./modules/commerce/routes";
+import { startWooScanner } from "./modules/commerce/scan";
+import { startWorker } from "./modules/commerce/intake";
+
 const origin = new URL(process.env.BETTER_AUTH_URL!).origin;
 const auth = betterAuth({
   databaseHooks: { user: { create: { before: async user => !user.email.toLowerCase().endsWith("@staff.invalid") } } },
@@ -23,6 +28,13 @@ const auth = betterAuth({
   emailAndPassword: { enabled: true },
 });
 const app = express();
+let databaseReady = false;
+const unavailable = "Workspace database unavailable. Check the API database connection, apply pending migrations and verify runtime grants.";
+app.use("/api", (_req, res, next) => {
+  if (databaseReady) return next();
+  res.set("Cache-Control", "no-store").set("Retry-After", "5").status(503).json({ message: unavailable });
+});
+app.use("/api/webhooks/v1/orders", hooks);
 app.all("/api/auth/{*path}", toNodeHandler(auth));
 app.use("/api", express.json(), async (req, res, next) => {
   if (
@@ -49,7 +61,7 @@ app.use("/api/catalog", catalog);
 app.use("/api/inventory", inventory);
 app.use("/api/purchasing", purchasing);
 app.use("/api/finance",finance);
-app.use("/api/sales", sales);
+app.use("/api/sales", commerce, sales);
 app.use("/api/returns", returns);
 const errors: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof ZodError) {
@@ -82,7 +94,23 @@ const errors: ErrorRequestHandler = (err, _req, res, _next) => {
     });
 };
 app.use(errors);
+async function prepareDatabase() {
+  try {
+    await checkDatabase(db);
+  } catch (error) {
+    console.error(unavailable, error instanceof Error ? error.message : "");
+    setTimeout(prepareDatabase, 5000).unref();
+    return;
+  }
+  databaseReady = true;
+  startWorker();
+  startWooScanner();
+}
+
 const port = Number(process.env.PQERP_API_PORT ?? 4100);
-app.listen(port, "127.0.0.1", () =>
-  console.log(`PQERP API listening on port ${port}`),
-);
+void prepareDatabase().then(() => {
+  const server = app.listen(port, "127.0.0.1", () => {
+    const address = server.address();
+    console.log(`PQERP API listening on port ${typeof address === "object" && address ? address.port : port}`);
+  });
+});

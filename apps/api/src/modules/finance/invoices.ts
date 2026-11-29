@@ -2,11 +2,12 @@ import { type Context, Problem } from "../../http";
 import { date, profile, type Invoice } from "./input";
 import { amounts, dec, sum } from "./tax";
 import { conflict, unique } from "./ledger";
-import { lockOrder } from "../sales/models/orders";
+import { checkIntake, lockOrder } from "../sales/models/orders";
 
 export async function calculateInvoice(ctx: Context, input: Invoice) {
   const { tx, orgId } = ctx;
   await lockOrder(ctx, input.orderId);
+  await checkIntake(ctx,input.orderId);
   const order = await tx.salesOrder.findFirstOrThrow({
     where: { orgId, id: input.orderId },
     include: {

@@ -6,6 +6,10 @@ PQERP tracks warehouse stock, purchasing, sales, returns, billing and cash. Fina
 
 Use the [roadmap](docs/plan.md) for milestone decisions, the [development change notes](docs/change-notes.md) for pilot findings and fixes, and the [database workflow map](docs/database-workflows.md) to trace a posting from its source document to stock, cash or valuation records.
 
+M7 imports signed custom storefront, native WooCommerce and Shopify orders into Sales drafts. New connections import known SKUs for first-time buyers using the selected warehouse. Open the [verification and replay guide](docs/m7-acceptance.md), [v1 sender contract](docs/m7-webhook-v1.md) or [M8 pilot plan](docs/m8-pilot-and-release.md).
+
+Configure WooCommerce read access under the store’s **Connection settings** in Sales intake. M7 implementation is complete locally. WooCommerce passed the Fieldstone walkthrough. Shopify has simulator coverage, and live checks for Shopify and other platforms using custom webhooks remain open. [M7 scope and verification](docs/m7-acceptance.md#milestone-close). The [commerce expansion plan](docs/m7-commerce-order-intake.md#stage-1-implementation-and-audit-plan) describes optional read-only WooCommerce reconciliation, demand and payment analysis, and stock comparison.
+
 ## Screenshots
 
 The [illustrated walkthrough](screenshots/README.md) covers setup, stock, orders, staffing and Finance. For the latest milestones, open [M5 valuation and margin](screenshots/README.md#m5-valuation-and-margin) or [M6 dashboards and analysis](screenshots/README.md#m6-dashboards-and-analysis).
@@ -58,6 +62,8 @@ Apply the purchasing migration as the migration owner and the table grants below
 Open **Valuation & margin** to compare FIFO and moving average through a business date, inspect supplier cost evidence and review a valuation close. Under **Reports → Finance**, use a payment period for cash, a cutoff date for outstanding balances, or a reporting period for company-wide valuation and margin. **Cash reconciliation** shows the current matching status. **Reports → Operations** shows stock, sales fulfilment and incoming purchases. Select a summary, open its source and use **Back** to return to the report. [M4 Finance](docs/m4-finance.md) · [M5 valuation](docs/m5-inventory-valuation.md) · [M6 report definitions](docs/m6-dashboards-and-analysis.md)
 
 ## Verification
+
+On startup the API checks every mapped table and column using its configured runtime login. If a workspace returns HTTP 503 with database guidance, identify the database used by **that API process**, run pending migrations with its migration owner and apply the runtime grants below. The API retries every five seconds and starts its commerce worker after the check succeeds. The PostgreSQL suite exercises startup against an incomplete schema and recovery after repair.
 
 Run `npm run check` and `npm run build` from the repository root. For browser and database tests, use a separate PostgreSQL database. The tests create isolated organizations and inventory documents.
 
@@ -112,7 +118,7 @@ GRANT SELECT, INSERT ON TABLE public."Audit", public."StockEntry" TO pqerp_app;
 COMMIT;
 ```
 
-Point the API’s `DATABASE_URL` at the restricted login. For local setup, place the migration owner’s `DATABASE_URL` in the ignored `.local/migrate.env` file with owner-only file permissions. `npm run migrate` reads that file when present. In deployed environments, provide the owner credentials to the migration process only. Repeat the audit-permission check after changing role grants or ownership. The PostgreSQL integration test creates a temporary role to verify the audit grants and requires role-creation privileges on the isolated verification database.
+Point the API’s `DATABASE_URL` at the restricted login. For local setup, place the migration owner’s `DATABASE_URL` in the ignored `.local/migrate.env` file with owner-only file permissions. `npm run migrate` reads that file when present. In deployed environments, provide the owner credentials to the migration process only. Repeat the audit-permission check after changing role grants or ownership. The commerce worker-interruption test creates, migrates and removes its own temporary database and needs CREATEDB on the isolated verification login. The PostgreSQL integration test creates a temporary role to verify the audit grants and requires role-creation privileges on the isolated verification database.
 
 ### Finance runtime grants
 
@@ -138,3 +144,17 @@ After applying the M6 migration, grant the application login access to the wareh
 ```sql
 GRANT SELECT, INSERT, UPDATE, DELETE ON "StockMinimum" TO pqerp_app;
 ```
+
+### Commerce runtime grants
+
+Apply after migration `202611300001_commerce_comparison` as the migration owner.
+
+```sql
+GRANT SELECT, INSERT, UPDATE ON "CommerceConnection", "CommerceMapping", "CommerceOrder" TO pqerp_app;
+GRANT SELECT, INSERT, UPDATE ON "CommerceScan" TO pqerp_app;
+GRANT SELECT, INSERT ON "CommerceObservation", "CommerceEvent" TO pqerp_app;
+```
+
+## License
+
+PQERP is licensed under the [MIT License](LICENSE). Third-party dependencies retain their respective licenses.

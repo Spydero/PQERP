@@ -411,3 +411,32 @@ A ₹200 collection against a ₹525 invoice leaves ₹325 receivable. Selecting
 ![Zero-flow transfer point with both cash entries](69-cash-transfer-drilldown.png)
 ![Cash transactions awaiting reconciliation](70-cash-reconciliation.png)
 ![December valuation and margin by method](71-period-margin.png)
+
+## M7 commerce intake
+
+The independent WooCommerce storefront and merchant both saw two mugs at ₹175 each. The PQERP operator reviewed an earlier order, recorded its disposition, corrected a SKU mapping and followed the replay to the native Sales draft. The Shopify recovery screen uses a simulated Admin API. [Case-by-case evidence](../docs/m7-acceptance.md)
+
+![WooCommerce customer order detail](72-woo-account.png)
+![WooCommerce admin line and total](73-woo-admin.png)
+![Earlier order and reconciliation disposition](74-earlier-review.png)
+![Mapping replay and linked draft](75-intake-replay.png)
+![Simulated Shopify checkpoint and delayed delivery](76-shopify-recovery.png)
+
+### Retrying the Sales order list
+
+When an order-list request fails, choose **Retry sales orders** in the affected panel. The Customers list remains available. [Verification](../docs/m7-acceptance.md#sales-workspace-repair--29-november-2026)
+
+![Sales orders panel with its retry action](77-sales-retry.png)
+
+### Connecting WooCommerce directly
+
+Create a WooCommerce connection in PQERP and copy its URL and one-time signing credential. In WooCommerce open **Settings → Advanced → Webhooks → Add webhook**. Enter those values in **Delivery URL** and **Secret**. The screenshots use a disposable connection with its credential hidden and the shop’s unsaved form. [Intake and recovery](../docs/m7-acceptance.md#operator-procedure)
+
+![PQERP WooCommerce connection setup](78-woo-direct-setup.png)
+![WooCommerce Add webhook form](79-woo-add-webhook.png)
+
+For the read-only comparison workflow, expand **Compare WooCommerce orders** on the existing WooCommerce connection. The Operations and Finance reports provide the demand, payment and stock views. [Setup and interpretation](../docs/m7-commerce-order-intake.md#using-woocommerce-comparisons)
+
+![Commerce payment report showing 450 INR ordered and zero collected for a paid store order](80-commerce-payments.png)
+
+For the updated WooCommerce read-access form, open Connection settings in Sales intake. A configured connection shows its store URL and stock coverage. Choose Replace credentials to open the key fields. Omit credentials from captures. [Setup guide](../docs/m7-commerce-order-intake.md#using-woocommerce-comparisons)

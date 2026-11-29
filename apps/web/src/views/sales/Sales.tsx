@@ -1,9 +1,11 @@
+import { Intake } from "./Intake";
 import { useState } from "react";
 import { fields, useRead, useWrite, type Org, type Sku } from "../../lib/api";
 import { OrderSku } from "../catalog/OrderSku";
 
 type Line = {
   id: string;
+  externalLineId?:string;
   position: number;
   sku: { code: string };
   unit: string;
@@ -16,8 +18,10 @@ type Line = {
   cancelled: number;
   outstanding: number;
 };
+type EventLine = { lineId?: string; quantity?: number; reason?: string; reserved?: number };
 type Order = {
   id: string;
+  source?: { external:string;status:string;reason:string;connection:{name:string} };
   reference: string;
   customer: { name: string };
   warehouse: { name: string };
@@ -41,7 +45,7 @@ type Order = {
     action: string;
     at: string;
     actor: { name: string };
-    changes: { reason?: string } | { reason?: string }[] | null;
+    changes: { reason?: string; lines?: EventLine[]; shipmentId?: string } | EventLine[] | null;
   }[];
 };
 const path = "sales/orders";
@@ -49,9 +53,10 @@ const path = "sales/orders";
 export function Sales({
   org,
   items,
-  open,
+  open, admin, edit,
 }: {
   org: Org;
+  admin:boolean; edit:boolean;
   items: Sku[];
   open: (id: string) => void;
 }) {
@@ -71,12 +76,14 @@ export function Sales({
         <h1>
           {mode === "list"
             ? "Sales"
-            : mode === "customer"
+            : mode === "intake" ? "Order intake" : mode === "customer"
               ? "New customer"
               : "New sales order"}
         </h1>
+        {mode === "intake" && <button className="secondary" onClick={() => setMode("list")}>Back to Sales</button>}
         {mode === "list" && (
           <div className="actions">
+            <button className="secondary" onClick={() => setMode("intake")}>Commerce intake</button>
             <button className="secondary" onClick={() => setMode("customer")}>
               Add customer
             </button>
@@ -92,15 +99,21 @@ export function Sales({
           </div>
         )}
       </div>
+      {mode==="intake" && <Intake org={org} items={items} customers={customers.data??[]} admin={admin} edit={edit} open={open}/>}
       {mode === "list" && (
         <>
           <section className="panel">
             <h2>Sales orders</h2>
+            {orders.isPending && <p>Loading sales orders…</p>}
+            {orders.error && <div role="alert">
+              <p>Couldn’t load sales orders. {orders.error.message}</p>
+              <button className="secondary" disabled={orders.isFetching} onClick={() => orders.refetch()}>Retry sales orders</button>
+            </div>}
             {orders.data?.length === 0 && <p>No sales orders yet.</p>}
             {orders.data?.map((o) => (
               <div key={o.id} className="row document-row">
                 <button className="link" onClick={() => open(o.id)}>
-                  {o.reference}
+                  {o.source ? o.source.connection.name+" · "+o.source.external : o.reference}
                 </button>
                 <span>{o.customer.name}</span>
                 <span>{o.status}</span>
@@ -109,6 +122,11 @@ export function Sales({
           </section>
           <section className="panel">
             <h2>Customers</h2>
+            {customers.isPending && <p>Loading customers…</p>}
+            {customers.error && <div role="alert">
+              <p>Couldn’t load customers. {customers.error.message}</p>
+              <button className="secondary" disabled={customers.isFetching} onClick={() => customers.refetch()}>Retry customers</button>
+            </div>}
             {customers.data?.length === 0 && (
               <p>Add a customer to start a sales order.</p>
             )}
@@ -255,10 +273,10 @@ export function Sales({
           </form>
         </section>
       )}
-      {(orders.error || customers.error || add.error || create.error) && (
+      {(add.error || create.error) && (
         <p role="alert">
           {
-            (orders.error || customers.error || add.error || create.error)
+            (add.error || create.error)
               ?.message
           }
         </p>
@@ -282,7 +300,8 @@ export function SaleDetail({
   const query = useRead<Order>(base, org.id);
   const [mode, setMode] = useState("");
   const [requestId, setRequest] = useState("");
-  const write = useWrite(org.id, () => setMode(""));
+  const [allocation, setAllocation] = useState<{revision: number; message: string} | null>(null);
+  const write = useWrite<Order>(org.id, () => setMode(""));
   const prepare=useWrite<{id:string}>(org.id,d=>openInvoice(d.id));
   const o = query.data;
   if (!o) return <p>{query.error?.message || "Loading sales order…"}</p>;
@@ -293,9 +312,12 @@ export function SaleDetail({
   const rows = o.lines.filter((l) => (ship ? l.reserved : l.outstanding) > 0);
   return (
     <>
-      <div className="heading">
-        <h1>Sales order {o.reference}</h1>
-        <span className="status">{o.status}</span>
+      <div className="sales-order-header">
+        <div className="heading">
+          <h1>Sales order {o.source ? `#${o.source.external.replace(/^#/, "")}` : o.reference}</h1>
+          <span className="status">{o.status}</span>
+        </div>
+        {o.source && <p>{o.source.connection.name} · {o.source.status} {o.source.reason}</p>}
       </div>
       <section className="panel">
         <div className="heading">
@@ -326,7 +348,7 @@ export function SaleDetail({
               {o.lines.map((l) => (
                 <tr key={l.id}>
                   {[
-                    l.sku.code,
+                    l.sku.code+(l.externalLineId?" · "+l.externalLineId:""),
                     l.price,
                     l.ordered,
                     l.reserved,
@@ -362,14 +384,25 @@ export function SaleDetail({
               o.lines.some((l) => l.awaiting) && (
                 <button
                   disabled={write.isPending}
-                  onClick={() =>
+                  onClick={() => {
+                    setAllocation(null);
                     write.mutate({
                       path: base + "/allocate",
                       body: { revision: o.revision },
-                    })
-                  }
+                    }, { onSuccess: result => {
+                      const changes = result.lines.flatMap(line => {
+                        const previous = o.lines.find(item => item.id === line.id);
+                        const added = line.reserved - (previous?.reserved ?? 0);
+                        return added > 0 ? [`${line.sku.code} × ${added}`] : [];
+                      });
+                      const message = changes.length
+                        ? `Reserved at ${o.warehouse.name}: ${changes.join(", ")}.`
+                        : `No stock available at ${o.warehouse.name} for the items awaiting stock.`;
+                      setAllocation({revision: result.revision, message});
+                    } });
+                  }}
                 >
-                  Allocate available stock
+                  {write.isPending && write.variables?.path === base + "/allocate" ? "Checking stock…" : "Allocate available stock"}
                 </button>
               )}
             {o.lines.some((l) => l.reserved) && (
@@ -389,6 +422,7 @@ export function SaleDetail({
             )}
           </div>
         )}
+        <div role="status" className="allocation-feedback">{!mode && allocation?.revision === o.revision && allocation.message}</div>
       </section>
       {mode && (
         <section className="panel document-form">
@@ -499,19 +533,39 @@ export function SaleDetail({
       )}
       <section className="panel">
         <h2>Order history</h2>
-        {o.events.map((e) => (
-          <div key={e.id} className="row">
-            <strong>
-              {e.action.replace("sales.", "Order ").replace("return.", "Return ")} {Array.isArray(e.changes) ? e.changes[0]?.reason : e.changes?.reason}
-            </strong>
-            <span>{e.actor.name}</span>
-            <time>
-              {new Date(e.at).toLocaleString(undefined, {
-                timeZone: org.timezone,
+        {o.source && <details className="sales-order-reference"><summary>PQERP order reference</summary><p>{o.reference}</p></details>}
+        <ol className="sales-history">
+          {o.events.map(event => {
+            const changes = event.changes;
+            const entries = Array.isArray(changes) ? changes : changes?.lines ?? [];
+            const reason = Array.isArray(changes) ? undefined : changes?.reason;
+            const shipment = !Array.isArray(changes) && changes?.shipmentId
+              ? o.shipments.find(item => item.id === changes.shipmentId) : undefined;
+            const title = event.action === "sales.cancelled" ? "Quantities cancelled"
+              : event.action.replace("sales.", "Order ").replace("return.", "Return ");
+            return <li key={event.id}>
+              <strong>{title}</strong>
+              <div className="sales-history-meta">{event.actor.name} · <time dateTime={event.at}>
+                {new Date(event.at).toLocaleString(undefined, { timeZone: org.timezone, timeZoneName: "short" })}
+              </time></div>
+              {event.action === "sales.confirmed" && Array.isArray(changes) && !entries.length &&
+                <div>No stock reserved at confirmation.</div>}
+              {shipment && <div>Shipment {shipment.reference}</div>}
+              {entries.map((entry, index) => {
+                const line = o.lines.find(item => item.id === entry.lineId);
+                return <div key={index}>
+                  {typeof entry.quantity === "number" && <>
+                    {line ? `Line ${line.position} · ${line.sku.code}` : "Quantity"} × {entry.quantity}
+                    {["sales.confirmed", "sales.allocated"].includes(event.action) && " reserved"}
+                  </>}
+                  {typeof entry.reserved === "number" && <> · {entry.reserved} reserved again</>}
+                  {entry.reason && <div>Reason: {entry.reason}</div>}
+                </div>;
               })}
-            </time>
-          </div>
-        ))}
+              {reason && <div>Reason: {reason}</div>}
+            </li>;
+          })}
+        </ol>
       </section>
     </>
   );

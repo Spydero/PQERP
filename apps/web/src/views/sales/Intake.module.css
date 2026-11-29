@@ -1,0 +1,72 @@
+.intake {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.intake > :global(.heading), .intake h3, .intake p { margin: 0; }
+.intake :global(.heading) p, .endpoint p, .meta { color: var(--muted); }
+.intake :global(.heading) p { margin-top: 4px; }
+.intake details {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 16px;
+}
+.intake details[open] { padding-bottom: 16px; }
+.intake summary {
+  width: 100%;
+  justify-content: space-between;
+  padding-block: 12px;
+  color: var(--ink);
+}
+.intake summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  margin: -3px 4px 0 12px;
+}
+.intake details[open] > summary::after { transform: rotate(225deg); }
+.connection { display: grid; gap: 8px; }
+.meta, .credential { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+.meta { font-size: 13px; }
+.meta strong { color: var(--ink); }
+.credential code { overflow-wrap: anywhere; }
+.endpoint { display: grid; gap: 10px; padding: 16px; background: #f4f8f7; border-radius: 10px; }
+.endpoint p { max-width: 80ch; font-size: 14px; }
+.copyRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+.mappingForm { grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); max-width: none; align-items: end; }
+.mappings { margin-bottom: 12px; table-layout: fixed; overflow-wrap: anywhere; }
+.mappings td, .mappings th { padding: 9px 6px; }
+.intake article { display: grid; gap: 12px; min-width: 0; }
+.intake article > button { justify-self: start; }
+@media (max-width: 600px) {
+  .copyRow, .mappingForm { grid-template-columns: minmax(0, 1fr); }
+  .copyRow button { justify-self: start; }
+}
+
+.readAccess {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  display: grid;
+  gap: 12px;
+}
+.readAccess > strong { color: var(--ink); }
+.readAccess > button { justify-self: start; }
+.readSummary {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 16px;
+  font-size: 14px;
+}
+.readSummary dt { color: var(--muted); }
+.readSummary dd { margin: 0; overflow-wrap: anywhere; }
+
+.received { max-width: 44rem; table-layout: fixed; overflow-wrap: anywhere; }
+.received th:first-child { width: 38%; }
+.received .orderReason { margin-top: 4px; color: var(--muted); }

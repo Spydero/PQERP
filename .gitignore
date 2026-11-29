@@ -14,3 +14,6 @@ __pycache__/
 .DS_Store
 .env.*
 !.env.example
+
+# Standalone merchant test installation stays on this machine.
+/commerce-store/

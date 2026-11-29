@@ -268,3 +268,23 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; min-width
   .report-metric {padding:12px}
   .report-toolbar select {font-size:17px}
 }
+
+.sales-order-header { margin-bottom: 18px; }
+.sales-order-header .heading { justify-content: flex-start; margin-bottom: 0; }
+.sales-order-header h1, .sales-order-reference p { overflow-wrap: anywhere; }
+.sales-order-header p { margin: 6px 0 0; color: #496269; }
+.sales-order-reference { margin-block: 12px; }
+.sales-order-reference summary { cursor: pointer; }
+.allocation-feedback:not(:empty) {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-inline-start: 3px solid #438575;
+  background: #f1f7f5;
+  color: #234b44;
+  overflow-wrap: anywhere;
+}
+
+.sales-history { list-style: none; padding: 0; margin: 0; }
+.sales-history li { display: grid; gap: 4px; padding: 12px 0; overflow-wrap: anywhere; }
+.sales-history li + li { border-top: 1px solid var(--line); }
+.sales-history-meta { color: var(--muted); font-size: .875rem; }

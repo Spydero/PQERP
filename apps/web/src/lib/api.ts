@@ -109,11 +109,12 @@ export async function api<T>(
   }
   return response.json();
 }
-export function useRead<T>(path: string, org = "", enabled = true) {
+export function useRead<T>(path: string, org = "", enabled = true, refetchInterval: number | false = false) {
   return useQuery({
     queryKey: [org, path],
     queryFn: () => api<T>(path, org),
     enabled,
+    refetchInterval,
     retry: false,
   });
 }

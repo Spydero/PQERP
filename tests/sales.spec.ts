@@ -47,7 +47,7 @@ test("reserve five mugs, ship three, trace the issue and cancel two", async ({
           kind: "OPENING",
           unitCost: "125",
           effective: "2020-04-01",
-          quantity: 7,
+          quantity: 4,
           requestId: randomUUID(),
           reason: "Approved opening count",
         },
@@ -71,6 +71,18 @@ test("reserve five mugs, ship three, trace the issue and cancel two", async ({
   await button("Save order draft").click();
   await button("Confirm sales order").click();
   await expect(page.locator(".status")).toHaveText("Confirmed");
+  await button("Allocate available stock").click();
+  await expect(page.getByText("No stock available at Main for the items awaiting stock.")).toBeVisible();
+  expect((await api.post("/api/inventory/entries", {
+    headers,
+    data: {
+      warehouseId, skuId: sku.id, kind: "ADJUSTMENT", quantity: 3,
+      effective: "2020-04-02", reason: "Additional test stock", requestId: randomUUID(),
+    },
+  })).ok()).toBe(true);
+  await button("Allocate available stock").click();
+  await expect(page.getByText("Reserved at Main: MUG-BLUE × 1.")).toBeVisible();
+  await expect(button("Allocate available stock")).toHaveCount(0);
   await button("Ship items").click();
   await page.getByLabel("Shipment reference").fill("SHIP-001");
   await page.getByLabel(/Line 1 · MUG-BLUE/).fill("3");
@@ -87,9 +99,18 @@ test("reserve five mugs, ship three, trace the issue and cancel two", async ({
   await page
     .getByLabel("Reason for cancellation")
     .fill("Customer reduced order");
-  await page.getByLabel(/Line 1 · MUG-BLUE/).fill("2");
+  await page.getByLabel(/Line 1 · MUG-BLUE/).fill("1");
+  await button("Confirm cancellation").click();
+  const firstCancellation = page.getByRole("listitem").filter({hasText:"Reason: Customer reduced order"});
+  await expect(firstCancellation).toContainText("Line 1 · MUG-BLUE × 1");
+  await expect(page.locator(".status")).toHaveText("Partially shipped");
+  await button("Cancel quantities").click();
+  await page.getByLabel("Reason for cancellation").fill("Remaining unit declined");
+  await page.getByLabel(/Line 1 · MUG-BLUE/).fill("1");
   await button("Confirm cancellation").click();
   await expect(page.locator(".status")).toHaveText("Closed");
+  await expect(firstCancellation).toBeVisible();
+  await expect(page.getByRole("listitem").filter({hasText:"Remaining unit declined"})).toContainText("Line 1 · MUG-BLUE × 1");
   await button("View issue · line 1").click();
   await button("Authorize return").click();
   await page.getByLabel("Reason for return").fill("Customer returned one mug");
@@ -115,4 +136,26 @@ test("reserve five mugs, ship three, trace the issue and cancel two", async ({
   await expect(page.locator(".balance")).toContainText(
     "Reserved 0 · Available 5",
   );
+});
+
+test("a failed Sales order list identifies the failed panel and retries with existing customers intact", async ({page}, info) => {
+  const api = page.request;
+  expect((await api.post("/api/auth/sign-up/email", {data:{name:"Sales reviewer",email:randomUUID()+"@example.test",password:randomUUID()}})).ok()).toBeTruthy();
+  const org = await (await api.post("/api/organizations",{data:{name:"Sales recovery",warehouse:"Main",currency:"INR",timezone:"UTC"}})).json();
+  const headers={"X-Organization":org.id};
+  const customer=await (await api.post("/api/sales/customers",{headers,data:{name:"Existing buyer"}})).json();
+  const sku=await (await api.post("/api/catalog/skus",{headers,data:{code:"MUG",name:"Mug"}})).json();
+  const [{organization}]=await (await api.get("/api/organizations")).json();
+  expect((await api.post("/api/sales/orders",{headers,data:{reference:"SO-existing",customerId:customer.id,warehouseId:organization.warehouses[0].id,lines:[{skuId:sku.id,ordered:2,price:"175"}]}})).ok()).toBeTruthy();
+  await page.route("**/api/sales/orders", route=>route.fulfill({status:500,json:{message:"Request failed."}}),{times:1});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Sales",exact:true}).click();
+  await expect(page.getByRole("alert").filter({hasText:"Couldn’t load sales orders."})).toContainText("Couldn’t load sales orders.");
+  await expect(page.getByText("Existing buyer",{exact:true})).toBeVisible();
+  await page.getByRole("alert").filter({hasText:"Couldn’t load sales orders."}).locator("..").screenshot({
+    path: process.env.PQERP_WALKTHROUGH === "1" ? "screenshots/77-sales-retry.png" : info.outputPath("77-sales-retry.png"),
+  });
+  await page.getByRole("button",{name:"Retry sales orders"}).click();
+  await expect(page.getByRole("button",{name:"SO-existing"})).toBeVisible();
+  await expect(page.getByRole("alert").filter({hasText:"Couldn’t load sales orders."})).toHaveCount(0);
 });

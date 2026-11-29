@@ -63,6 +63,7 @@ enum Role {
   Operator
 }
 model Organization {
+  connections CommerceConnection[]
   valuationCloses ValuationClose[]
   accessRoles AccessRole[]
   allowSoleOwner Boolean @default(true)
@@ -93,6 +94,7 @@ model Member {
   @@id([orgId,userId])
 }
 model Warehouse {
+  commerceConnections CommerceConnection[]
   minima StockMinimum[]
   salesOrders SalesOrder[]
   orders PurchaseOrder[]
@@ -385,6 +387,7 @@ model Customer {
   @@unique([orgId,name])
 }
 model SalesOrder {
+  source CommerceOrder?
   financialDocuments FinanceDocument[]
   priceBasis String?
   billingRequired Boolean @default(false)
@@ -404,6 +407,7 @@ model SalesOrder {
   @@unique([orgId,reference])
 }
 model SalesLine {
+  externalLineId String?
   id String @id @default(cuid())
   orgId String
   orderId String
@@ -628,4 +632,87 @@ model StockMinimum {
   sku Sku @relation(fields:[orgId,skuId],references:[orgId,id])
   warehouse Warehouse @relation(fields:[orgId,warehouseId],references:[orgId,id])
   @@id([orgId,warehouseId,skuId])
+}
+
+model CommerceConnection {
+  wooReadAccess String?
+  scans CommerceScan[]
+  defaultWarehouseId String?
+  defaultWarehouse Warehouse? @relation(fields:[orgId,defaultWarehouseId],references:[orgId,id],onDelete:Restrict,onUpdate:NoAction)
+  id String @id @default(uuid())
+  orgId String
+  organization Organization @relation(fields:[orgId],references:[id])
+  name String
+  kind String
+  shop String? @unique
+  enabled Boolean @default(true)
+  cutover DateTime
+  nonce String @default(uuid())
+  actorId String
+  checkpoint DateTime?
+  windowEnd DateTime?
+  cursor String?
+  mappings CommerceMapping[]
+  orders CommerceOrder[]
+  @@unique([orgId,id])
+}
+model CommerceMapping {
+  connectionId String
+  connection CommerceConnection @relation(fields:[connectionId],references:[id])
+  kind String
+  external String
+  target String
+  @@id([connectionId,kind,external])
+}
+model CommerceOrder {
+  id String @id @default(uuid())
+  orgId String
+  connectionId String
+  connection CommerceConnection @relation(fields:[orgId,connectionId],references:[orgId,id])
+  external String
+  created String?
+  snapshot Json?
+  status String @default("Pending")
+  reason String @default("")
+  conflict Boolean @default(false)
+  draftId String?
+  draft SalesOrder? @relation(fields:[orgId,draftId],references:[orgId,id],onUpdate:NoAction,onDelete:Restrict)
+  events CommerceEvent[]
+  retryAt DateTime @default(now())
+  @@unique([orgId,draftId])
+  @@unique([connectionId,external])
+  @@index([status,retryAt])
+}
+model CommerceEvent {
+  id String @id @default(uuid())
+  orderId String
+  order CommerceOrder @relation(fields:[orderId],references:[id])
+  action String
+  detail String
+  at DateTime @default(now())
+  @@index([orderId,at])
+}
+
+model CommerceScan {
+  id String @id @default(uuid())
+  connectionId String
+  connection CommerceConnection @relation(fields:[connectionId],references:[id])
+  started DateTime @default(now())
+  finished DateTime?
+  phase String @default("orders")
+  page Int @default(1)
+  variationParents Int[] @default([])
+  failure String?
+  due DateTime @default(now())
+  observations CommerceObservation[]
+  @@index([connectionId,started])
+}
+model CommerceObservation {
+  scanId String
+  scan CommerceScan @relation(fields:[scanId],references:[id],onDelete:Cascade)
+  kind String
+  external String
+  observed DateTime @default(now())
+  facts Json
+  @@id([scanId,kind,external])
 }

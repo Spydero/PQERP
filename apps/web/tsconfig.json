@@ -34,7 +34,9 @@
     ".next-verify-4120/types/**/*.ts",
     ".next-verify-4120/dev/types/**/*.ts",
     ".next-verify-4184/types/**/*.ts",
-    ".next-verify-4184/dev/types/**/*.ts"
+    ".next-verify-4184/dev/types/**/*.ts",
+    ".next-verify-4173/types/**/*.ts",
+    ".next-verify-4173/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"
