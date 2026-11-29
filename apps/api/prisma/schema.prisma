@@ -94,6 +94,7 @@ model Member {
   @@id([orgId,userId])
 }
 model Warehouse {
+  commerceConnections CommerceConnection[]
   minima StockMinimum[]
   salesOrders SalesOrder[]
   orders PurchaseOrder[]
@@ -634,6 +635,8 @@ model StockMinimum {
 }
 
 model CommerceConnection {
+  defaultWarehouseId String?
+  defaultWarehouse Warehouse? @relation(fields:[orgId,defaultWarehouseId],references:[orgId,id],onDelete:Restrict,onUpdate:NoAction)
   id String @id @default(uuid())
   orgId String
   organization Organization @relation(fields:[orgId],references:[id])

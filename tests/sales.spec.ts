@@ -47,7 +47,7 @@ test("reserve five mugs, ship three, trace the issue and cancel two", async ({
           kind: "OPENING",
           unitCost: "125",
           effective: "2020-04-01",
-          quantity: 7,
+          quantity: 4,
           requestId: randomUUID(),
           reason: "Approved opening count",
         },
@@ -71,6 +71,18 @@ test("reserve five mugs, ship three, trace the issue and cancel two", async ({
   await button("Save order draft").click();
   await button("Confirm sales order").click();
   await expect(page.locator(".status")).toHaveText("Confirmed");
+  await button("Allocate available stock").click();
+  await expect(page.getByText("No stock available at Main for the items awaiting stock.")).toBeVisible();
+  expect((await api.post("/api/inventory/entries", {
+    headers,
+    data: {
+      warehouseId, skuId: sku.id, kind: "ADJUSTMENT", quantity: 3,
+      effective: "2020-04-02", reason: "Additional test stock", requestId: randomUUID(),
+    },
+  })).ok()).toBe(true);
+  await button("Allocate available stock").click();
+  await expect(page.getByText("Reserved at Main: MUG-BLUE × 1.")).toBeVisible();
+  await expect(button("Allocate available stock")).toHaveCount(0);
   await button("Ship items").click();
   await page.getByLabel("Shipment reference").fill("SHIP-001");
   await page.getByLabel(/Line 1 · MUG-BLUE/).fill("3");
@@ -87,9 +99,18 @@ test("reserve five mugs, ship three, trace the issue and cancel two", async ({
   await page
     .getByLabel("Reason for cancellation")
     .fill("Customer reduced order");
-  await page.getByLabel(/Line 1 · MUG-BLUE/).fill("2");
+  await page.getByLabel(/Line 1 · MUG-BLUE/).fill("1");
+  await button("Confirm cancellation").click();
+  const firstCancellation = page.getByRole("listitem").filter({hasText:"Reason: Customer reduced order"});
+  await expect(firstCancellation).toContainText("Line 1 · MUG-BLUE × 1");
+  await expect(page.locator(".status")).toHaveText("Partially shipped");
+  await button("Cancel quantities").click();
+  await page.getByLabel("Reason for cancellation").fill("Remaining unit declined");
+  await page.getByLabel(/Line 1 · MUG-BLUE/).fill("1");
   await button("Confirm cancellation").click();
   await expect(page.locator(".status")).toHaveText("Closed");
+  await expect(firstCancellation).toBeVisible();
+  await expect(page.getByRole("listitem").filter({hasText:"Remaining unit declined"})).toContainText("Line 1 · MUG-BLUE × 1");
   await button("View issue · line 1").click();
   await button("Authorize return").click();
   await page.getByLabel("Reason for return").fill("Customer returned one mug");

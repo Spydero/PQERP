@@ -1,6 +1,6 @@
 # M8 · Pilot and release
 
-**Status.** Planned. Enter rehearsal with a named merchant and the tested [M7 handoff](m7-acceptance.md). Shopify is the first pilot connection. M8 verifies the whole inventory-to-cash workflow under the merchant's operating conditions.
+**Status.** Planned. Enter rehearsal with a named merchant and the tested [M7 handoff](m7-acceptance.md). Shopify is the planned first pilot connection. Its live development-store verification is deferred and remains open for the handoff. M8 verifies the whole inventory-to-cash workflow under the merchant's operating conditions.
 
 ## Pilot decisions before rehearsal
 

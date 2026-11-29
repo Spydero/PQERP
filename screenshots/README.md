@@ -427,3 +427,10 @@ The independent WooCommerce storefront and merchant both saw two mugs at ₹175 
 When an order-list request fails, choose **Retry sales orders** in the affected panel. The Customers list remains available. [Verification](../docs/m7-acceptance.md#sales-workspace-repair--29-november-2026)
 
 ![Sales orders panel with its retry action](77-sales-retry.png)
+
+### Connecting WooCommerce directly
+
+Create a WooCommerce connection in PQERP and copy its URL and one-time signing credential. In WooCommerce open **Settings → Advanced → Webhooks → Add webhook**. Enter those values in **Delivery URL** and **Secret**. The screenshots use a disposable connection with its credential hidden and the shop’s unsaved form. [Intake and recovery](../docs/m7-acceptance.md#operator-procedure)
+
+![PQERP WooCommerce connection setup](78-woo-direct-setup.png)
+![WooCommerce Add webhook form](79-woo-add-webhook.png)

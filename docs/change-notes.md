@@ -112,3 +112,63 @@ Verified implementation `9d95457818abc4b19fc81d0d7e5204d9819beab2` on isolated P
 ## Sales workspace schema repair · 29 November 2026
 
 Applied missing migrations to three local workspace databases after reproducing a missing commerce table on Sales. The API checks its actual runtime database on startup and retries while migrations or read grants are missing. Sales identifies a failed list in its own panel and lets the operator retry it. Verified existing documents and report queries in the affected organisation. All 69 API, 14 PostgreSQL and 22 Chromium tests passed, along with both TypeScript checks and the production build. Production rollout and Shopify development-store verification remain open. [M7 acceptance and repair evidence](m7-acceptance.md#sales-workspace-repair--29-november-2026)
+
+## Direct WooCommerce webhook setup · 29 November 2026
+
+Added a native WooCommerce connection so a merchant can copy the ERP delivery URL and signing secret straight into the shop’s webhook form. The receiver handles the activation ping, verifies the WooCommerce signature and submits the order to shared Sales intake. Existing Custom adapters remain supported. Native missed-order recovery accepts the WooCommerce REST API v3 order object. Tested implementation `e64956e` with 70 API, 14 PostgreSQL, 23 Chromium and two standalone adapter tests, both TypeScript checks and the production build. An installed WordPress/WooCommerce transport check received HTTP 200 for the ping and HTTP 202 for a signed order. The merchant will save and test their own direct subscription. Provider-backed Shopify and M8 pilot acceptance remain open. [M7 evidence](m7-acceptance.md#direct-woocommerce-setup--29-november-2026)
+
+## Incoming order setup screen · 29 November 2026
+
+Clarified that the store sends orders to the PQERP receiving URL. Added sender-specific instructions, grouped connection settings and mappings, separated action buttons and displayed mapped record names. Successful setup collapses the creation form to reveal the connection. Updated the [redacted walkthrough](../screenshots/78-woo-direct-setup.png). The two commerce browser cases cover the mapping name, setup, replay, mobile panel width and button spacing. Both TypeScript checks and the production build were run. [M7 acceptance](m7-acceptance.md)
+
+## Mapping selection and replay feedback · 29 November 2026
+
+The intake mapping form previously selected the first available record when switching types. On Fieldstone order 37 this saved BAG for the store reference MUG. The form now suggests a unique exact name or SKU match, clears the previous choice when the reference or type changes, and otherwise requires an explicit target. The selected connection refreshes while processing is pending so an operator can see the outcome after replay. Corrected the local test connection and verified its linked draft contains three mugs, zero reserved and zero shipped. Browser regression covers unmatched references, an exact SKU match and the linked draft appearing without a manual refresh. [M7 acceptance](m7-acceptance.md)
+
+## Automatic first order · 29 November 2026
+
+Removed routine customer, warehouse and SKU mapping from new store setup. The default cutover is server time at connection. Confirm the warehouse once. Explicit mappings take priority, unknown items enter review and a correcting mapping triggers retry. The queue refreshes while open. Verified first checkout from an independent disposable WooCommerce store, automatic customer creation, draft contents, duplicates, guest handling and correction of a held SKU. All 70 API, 14 PostgreSQL, 23 Chromium and two adapter tests passed, as did both TypeScript checks and the production build. Shopify development-store verification remains pending. [M7 evidence](m7-acceptance.md#first-checkout-from-scratch--29-november-2026)
+
+### 2026-11-30 — Order intake copy feedback
+
+Copy URL and Copy credential now show “Copied” on the selected button for 2.5 seconds after a successful clipboard write. A failed write displays manual-copy instructions beside that button. Both TypeScript checks passed. The targeted Chromium connection-setup test passed with an isolated clipboard, checking the two values, confirmation, reset and failure feedback. The full regression suite was not rerun for this UI change. [M7 acceptance](m7-acceptance.md)
+
+### 2026-11-30 — Sales allocation feedback
+
+A confirmed order with waiting demand gave no visible result when its warehouse had no available units. The Sales detail now reports the checked warehouse or the quantities newly reserved per SKU. Verified order 41 through read-only Sales and Inventory requests. Both TypeScript checks and both Sales browser tests passed. The browser workflow covered zero available, replenishment, allocation and subsequent shipment in a separate organisation. The full suite was not rerun. [Sales workflow](m3-purchasing-and-sales.md)
+
+### 2026-11-30 — Sales order detail layout
+
+Imported orders show the store order number in the heading, with the store name below and the internal reference available under Order history. Allocation results have spacing and a shaded background below the actions. Both TypeScript checks and four Sales and commerce browser tests passed, including the imported heading at desktop and phone widths. The full suite was not rerun. [M7 handoff](m7-acceptance.md)
+
+### 2026-11-30 — Sales order audit details
+
+Sales order history now displays the recorded quantity and SKU per affected line, alongside the reason, actor and timestamp. Earlier cancellation events use the same stored evidence. The Fieldstone read-only check confirmed two distinct cancellation quantities. Both TypeScript checks and all four Sales and commerce browser tests passed, including two partial cancellations with separate reasons. Full regression was not rerun. [M3 Sales workflow](m3-purchasing-and-sales.md)
+
+### 2026-11-30 — Full regression after manual Sales testing
+
+Verified the local Sales and commerce UI changes against a fresh API, production web build and verification database. All 109 automated tests passed across HTTP API, PostgreSQL, Chromium and adapter suites. Both TypeScript checks passed. Live Shopify and M8 remain open. [Test environment and acceptance record](m7-acceptance.md#sales-and-intake-ui-regression--30-november-2026)
+
+### 2026-11-30 — Commerce scope and handoff review
+
+Delivered inbound contract v1, Shopify adapter with simulated provider coverage, native WooCommerce intake, and an independent adapter and standalone test shop. The shared worker applies cutover, creates Sales drafts, records exceptions and supports replay and recovery. Follow-up fixes covered workspace readiness, first-order matching, copy confirmation, allocation results, order identification and line-level cancellation history. The local Fieldstone checkout and order history provided merchant-side evidence. The final working-tree regression passed 70 HTTP API, 14 PostgreSQL, 23 browser and two adapter tests, both TypeScript checks and the production build. [Case-by-case results](m7-acceptance.md) · [Operator walkthrough](../screenshots/README.md)
+
+Reviewed the roadmap against delivered behaviour and recorded staged expansion options and owner decisions. Live Shopify testing is deferred by the owner. The M8 release rehearsal remains open. At review, the branch was four commits ahead of its remote with subsequent UI, tests and records still in the working tree. This planning update changes documentation only. [Proposed expansion](m7-commerce-order-intake.md#proposed-expansion--30-november-2026)
+
+### 2026-11-30 — Commerce expansion policy and audit plan
+
+Refined the earlier recommendation to review all shop changes. The new proposal applies supported changes automatically to untouched drafts and routes changes affecting local commitments to review. Documented the affected screens, per-line audit evidence, stale-delivery and concurrent-confirmation rules, and a five-to-three-unit cancellation acceptance case. Owner approval for implementing Stage 1 and its automatic draft-change policy is pending. Later outbound stock, fulfilment and financial permissions remain separate decisions.
+
+Checked repository Markdown for current M7 scope, operator instructions, module boundaries and release status. Updated the README, roadmap, M6 reporting scope, M7 plan and acceptance introduction, standalone store recovery guide and M8 handoff status. Existing change notes and dated acceptance runs preserve the historical results. This documentation-only pass checked local Markdown links and diff whitespace. [Stage 1 plan and logging requirements](m7-commerce-order-intake.md#stage-1-implementation-and-audit-plan)
+
+### 2026-11-30 — Read-only boundary for real Shopify tests
+
+The owner excluded writes to the live store. Reviewed the adapter’s shop identity, order lookup and recovery queries against Shopify’s access-scope guidance. The connector checks shop identity and does not inspect granted scopes today. Real orders can still create local intake evidence and Sales drafts. Recommended a dedicated read-only installation, scope verification and isolated PQERP workspace. This was a source and documentation review. No live installation or token was accessed. [Commerce decision](m7-commerce-order-intake.md#proposed-expansion--30-november-2026)
+
+### 2026-11-30 — Owner selects read-only commerce analytics
+
+Narrowed the expansion to WooCommerce order reconciliation, demand and availability reporting, sales and collection analysis, and a stock comparison preview. This supersedes the earlier recommendation to automatically correct untouched drafts. Shopify live testing and external writes are deferred. The existing v1 intake and manual recovery procedures still apply. Updated the roadmap and operator-facing summaries and checked diff whitespace. This entry records a scope decision. The four deliverables await implementation and testing. [Implementation and acceptance plan](m7-commerce-order-intake.md#stage-1-implementation-and-audit-plan)
+
+### 2026-11-30 — Standalone store kept local
+
+Removed the standalone WooCommerce test project from the current branch snapshot and added its directory to Git ignores. The local installation and its existing orders are preserved. Earlier published revisions contain the previously tracked setup files. The ERP receiver, its tests and the redacted operator walkthrough remain part of PQERP. [M7 acceptance](m7-acceptance.md)

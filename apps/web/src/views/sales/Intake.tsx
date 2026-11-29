@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import styles from "./Intake.module.css";
 import { fields, useRead, useWrite, type Org, type Sku } from "../../lib/api";
 
 type Item = {
@@ -16,13 +17,39 @@ type Connection = {
   name: string;
   kind: string;
   enabled: boolean;
+  webhookUrl: string;
   cutover: string;
+  defaultWarehouseId: string | null;
   checkpoint: string | null;
   windowEnd: string | null;
   orders: Item[];
   mappings: { kind: string; external: string; target: string }[];
 };
 const path = "sales/intake";
+function CopyButton({ value, label, secondary }: { value: string; label: string; secondary?: boolean }) {
+  const [feedback, setFeedback] = useState<{ copied: boolean } | null>(null);
+  useEffect(() => {
+    if (!feedback?.copied) return;
+    const timer = window.setTimeout(() => setFeedback(null), 2500);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setFeedback({ copied: true });
+    } catch {
+      setFeedback({ copied: false });
+    }
+  }
+
+  return <>
+    <button type="button" className={secondary ? "secondary" : undefined} onClick={copy}>
+      <span aria-live="polite">{feedback?.copied ? "Copied" : label}</span>
+    </button>
+    {feedback?.copied === false && <span role="status">Clipboard unavailable. Select the value and copy it manually.</span>}
+  </>;
+}
 export function Intake({
   org,
   items,
@@ -38,24 +65,35 @@ export function Intake({
   edit: boolean;
   open: (id: string) => void;
 }) {
-  const queue = useRead<Connection[]>(path, org.id);
+  const queue = useRead<Connection[]>(path, org.id, true, 2000);
+  const connectForm = useRef<HTMLDetailsElement>(null);
   const [selected, select] = useState("");
   const [orderId, selectOrder] = useState("");
   const [secret, setSecret] = useState("");
   const [kind, setKind] = useState("Customer");
-  const [provider, setProvider] = useState("Custom");
+  const [external, setExternal] = useState("");
+  const [target, setTarget] = useState("");
+  const warehouses = org.warehouses.filter(w => w.active);
+  const [customCutover, setCustomCutover] = useState(false);
+  const [provider, setProvider] = useState("WooCommerce");
   const [error, setError] = useState("");
   const c = queue.data?.find((v) => v.id === selected) ?? queue.data?.[0];
   const order = c?.orders.find((v) => v.id === orderId);
   const write = useWrite<{ credential?: string; id?: string }>(org.id, (v) => {
     setSecret(v.credential ?? "");
   });
-  const targets =
-    kind === "SKU"
-      ? items.map((v) => ({ id: v.id, name: v.code }))
-      : kind === "Warehouse"
-        ? org.warehouses
-        : customers;
+  const records: Record<string, {id: string; name: string}[]> = {
+    SKU: items.map(item => ({ id: item.id, name: item.code })),
+    Warehouse: org.warehouses,
+    Customer: customers,
+  };
+  const targets = records[kind];
+  const matches = targets.filter(record => record.name === external.trim());
+  const targetId = target || (matches.length === 1 ? matches[0].id : "");
+  function clearMapping() {
+    setExternal("");
+    setTarget("");
+  }
   function form(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
@@ -69,6 +107,8 @@ export function Intake({
       {
         onSuccess: (result) => {
           if (url === path && result.id) {
+            if (connectForm.current) connectForm.current.open = false;
+            clearMapping();
             select(result.id);
             selectOrder("");
           }
@@ -78,15 +118,16 @@ export function Intake({
   }
   const base = path + "/" + c?.id;
   return (
-    <section className="panel">
+    <section className={`panel ${styles.intake}`}>
       <div className="heading">
-        <h2>Commerce intake</h2>
+        <div><h2>Incoming store orders</h2>
+          <p>Your store sends order notifications to PQERP. Eligible orders become Sales drafts.</p></div>
         <button className="secondary" onClick={() => queue.refetch()}>
           Refresh intake
         </button>
       </div>
       {admin && (
-        <details>
+        <details ref={connectForm}>
           <summary>Connect a store</summary>
           <form
             onSubmit={(e) => {
@@ -102,14 +143,15 @@ export function Intake({
               <input name="name" required />
             </label>
             <label>
-              Sender
+              Store platform
               <select
                 name="kind"
                 value={provider}
                 onChange={(e) => setProvider(e.target.value)}
               >
-                <option>Custom</option>
+                <option>WooCommerce</option>
                 <option>Shopify</option>
+                <option value="Custom">Other / custom storefront</option>
               </select>
             </label>
             {provider === "Shopify" && (
@@ -119,30 +161,47 @@ export function Intake({
               </label>
             )}
             <label>
+              Fulfilment warehouse
+              <select required name="defaultWarehouseId" defaultValue={warehouses.length === 1 ? warehouses[0].id : ""}>
+                <option value="" disabled>Choose a warehouse</option>
+                {warehouses.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
+              </select>
+            </label>
+            <label>Import orders starting
+              <select value={customCutover ? "custom" : "now"} onChange={e => setCustomCutover(e.target.value === "custom")}>
+                <option value="now">When I connect this store</option>
+                <option value="custom">At a specific time</option>
+              </select>
+            </label>
+            {customCutover && <label>
               Cutover instant with UTC offset
               <input
                 required
                 name="cutover"
                 placeholder="2026-12-01T00:00:00Z"
               />
-            </label>
+            </label>}
+            <p>Orders match by SKU. New store buyers get a customer record. Guest orders share a guest account for this store.</p>
             <button disabled={write.isPending}>Create connection</button>
           </form>
         </details>
       )}
       {secret && (
-        <p role="status">
+        <p className={styles.credential} role="status">
           Copy the signing credential now <code>{secret}</code>{" "}
+          <CopyButton value={secret} label="Copy credential" />{" "}
           <button onClick={() => setSecret("")}>Hide credential</button>
         </p>
       )}
       {c && (
         <>
+          <div className={styles.connection}>
           <label>
             Source connection
             <select
               value={c.id}
               onChange={(e) => {
+                clearMapping();
                 select(e.target.value);
                 selectOrder("");
                 setSecret("");
@@ -155,15 +214,29 @@ export function Intake({
               ))}
             </select>
           </label>
-          <p>
-            {c.kind} · {c.enabled ? "Active" : "Paused"} · Cutover {c.cutover}
-          </p>
+          <div className={styles.meta}>
+            <strong>{c.enabled ? "Active" : "Paused"}</strong>
+            <span>{c.kind === "Custom" ? "Custom sender" : c.kind}</span>
+            <span>Cutover <time dateTime={c.cutover}>{new Intl.DateTimeFormat("en-GB", {
+              dateStyle: "medium", timeStyle: "medium", timeZone: "UTC"
+            }).format(new Date(c.cutover))} UTC</time></span>
+            {c.defaultWarehouseId && <span>Warehouse {org.warehouses.find(w => w.id === c.defaultWarehouseId)?.name}</span>}
+          </div></div>
+          {admin && (
+            <div className={styles.endpoint}>
+              <div className={styles.copyRow}><label>PQERP receiving URL<input readOnly value={c.webhookUrl ?? ""} onFocus={e => e.target.select()} /></label>
+              <CopyButton key={c.webhookUrl} value={c.webhookUrl} label="Copy URL" secondary /></div>
+              {c.kind === "Custom" && <p>Your storefront or adapter sends signed PQERP v1 orders to this address. For WooCommerce’s built-in webhook form, choose WooCommerce when connecting the store.</p>}
+              {c.kind === "Shopify" && <p>Register this destination with your Shopify app so Shopify can send order events to PQERP.</p>}
+              {c.kind === "WooCommerce" && <p>In WooCommerce → Settings → Advanced → Webhooks, choose Add webhook.
+                Select Active and Order created. Paste the URL into Delivery URL and the signing credential into Secret.
+                Choose WP REST API Integration v3 and save.</p>}
+            </div>
+          )}
           {admin && (
             <details>
               <summary>Connection settings</summary>
-              <p>
-                Webhook path <code>/api/webhooks/v1/orders/{c.id}</code>
-              </p>
+              <div className="actions">
               <button
                 disabled={write.isPending}
                 onClick={() =>
@@ -174,26 +247,26 @@ export function Intake({
               >
                 {c.enabled ? "Pause" : "Resume"} intake
               </button>
-              {c.kind === "Custom" && (
+              {c.kind !== "Shopify" && (
                 <button
                   disabled={write.isPending}
                   onClick={() => send(base + "/settings", { action: "rotate" })}
                 >
                   Rotate signing credential
                 </button>
-              )}
+              )}</div>
             </details>
           )}
           {edit && (
             <details>
               <summary>Source mappings</summary>
-              <form onSubmit={(e) => send(base + "/mapping", form(e))}>
+              <form className={styles.mappingForm} onSubmit={(e) => send(base + "/mapping", form(e))}>
                 <label>
                   Mapping type
                   <select
                     name="kind"
                     value={kind}
-                    onChange={(e) => setKind(e.target.value)}
+                    onChange={(e) => { setKind(e.target.value); clearMapping(); }}
                   >
                     {["Customer", "Warehouse", "SKU"].map((v) => (
                       <option key={v}>{v}</option>
@@ -202,11 +275,12 @@ export function Intake({
                 </label>
                 <label>
                   External reference
-                  <input name="external" required />
+                  <input name="external" value={external} required onChange={e => { setExternal(e.target.value); setTarget(""); }} />
                 </label>
                 <label>
                   PQERP record
-                  <select required name="target">
+                  <select required name="target" value={targetId} onChange={e => setTarget(e.target.value)}>
+                    <option disabled value="">Choose a PQERP record</option>
                     {targets.map((v) => (
                       <option key={v.id} value={v.id}>
                         {v.name}
@@ -214,13 +288,15 @@ export function Intake({
                     ))}
                   </select>
                 </label>
-                <button disabled={write.isPending}>Save mapping</button>
+                <button disabled={write.isPending || !targetId || !external.trim()}>Save mapping</button>
               </form>
-              {c.mappings.map((m) => (
-                <p key={m.kind + m.external}>
-                  {m.kind} · {m.external} → {m.target}
-                </p>
-              ))}
+              {c.mappings.length > 0 && <table className={styles.mappings} aria-label="Saved source mappings">
+                <thead><tr><th>Type</th><th>Store reference</th><th>PQERP record</th></tr></thead>
+                <tbody>{c.mappings.map(m => <tr key={m.kind + m.external}>
+                  <td>{m.kind}</td><td>{m.external}</td>
+                  <td>{records[m.kind]?.find(r => r.id === m.target)?.name ?? "Record unavailable"}</td>
+                </tr>)}</tbody>
+              </table>}
             </details>
           )}
           {edit && (
@@ -251,7 +327,7 @@ export function Intake({
                   }}
                 >
                   <label>
-                    Order from source list (v1 JSON)
+                    {c.kind === "WooCommerce" ? "WooCommerce order (REST API v3 JSON)" : "Order from source list (v1 JSON)"}
                     <textarea required name="order" />
                   </label>
                   <button disabled={write.isPending}>Recover order</button>

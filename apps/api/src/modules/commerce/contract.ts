@@ -15,6 +15,7 @@ export const source = z.strictObject({
   orderId: label,
   createdAt: z.string().max(80).nullable().optional(),
   customer: z.string().max(160),
+  customerName: z.string().max(160).optional(),
   currency: label,
   state: z.enum(["open", "changed", "cancelled", "fulfilled"]),
   paid: z.boolean(),

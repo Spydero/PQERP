@@ -3,6 +3,7 @@ import express, { Router } from "express";
 import { z } from "zod";
 import type { CommerceConnection } from "@prisma/client";
 import { db, scoped, Problem, label } from "../../http";
+import { wooOrder } from "./woocommerce";
 import { instant, source } from "./contract";
 import { accept, connection, event } from "./intake";
 import {
@@ -28,19 +29,25 @@ function verify(body: Buffer, key: string, header?: string) {
 export const hooks = Router();
 hooks.post(
   "/:id",
-  express.raw({ type: "application/json", limit: "2mb" }),
+  express.raw({ type: ["application/json", "application/x-www-form-urlencoded"], limit: "2mb" }),
   async (req, res) => {
     if (!Buffer.isBuffer(req.body))
       throw new Problem(415, "JSON body required.");
     const row = await db.$transaction(async (tx) => {
       const c = await connection(tx, label.parse(req.params.id));
       if (!c.enabled) throw new Problem(403, "Connection paused.");
+      if (req.is("application/x-www-form-urlencoded")) {
+        if (c.kind === "WooCommerce" && /^webhook_id=\d+$/.test(req.body.toString("utf8")))
+          return "ping" as const;
+        throw new Problem(415, "JSON order body required.");
+      }
+      const woo = c.kind === "WooCommerce";
       const native = c.kind === "Shopify";
       const key = native ? installation(c).secret : credential(c);
       verify(
         req.body,
         key,
-        req.get(native ? "X-Shopify-Hmac-Sha256" : "X-PQERP-Signature"),
+        req.get(native ? "X-Shopify-Hmac-Sha256" : woo ? "X-WC-Webhook-Signature" : "X-PQERP-Signature"),
       );
       if (native && req.get("X-Shopify-Shop-Domain") !== c.shop)
         throw new Problem(403, "Installation mismatch.");
@@ -51,14 +58,16 @@ hooks.post(
         throw new Problem(422, "Malformed JSON.");
       }
       if (!native) {
-        const payload = source.parse(data);
+        if (woo && req.get("X-WC-Webhook-Topic") !== "order.created")
+          throw new Problem(422, "Select the Order created topic in WooCommerce.");
+        const payload = woo ? wooOrder(data) : source.parse(data);
         return accept(
           tx,
           c,
           payload.orderId,
           payload,
           "Webhook",
-          "Contract v1",
+          woo ? "WooCommerce order.created" : "Contract v1",
         );
       }
       data = z.record(z.string(), z.unknown()).parse(data);
@@ -105,6 +114,7 @@ hooks.post(
         });
       return result;
     });
+    if (row === "ping") { res.sendStatus(200); return; }
     res.status(202).json({ receipt: row?.id ?? null });
   },
 );
@@ -118,6 +128,7 @@ const publicFields = {
   shop: true,
   enabled: true,
   cutover: true,
+  defaultWarehouseId: true,
   checkpoint: true,
   windowEnd: true,
   cursor: true,
@@ -125,7 +136,7 @@ const publicFields = {
 commerce.get(
   path,
   scoped("view", async ({ tx, orgId }) =>
-    tx.commerceConnection.findMany({
+    (await tx.commerceConnection.findMany({
       where: { orgId },
       select: {
         ...publicFields,
@@ -136,7 +147,8 @@ commerce.get(
         },
       },
       orderBy: { name: "asc" },
-    }),
+    })).map(c => ({ ...c, webhookUrl: new URL("/api/webhooks/v1/orders/" + c.id,
+      process.env.PQERP_WEBHOOK_ORIGIN || process.env.BETTER_AUTH_URL).href })),
   ),
 );
 commerce.post(
@@ -147,18 +159,21 @@ commerce.post(
       const data = z
         .object({
           name: label,
-          kind: z.enum(["Custom", "Shopify"]),
+          kind: z.enum(["Custom", "Shopify", "WooCommerce"]),
           shop: domain.optional(),
-          cutover: instant,
+          cutover: instant.optional(),
+          defaultWarehouseId: label.optional(),
         })
         .parse(r.body);
       if (data.kind === "Shopify")
         await verifyInstallation({ orgId, shop: domain.parse(data.shop) });
+      if (data.defaultWarehouseId && !await tx.warehouse.count({where:{orgId,id:data.defaultWarehouseId,active:true}}))
+        throw new Problem(422, "Choose an active fulfilment warehouse.");
       const c = await tx.commerceConnection.create({
         data: {
           ...data,
           shop: data.kind === "Shopify" ? data.shop : null,
-          cutover: new Date(data.cutover),
+          cutover: data.cutover ? new Date(data.cutover) : new Date(),
           orgId,
           actorId: userId,
         },
@@ -173,7 +188,7 @@ commerce.post(
       });
       return {
         id: c.id,
-        ...(c.kind === "Custom" && { credential: credential(c) }),
+        ...(c.kind !== "Shopify" && { credential: credential(c) }),
       };
     },
     15000,
@@ -250,6 +265,16 @@ commerce.post(
         changes: { kind, external, target },
       },
     });
+    if (c.defaultWarehouseId && c.enabled) {
+      const held = await tx.commerceOrder.findMany({where: {
+        connectionId: c.id, status: "Review", conflict: false, draftId: null,
+        reason: "Missing or ambiguous " + kind + " mapping: " + external,
+      }, select: {id:true}});
+      for (const row of held) {
+        await tx.commerceOrder.update({where:{id:row.id},data:{status:"Pending",reason:"",retryAt:new Date()}});
+        await event(tx,row.id,"Mapping resolved",kind + " · " + external);
+      }
+    }
     return key;
   }),
 );
@@ -261,8 +286,8 @@ commerce.post(
       const c = await connection(tx, label.parse(r.params.id), orgId);
       if (!c.enabled)
         throw new Problem(409, "Resume connection before recovery.");
-      if (c.kind === "Custom") {
-        const payload = source.parse(r.body);
+      if (c.kind !== "Shopify") {
+        const payload = c.kind === "WooCommerce" ? wooOrder(r.body) : source.parse(r.body);
         return {
           receipt: (
             await accept(tx, c, payload.orderId, payload, "Source list", userId)

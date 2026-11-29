@@ -119,3 +119,62 @@ def test_custom_sender_cutover_mapping_replay_and_stock(workspace):
     assert send(order,foreign,key=rotated["credential"]).status_code==401
     assert call("GET","/sales/orders",headers=other_headers)==[]
     call("POST",base+"/recover",headers=other_headers,expected=404,json=order)
+
+
+def test_native_woocommerce_delivery(workspace):
+    call, _, loc = workspace
+    c = call("POST", "/sales/intake", json=dict(name="Native Woo test", kind="WooCommerce", cutover=T, defaultWarehouseId=loc["warehouseId"]))
+    path = "/sales/intake/" + c["id"]
+    endpoint = os.environ["PQERP_TEST_URL"] + "/api/webhooks/v1/orders/" + c["id"]
+    def queue():
+        return next(v for v in call("GET", "/sales/intake") if v["id"] == c["id"])
+    assert queue()["webhookUrl"].endswith("/api/webhooks/v1/orders/" + c["id"])
+    assert requests.post(endpoint, data={"webhook_id":"123"}, timeout=10).status_code == 200
+    order = dict(id=42, customer_id=7, status="processing", currency="INR", date_created_gmt=T[:-1],
+                 shipping_total="0.00", discount_total="0", total_tax="0", total="350.00",
+                 line_items=[dict(id=19, sku="MUG", quantity=2, subtotal="350.00")])
+    def send(payload, key, topic="order.created"):
+        raw = json.dumps(payload).encode()
+        sig = base64.b64encode(hmac.digest(key.encode(), raw, "sha256")).decode()
+        return requests.post(endpoint, data=raw, headers={"Content-Type":"application/json",
+            "X-WC-Webhook-Topic":topic, "X-WC-Webhook-Signature":sig}, timeout=10)
+    assert send(order, "wrong").status_code == 401
+    assert send(order, c["credential"], "product.created").status_code == 422
+    assert queue()["orders"] == []
+    assert queue()["mappings"] == []
+    order["billing"] = {"first_name":"Fictional", "last_name":"Buyer"}
+    receipt = send(order, c["credential"]).json()["receipt"]
+    assert send(order, c["credential"]).json()["receipt"] == receipt
+    assert send(order | dict(id=43, date_created_gmt="2026-11-28T23:59:59"), c["credential"]).status_code == 202
+    for _ in range(120):
+        rows = {r["external"]:r for r in queue()["orders"]}
+        if rows.get("42", {}).get("status") == "Imported" and rows.get("43", {}).get("status") == "Review":
+            break
+        time.sleep(.1)
+    assert "Before cutover" in rows["43"]["reason"]
+    draft = call("GET", "/sales/orders/"+rows["42"]["draftId"])
+    assert [(l["externalLineId"], l["ordered"], l["reserved"], l["shipped"], l["price"]) for l in draft["lines"]] == [("19",2,0,0,"175")]
+    owned = [o for o in call("GET","/sales/orders") if (o.get("source") or {}).get("connection", {}).get("name") == "Native Woo test"]
+    assert [o["id"] for o in owned] == [draft["id"]]
+    assert draft["customer"]["name"] == "Fictional Buyer"
+    assert draft["warehouseId"] == loc["warehouseId"]
+    assert draft["lines"][0]["sku"]["code"] == "MUG"
+    unknown = order | dict(id=44, line_items=[order["line_items"][0] | dict(sku="STORE-MUG")])
+    assert send(unknown, c["credential"]).status_code == 202
+    def wait_order(external, status):
+        for _ in range(60):
+            row = next((r for r in queue()["orders"] if r["external"] == external), None)
+            if row and row["status"] == status:
+                return row
+            time.sleep(.1)
+        raise AssertionError((external, status))
+    assert not wait_order("44", "Review")["draftId"]
+    call("POST",path+"/mapping",json=dict(kind="SKU",external="STORE-MUG",target=draft["lines"][0]["sku"]["id"]))
+    linked = wait_order("44", "Imported")
+    assert call("GET","/sales/orders/"+linked["draftId"])["customerId"] == draft["customerId"]
+    guest = order | dict(id=45, customer_id=0)
+    recovered = call("POST",path+"/recover",json=guest)
+    guest_draft = wait_order("45", "Imported")["draftId"]
+    assert send(guest,c["credential"]).json()["receipt"] == recovered["receipt"]
+    assert wait_order("45", "Imported")["draftId"] == guest_draft
+    assert call("GET","/sales/orders/"+guest_draft)["customerId"] != draft["customerId"]

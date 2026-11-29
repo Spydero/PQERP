@@ -1,5 +1,7 @@
 # Order-created webhook v1
 
+For WooCommerce’s built-in webhook editor, select **WooCommerce** in PQERP and follow the [direct setup](../screenshots/README.md#connecting-woocommerce-directly). WooCommerce signs its own JSON using the connection credential in its Secret field. The contract below applies to Custom connections.
+
 Send JSON with HTTPS POST to `/api/webhooks/v1/orders/{connectionId}`. Create a Custom connection in Sales → Commerce intake and copy its credential once. Compute Base64(HMAC-SHA256(key = UTF-8 credential, message = exact HTTP body bytes)) in the `X-PQERP-Signature` header. The receiver derives the organisation and store from the connection. Keep a separate credential per sender. Rotation retires the prior key immediately.
 
 ```json

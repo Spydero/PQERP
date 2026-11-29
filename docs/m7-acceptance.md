@@ -1,15 +1,17 @@
 # M7 acceptance and M8 handoff
 
+The [30 November full regression](#sales-and-intake-ui-regression--30-november-2026) covers the latest local UI changes. The [proposed expansion](m7-commerce-order-intake.md#stage-1-implementation-and-audit-plan) has separate, pending acceptance cases.
+
 Local verification on 29 November 2026 covers signed intake v1, the standalone independent WooCommerce sender and a Shopify Admin API simulator. A Shopify development-store run remains open. The [approved plan](m7-commerce-order-intake.md) defines the eight acceptance groups.
 
 ## Operator procedure
 
-1. Open Sales → Commerce intake. An Owner or Admin creates a connection with the agreed original-order cutover in UTC or with an explicit offset. The instant is fixed for that connection. Map each external customer, SKU and fulfilment reference.
+1. Open Sales → Commerce intake. An Owner or Admin selects the platform and fulfilment warehouse. The cutover defaults to the time of connection. Choose a specific instant when required. Orders with exact catalog SKUs import automatically, with store-scoped customer links. Existing connections without a default warehouse retain explicit mapping.
 2. For an installed Shopify app, configure the API process's private `PQERP_SHOPIFY_INSTALLATIONS` JSON object. Each canonical myshopify.com domain maps to an object with `orgId`, numeric shop ID as string `shopId`, app client secret `secret` and Admin access `token`. Connection creation and resume verify the shop identity through Admin GraphQL 2026-10. Subscribe the installation’s orders/create, orders/updated, orders/cancelled and app/uninstalled webhooks to the connection’s HTTPS callback. Grant order/customer and relevant fulfilment-order/location read access covering every assignment in the pilot shop. Historical reconciliation beyond the usual order-access window needs Shopify approval and sufficient source history. [Shopify orders query](https://shopify.dev/docs/api/admin-graphql/2026-10/queries/orders) · [Webhook delivery and reconciliation](https://shopify.dev/docs/apps/build/webhooks)
 3. The PQERP Shopify adapter verifies the raw HMAC and installation and fetches the order from that shop. Custom senders use the [signed public contract](m7-webhook-v1.md). An original creation time at or after cutover is eligible. Earlier commitments, absent or ambiguous times, unsupported totals and incomplete mappings enter review. The time of arrival, payment and replay have no bearing on cutover.
-4. Open the received order and inspect the original evidence and processing history. Correct a missing mapping and choose **Replay order**, then **Refresh intake**. Open the linked Sales order and check customer, warehouse, currency and every external line. Sales confirmation reserves available stock. Dispatch, invoicing and cash follow the native workflows.
+4. Open the received order and inspect the original evidence and processing history. Save a missing mapping. Connections with a default warehouse retry orders held for that reference, and the queue refreshes automatically. For a legacy connection use **Replay order**. Open the linked Sales order and check customer, warehouse, currency and every external line. Sales confirmation reserves available stock. Dispatch, invoicing and cash follow the native workflows.
 5. For an earlier order, compare source quantities against existing reservations, dispatch, billing and cash, then **Record disposition** with the references and outstanding commitments. For a changed, fulfilled or cancelled order, record the discrepancy and use the native correction workflow for any existing commitment. A note or stale delivery cannot clear the hold. No automatic replacement draft is created.
-6. To recover a missed Shopify order, choose **Scan Shopify orders** and **Continue recovery** until a completed checkpoint appears. Each page commits with its cursor, and subsequent scans overlap the last completed window by one minute. A failed page can be retried. For an independent store, compare its own order list with the connection’s accepted IDs and import any missing original order. [WooCommerce commands](../commerce-store/README.md)
+6. To recover a missed Shopify order, choose **Scan Shopify orders** and **Continue recovery** until a completed checkpoint appears. Each page commits with its cursor, and subsequent scans overlap the last completed window by one minute. A failed page can be retried. For an independent store, compare its own order list with the connection’s accepted IDs and import any missing original order. Local test-store commands are available in the separately maintained store README.
 
 ## Tested revision and environment
 
@@ -74,3 +76,35 @@ Tested local implementation `d0cd43a85e0eb09fa8e8baed0d4c35aee0873110` with Post
 | One Sales list request fails | Identify the failed list and allow an in-place retry while Customers remains available | Chromium showed the buyer alongside the order error, retried the list and displayed the existing draft. [Sales retry panel](../screenshots/77-sales-retry.png) |
 
 All 69 API, 14 PostgreSQL and 22 browser tests passed. Both TypeScript checks and the production build passed. The browser case also passed separately while capturing the screenshot. Shopify development-store acceptance and M8 release work remain open.
+
+## Direct WooCommerce setup · 29 November 2026
+
+Implementation `e64956e` adds the native WooCommerce sender and advertises a complete per-connection receiving URL. Existing Custom and Shopify connections keep their respective signatures. The direct flow uses the same warehouse, customer and SKU mappings, cutover, durable intake, recovery and Sales draft processing. [Browser walkthrough](../screenshots/README.md#connecting-woocommerce-directly)
+
+| Check | Expected | Observed |
+|---|---|---|
+| Admin setup | Choose WooCommerce and obtain a delivery URL and one-time credential | Chromium created a disposable connection, read the absolute URL and hid the credential. The local WooCommerce Add webhook form opened with WP REST API Integration v3 selected. |
+| WordPress transport | WooCommerce can reach the advertised HTTPS URL and sign the native JSON | Using the installed WordPress HTTP client and WooCommerce signature generator, an activation ping returned 200 and a fictional signed order returned 202. Its isolated Sales draft held two units at zero reserved and zero shipped. |
+| Authentication and cutover | Reject invalid signatures and topics without creating intake. Earlier orders go to review. | Invalid signature returned 401, wrong topic returned 422 and the queue was empty. An order created one second before cutover entered individual reconciliation. |
+| Source recovery and duplicates | Recover an eligible source order and later deliver its native webhook without duplicating the draft | The source order created exactly at cutover, two mugs at ₹175 each, retained one receipt and one draft across recovery and repeated delivery. |
+
+Verification used local PostgreSQL, Chromium and the installed WooCommerce store. No new subscription was saved in Fieldstone. The merchant’s manual save and checkout on the new direct connection remain available for their test. Shopify development-store verification remains open.
+
+## First checkout from scratch · 29 November 2026
+
+Tested revision `5c53440` with additive migration `202611290006_store_defaults`. The disposable WooCommerce 10.5.3 store and its database started empty on a separate local port. A new PQERP organisation had one warehouse and a MUG catalog item. The connection was created in Chromium using the default cutover and the shop subscription was saved in the WooCommerce admin.
+
+| Case | Expected | Observed |
+|---|---|---|
+| First checkout by a new registered customer | One Sales draft with the matching SKU and store warehouse | The customer registered, signed in, bought two mugs for ₹350 COD, and saw order 18 in their account. The merchant saw the same order. The PQERP worker created the customer and draft for two mugs at Main, zero reserved and zero shipped. No manual mapping or replay. |
+| Duplicate and guest deliveries | Preserve one draft per connection and source order | Repeated registered-buyer delivery returned the original receipt. Recovery of a guest order followed by its delayed delivery retained one draft with a separate store guest customer. |
+| Unknown product reference | Hold the order until the operator identifies the product | Saving the matching SKU override requeued the affected order and produced its draft automatically with the registered buyer's original customer ID. |
+| Invalid sender and early orders | Preserve integrity of intake and cutover | Bad signature was rejected; a source order one second before cutover entered individual review. |
+
+Final local regressions passed: 70 API, 14 PostgreSQL, 23 Chromium and two adapter tests, both TypeScript checks and the production build. The Shopify development-store test remains open. M8 pilot execution remains separate. The approved Fieldstone reset was verified after checkout on the separate store; Fieldstone's existing shop orders and Sales drafts were retained.
+
+## Sales and intake UI regression · 30 November 2026
+
+Verified the working tree based on `787b46a` with the local copy feedback, allocation feedback, order heading and audit history changes. A fresh API and production web build served the verification database at localhost:3193. All 70 HTTP API, 14 PostgreSQL, 23 Chromium and two independent adapter tests passed. Both TypeScript projects and the production build passed. The first test server used an older API that rejected WooCommerce connections. The complete API and browser suites were rerun on the current stack.
+
+The Fieldstone manual test shows order 40 closed after cancellations of four and one on the same five-unit line, with zero shipped and billed. Earlier real WooCommerce checkout evidence and Shopify simulator coverage are recorded above. This regression did not repeat a real store checkout. Live Shopify development-store acceptance and the M8 merchant pilot remain open.

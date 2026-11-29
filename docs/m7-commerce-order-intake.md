@@ -1,6 +1,6 @@
 # M7 · Commerce order intake
 
-**Status.** Implemented locally. The [acceptance and M8 handoff](m7-acceptance.md) records the standalone WooCommerce store, simulator results, workspace database recovery and outstanding Shopify development-store verification. Cutover policy approved on 29 November 2026.
+**Status.** Implemented locally. New connections use warehouse and customer defaults and exact SKU matching. [First-checkout evidence](m7-acceptance.md#first-checkout-from-scratch--29-november-2026). The [acceptance and M8 handoff](m7-acceptance.md) records the direct WooCommerce webhook, standalone WooCommerce store, simulator results, workspace database recovery and outstanding Shopify development-store verification. Cutover policy approved on 29 November 2026.
 
 **Planning decision · 29 November 2026.** Support Shopify and independent senders through the same draft workflow. Each pilot order uses one mapped PQERP warehouse. The selling platform supplies the commercial order. Warehouse staff review it in Sales. A user with sales confirmation rights confirms the draft, reserving available units through M3. The built-in Owner and Admin can confirm. The built-in Operator can review and ship reserved lines. Dispatch and invoice issuance follow M3 and M4. The pilot accountant maintains the statutory books in the existing accounting system and reconciles the operational records. Stock publication, automatic fulfilment, refunds, payouts and ledger synchronisation are candidates for later milestones.
 
@@ -36,3 +36,22 @@ Microsoft Business Central uses notifications to schedule order synchronisation 
 ## Verification and handoff
 
 Run all acceptance cases, the [repository verification suites](../README.md#verification), type checks and build. Exercise a Shopify development store and an independent sender. Log revision, fixtures, expected and actual results, redacted screenshots, failures and remaining gaps in the [change notes](change-notes.md). Update the [database workflow map](database-workflows.md) alongside implementation. Hand the tested revision, contract version and replay procedure to the [pilot team](m8-pilot-and-release.md).
+
+## Proposed expansion · 30 November 2026
+
+**Agreed scope · 30 November 2026.** Build read-only commerce reconciliation and analytics for WooCommerce first. Live Shopify verification is deferred. The existing order-created webhook and v1 Sales draft workflow continue to operate. The new comparison process reads store data and writes its findings, checkpoints and audit evidence inside PQERP. The earlier suggestions to automatically correct ERP drafts or publish changes to the store are outside this delivery.
+
+### Stage 1 implementation and audit plan
+
+| Deliverable | Implementation | Acceptance example |
+|---|---|---|
+| Order reconciliation | Add optional read-only WooCommerce API access to the existing connection. Compare source orders with intake and Sales by store and stable order and line IDs. Support scheduled and manual scans with a resumable checkpoint. Show the last successful scan, failures and differences. Link operators to existing recovery and review actions. | A missed order appears as missing. Its delayed webhook resolves the difference. A store cancellation from five to three is shown beside the ERP quantity of five. Scanning alone leaves the draft and its reservations intact. |
+| Demand and availability | In Operations, show pending draft demand separately from confirmed demand, reserved, awaiting stock, shipped and cancelled quantities. Filter by store, warehouse and SKU, with drill-down to the order. | Five pending units move to confirmed demand once on Sales confirmation. Partial cancellation reduces the outstanding quantity once. |
+| Sales and payment analysis | Show ordered, cancelled, shipped, invoiced and collected amounts separately by currency. Identify store payment status and PQERP payment evidence separately. Apply existing report permissions. | A ₹500 COD checkout shows ₹500 ordered. Collected cash increases only when the collection is recorded. |
+| Stock comparison | For mapped items with comparable warehouse coverage, show store quantity, calculated sellable quantity, difference and observation time. Flag unknown mappings, stale observations or unverified calculation assumptions. | Store quantity 8 and PQERP estimate 7 show a difference of one. Repeat the comparison and verify both stock balances retain their values. |
+
+Keep scan outcomes traceable by store, time, source order, affected line and discrepancy. Repeated scans must preserve one current finding for the same discrepancy. Verify tenant isolation, denied report drill-down, interrupted scan recovery and handling of out-of-order data. Use a dedicated read-only credential for store comparisons. Before testing real Shopify data, verify granted permissions and use an isolated PQERP workspace. Historical coverage and comparable warehouse/stock rules must be visible when interpreting results.
+
+**Deferred.** Store stock publication, tracking or fulfilment updates, customer-facing cancellations, refunds, and automatic application of source discrepancies to ERP documents require a separate scope decision. The stock comparison provides a preview for evaluating a possible future write. The M8 pilot retains its own release criteria. [Current verification](m7-acceptance.md) · [M8 plan](m8-pilot-and-release.md)
+
+**Basis for the approach.** Zoho offers configurable WooCommerce order import, warehouse mapping and optional outbound stock sync. Business Central configures warehouse selection and stock calculation for publication. WooCommerce grants store read and write access through API credentials tied to a store user. This makes staged permissions practical while keeping one merchant-facing connection. [Zoho Inventory](https://www.zoho.com/en-fr/inventory/help/integrations/woo-commerce.html) · [Business Central](https://learn.microsoft.com/en-us/dynamics365/business-central/shopify/synchronize-inventory) · [WooCommerce permissions](https://woocommerce.com/document/woocommerce-rest-api/)

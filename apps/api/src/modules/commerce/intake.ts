@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import {
   Prisma,
@@ -22,6 +23,7 @@ function comparable(s: Source) {
   return {
     ...s,
     paid: undefined,
+    customerName: undefined,
     createdAt: instant.safeParse(s.createdAt).success
       ? new Date(s.createdAt!).toISOString()
       : s.createdAt,
@@ -131,32 +133,42 @@ async function importDraft(
   const mappings = await tx.commerceMapping.findMany({
     where: { connectionId: c.id },
   });
-  function target(kind: string, external: string) {
-    const m = mappings.find((m) => m.kind === kind && m.external === external);
-    if (!m)
-      throw new Problem(
-        409,
-        "Missing or ambiguous " +
-          kind +
-          " mapping: " +
-          (external || "(unspecified)"),
-      );
-    return m.target;
+  function mapped(kind: string, external: string) {
+    return mappings.find(m => m.kind === kind && m.external === external)?.target;
   }
-  const customerId = target("Customer", s.customer);
-  const locations = new Set(s.lines.map((l) => l.location));
+  function missing(kind: string, external: string): never {
+    throw new Problem(409, "Missing or ambiguous " + kind + " mapping: " + (external || "(unspecified)"));
+  }
+  const locations = new Set(s.lines.map(line => line.location));
   if (locations.size !== 1)
     throw new Problem(409, "Order spans multiple fulfilment locations.");
-  const warehouseId = target("Warehouse", s.lines[0].location);
-  const skus = await tx.sku.findMany({
-    where: { orgId, id: { in: s.lines.map((l) => target("SKU", l.sku)) } },
-  });
-  const lines = s.lines.map((l) => {
-    const sku = skus.find((v) => v.id === target("SKU", l.sku));
-    if (!sku || sku.unit !== l.unit)
+  const location = s.lines[0].location;
+  const warehouseId = mapped("Warehouse", location) ?? (location ? c.defaultWarehouseId : null) ?? missing("Warehouse", location);
+  const explicitIds = mappings.filter(m => m.kind === "SKU").map(m => m.target);
+  const codes = c.defaultWarehouseId ? s.lines.map(line => line.sku).filter(Boolean) : [];
+  const skus = await tx.sku.findMany({where: {orgId, OR:[{id:{in:explicitIds}}, {code:{in:codes}}]}});
+  const lines = s.lines.map(l => {
+    const id = mapped("SKU", l.sku);
+    const sku = id ? skus.find(v => v.id === id) :
+      c.defaultWarehouseId && l.sku ? skus.find(v => v.code === l.sku) : undefined;
+    if (!sku) missing("SKU", l.sku);
+    if (sku.unit !== l.unit)
       throw new Problem(409, "Review SKU or unit mapping: " + l.sku);
     return { skuId: sku.id, ordered: l.quantity, price: l.price };
   });
+  let customerId = mapped("Customer", s.customer);
+  if (!customerId) {
+    if (!c.defaultWarehouseId) missing("Customer", s.customer);
+    // Display names are labels. Only the connection-scoped source ID identifies a buyer.
+    const display = s.customer && s.customerName?.trim() || (c.name + " · " + (s.customer || "Guest checkout")).slice(0,160);
+    const collision = await tx.customer.findUnique({where:{orgId_name:{orgId,name:display}}});
+    const name = collision ? display.slice(0,120) + " · " + randomUUID() : display;
+    const customer = await sales.addCustomer(ctx, name);
+    customerId = customer.id;
+    await tx.commerceMapping.create({data:{
+      connectionId:c.id,kind:"Customer",external:s.customer,target:customerId,
+    }});
+  }
   const input = sales.draft.safeParse({
     reference: "Commerce " + row.id,
     priceBasis: s.basis,
