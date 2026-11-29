@@ -75,3 +75,7 @@ Implemented the first-dispatch Evidence display after checkpoint `d35c828`. Each
 ## M5 and M6 screenshot handoff · 29 November 2026
 
 Added 28 PNG captures to the [screenshot walkthrough](../screenshots/README.md#m5-valuation-and-margin). The M5 examples cover both cost methods, freight, transfers, returns, signed close, forwarded amounts, source documents and missing cost. M6 covers each Operations and Finance report, expanded first-dispatch evidence, source navigation, mobile layout, retry and empty results. Three isolated Chromium workflows passed during capture. The separate transfer and return fixtures verified company-wide totals and write-off cost through the posting APIs. The populated demo supplied the two-price and order examples. Deployment and production recovery checks retain their existing milestone status.
+
+## Inventory standards guide through M6 · 29 November 2026
+
+Revised the [standards guide](../output/pdf/pqerp-inventory-standards.pdf) and preserved the baseline comparison in the [page map](inventory-standards-review.md). The guide covers M5 valuation, M6 measures and the evidence a company and its auditor need for statutory use. Reviewed the cited legal and standards material, checked the worked figures against milestone records, rendered all 13 pages and checked page numbering and PDF link annotations. The release remains subject to entity-specific policy, live provider acceptance and production control verification.
