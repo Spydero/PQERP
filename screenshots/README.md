@@ -327,3 +327,87 @@ Enter receipt reference **RCPT-200**, payment date **11 April 2020**, account **
 The selected section and workspace are highlighted. The Owner appears with a fixed role label. Expand **Effective access preview** to inspect permissions. Staff with editable roles have a selector and an assignment action.
 
 [Desktop member list](51-owner-access.png) · [Mobile access preview](51a-owner-access-mobile.png)
+
+## M5 valuation and margin
+
+These examples use isolated INR organisations. Use **Valuation & margin** in the sidebar for the company-wide cost comparison. **Report through** selects the business date. **Evidence through** selects which postings were known when the report was prepared.
+
+### 52. Compare FIFO and moving average
+
+Ten mugs arrived at ₹100 and ten at ₹120. After ten sold, FIFO shows ₹1,200 ending inventory and ₹1,000 COGS. Moving average shows ₹1,100 for both.
+
+![Cost comparison at the original evidence cutoff](52-two-purchase-prices.png)
+
+Including the later ₹20 freight bill assigns ₹20 to FIFO COGS. Moving average assigns ₹10 each to remaining inventory and COGS. The separate transfer fixture shows the movement history after three units moved to Outlet and the transfer was reversed. The company totals reconcile to the same values.
+
+![Cost comparison including the late freight bill](52a-late-freight.png)
+![FIFO source transactions for the transfer and reversal](52b-transfer-cost.png)
+
+### 53–54. Preview and sign a November close
+
+In this fixture, ten units arrived at ₹100 and four shipped. The November preview shows ₹600 inventory and ₹400 COGS under each method. Finance can inspect the provisional cost notice before closing the period. The signed view records the cutoff.
+
+![November valuation before close](53-provisional-valuation.png)
+![Valuation by SKU expanded at mobile width](53a-valuation-mobile.png)
+![November valuation signed through month end](54-signed-close.png)
+
+### 55–57. Trace a December cost adjustment
+
+The supplier billed ₹1,040 for the ten units. Open **Trace 40** to see ₹24 allocated to the six remaining units and ₹16 to the four sold. The receipt and bill links open the documents used for the calculation.
+
+![December adjustment and allocation trace](55-forwarded-cost-trace.png)
+![Receipt opened from the valuation trace](56-valuation-receipt.png)
+![Supplier bill opened from the valuation trace](57-valuation-bill.png)
+
+### 58. Review missing cost and returned stock
+
+Adding an item quantity without a documented cost produces a warning and disables close. In the separate returns example, inspection released one returned unit and disposed of another. The latter records a ₹125 inventory loss.
+
+![Valuation preview with missing cost and disabled close](58-blocked-close.png)
+![FIFO source transactions for the returned and written-off stock](58a-return-writeoff.png)
+
+## M6 dashboards and analysis
+
+Open **Reports** in the sidebar. The populated demo supplies the order examples. Separate verification organisations supply the CUP low-stock example, the payment and transfer example, and the signed-period comparison.
+
+### 59–61. Check availability and minimums
+
+Stock position lists four SKUs at each of two warehouses. In the CUP fixture, set the minimum at Main to three. Ten on hand less two held and six reserved leaves two available, one below minimum.
+
+![Operations overview and eight stock positions](59-stock-position.png)
+![Editing the Main warehouse minimum for CUP](60-edit-minimum.png)
+![Below-minimum source row with available quantity and shortfall](61-below-minimum.png)
+![Below-minimum report at 390 pixels wide](61a-low-stock-mobile.png)
+
+### 62–63. Review demand and incoming purchases
+
+Sales fulfilment shows the confirmed sales lines. Needs stock narrows the list to the backorder for eight bottles at Main. Incoming stock includes four purchase lines in this demo, two closed mug lines and two confirmed restock lines.
+
+![Sales fulfilment by order line](62-sales-fulfilment.png)
+![Backorder requiring stock](62a-needs-stock.png)
+![Purchase lines and restock references](63-incoming-stock.png)
+
+### 64. Explain the first-dispatch percentage
+
+One of two eligible orders shipped complete. Expand **Evidence** to compare each line’s outstanding and dispatched quantities. Main shipped ten of eleven mugs. Demo Outlet shipped both bottles and its one flask. Selecting **Complete 1** isolates that order.
+
+![Complete and split first dispatches with line evidence expanded](64-first-dispatch.png)
+![Complete cohort with one source order](64a-complete-cohort.png)
+
+### 65–67. Inspect movement history and follow a source
+
+Select CUP in Stock movement, then select 4 April to see the contributing movement. The next images show a deliberately interrupted request, the empty result after retry, and the sales order reached using **Sale** from the complete first-dispatch row.
+
+![Daily CUP movement and selected date](65-movement-drilldown.png)
+![Temporary report failure with retry control](66-report-retry.png)
+![Successful retry with no matching movement](66a-report-empty.png)
+![Closed demo sales order and its two shipment lines](67-sale-source.png)
+
+### 68–71. Reconcile Finance reports
+
+A ₹200 collection against a ₹525 invoice leaves ₹325 receivable. Selecting the following day's transfer point shows its two entries and zero external flow. Cash reconciliation shows the transactions awaiting a match. In the December valuation fixture, both methods show ₹624 ending inventory and ₹16 period COGS, including the forwarded cost adjustment.
+
+![Receivables through the collection date](68-outstanding-balances.png)
+![Zero-flow transfer point with both cash entries](69-cash-transfer-drilldown.png)
+![Cash transactions awaiting reconciliation](70-cash-reconciliation.png)
+![December valuation and margin by method](71-period-margin.png)
