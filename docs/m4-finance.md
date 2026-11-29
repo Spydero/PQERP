@@ -1,5 +1,7 @@
 # M4 · Finance
 
+**Current status.** Billing, payment approvals and cash reconciliation are implemented. M5 consumes posted supplier evidence for cost and margin. M6 reads M4 payment and allocation records for cash, outstanding balances and the reconciliation queue. [Finance verification](plan.md#m4-finance-verification) · [M5 valuation](m5-inventory-valuation.md) · [M6 reports](m6-dashboards-and-analysis.md)
+
 **Decision log · 28 November 2026.** The pilot approved the following design for implementation. M3 remains the verified fulfillment baseline. The existing [permissions matrix](permissions.md) describes shipped behavior. Update it as each Finance action ships.
 
 ## Decisions and reasons

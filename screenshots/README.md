@@ -1,6 +1,6 @@
 # PQERP screenshot walkthrough
 
-A single Northstar Stationery demonstration follows two SKUs from account creation through stock posting, reconciliation and staff offboarding. The records were entered through the local web interface in an isolated verification database. Dates on stock documents are business dates.
+The opening Northstar Stationery walkthrough follows two SKUs through stock posting and staffing. Later walkthroughs use isolated Finance and reporting organisations and the populated local demo. Dates on stock documents are business dates. Jump to [Finance](#finance), [M5 valuation and margin](#m5-valuation-and-margin) or [M6 dashboards and analysis](#m6-dashboards-and-analysis).
 
 ## Account and setup
 

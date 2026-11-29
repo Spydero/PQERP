@@ -1,10 +1,12 @@
 # M6 · Dashboards and analysis
 
-The approved planning baseline is commit `45ec083`, 29 November 2026. The implementation and isolated acceptance results are recorded below. The pilot includes an early warning for low available stock by SKU and warehouse. The pilot also includes Orders shipped complete on first dispatch as an operational measure of split shipments. Track further plan decisions and implementation results in the log below.
+**Current status.** M6 is implemented on main. All five acceptance groups passed. The approved plan was recorded at `45ec083`; the final application revision is `212f52e`. [Acceptance results](#implementation-and-acceptance--29-november-2026) · [Illustrated walkthrough](../screenshots/README.md#m6-dashboards-and-analysis)
 
-## Planned reports and filters
+<a id="planned-reports-and-filters"></a>
 
-Provide a Reports entry with Operations and Finance views. Start with searchable report tables. Each chart point or count opens the underlying rows with its filters intact. Derive totals and exports from the same report logic. Enforce the underlying organisation and module permissions on the server, including on counts, drill-downs and exports. See the [roadmap](plan.md) and [database workflow map](database-workflows.md).
+## Reports and filters
+
+Open **Reports** and select **Operations** or **Finance**. Select a summary or chart point to inspect its source rows. The server checks current organisation and module access for summaries, detail and JSON exports. First-dispatch evidence shows the sales line, SKU and outstanding and dispatched quantities. Incoming stock includes confirmed purchase lines that later closed; the outstanding quantity identifies units still due. [Database workflow map](database-workflows.md#dashboard-reads-and-reporting-settings)
 
 | Report | Measures | Applicable filters |
 |---|---|---|

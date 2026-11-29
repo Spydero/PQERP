@@ -1,6 +1,8 @@
 # M5 · Inventory valuation and margin
 
-Planning decision, 29 November 2026. The first release is a management report for ordinarily interchangeable purchased goods. Run FIFO and perpetual moving weighted average on identical posted history. Show inventory at cost as of a date, cost of goods sold (COGS), recognised net sales excluding tax, and gross profit. Gross profit equals net sales less the associated COGS. Label each output with its method, currency, effective cutoff and evidence cutoff. Scope excludes manufacturing, unique project goods, statutory journal posting and LIFO.
+**Current status.** M5 is implemented on main. All six acceptance cases passed. The standalone valuation view supports preview, close and source tracing. M6 also exposes period valuation and margin in Reports. Finance owns official policy adoption. [Shipped management report](#shipped-management-report--29-november-2026) · [Verified handoff](change-notes.md#m5-main-branch-handoff--29-november-2026)
+
+**Planning decision · 29 November 2026.** The first release is a management report for ordinarily interchangeable purchased goods. Run FIFO and perpetual moving weighted average on identical posted history. Show inventory at cost as of a date, cost of goods sold (COGS), recognised net sales excluding tax, and gross profit. Gross profit equals net sales less the associated COGS. Label each output with its method, currency, effective cutoff and evidence cutoff. Scope excludes manufacturing, unique project goods, statutory journal posting and LIFO.
 
 ## Cost policy
 

@@ -1,6 +1,6 @@
 # PQERP
 
-PQERP supports account registration, organizations and operators, SKUs, stock receipts, direct issues and immediate warehouse transfers, dated balances, movement history and audit history. M2 also supports opening stock, counts, reasoned adjustments, linked reversals and reversible warehouse closure. [M1 closeout and M2 acceptance criteria](docs/plan.md#m1-closeout-and-m2-handoff) · [Standards and verification guide](output/pdf/pqerp-inventory-standards.pdf)
+PQERP tracks warehouse stock, purchasing, sales, returns, billing and cash. Finance can compare FIFO and moving-average costs and sign a valuation close. Operations and Finance reports link summary figures to the transactions behind them. [M5 valuation and margin](docs/m5-inventory-valuation.md) · [M6 reports and acceptance](docs/m6-dashboards-and-analysis.md) · [Standards and verification guide](output/pdf/pqerp-inventory-standards.pdf)
 
 ## Project records
 
@@ -8,7 +8,7 @@ Use the [roadmap](docs/plan.md) for milestone decisions, the [development change
 
 ## Screenshots
 
-Follow the [illustrated inventory and purchasing walkthrough](screenshots/README.md) from signup through stock posting, corrections and staff access history.
+The [illustrated walkthrough](screenshots/README.md) covers setup, stock, orders, staffing and Finance. For the latest milestones, open [M5 valuation and margin](screenshots/README.md#m5-valuation-and-margin) or [M6 dashboards and analysis](screenshots/README.md#m6-dashboards-and-analysis).
 
 ## Run locally
 
@@ -35,7 +35,7 @@ pg_ctl -D .local/postgres -l .local/postgres.log -o '-p 55439 -h 127.0.0.1 -k /t
 
 Create an account and organization. Choose a currency, business time zone, and warehouse. Create a product and SKU, choose **Receive stock**, save a draft, and review its quantity, cost, date and reference. **Post receipt** records stock and audit history. Open **View stock movements** and select the source receipt to trace the balance. A date filter shows the closing balance based on received dates.
 
-Under **Members**, enter the employee’s name and a unique staff login. Owners may create Admins or Operators. Admins may create Operators. Select **Create staff account** and give the employee the displayed login and one-time setup code privately. Staff logins use 3–40 letters, digits, dots, underscores or hyphens and are case-insensitive.
+Under **Members**, enter the employee’s name and a unique staff login. Owners may create Admins or Operators, or assign an existing custom role during staff creation. Admins may create Operators. Select **Create staff account** and give the employee the displayed login and one-time setup code privately. Staff logins use 3–40 letters, digits, dots, underscores or hyphens and are case-insensitive.
 
 For a first login, choose **Set up staff password** on the sign-in page. Enter the staff login, the code and a new password. The employee enters their assigned organization directly. On later visits choose **Sign in** and use the same login and password. Codes expire after 24 hours. **Reset staff password** ends current sessions and issues a replacement code. **Remove access** disables the staff credentials while preserving the employee’s historical posting attribution.
 
@@ -52,6 +52,10 @@ Open **Purchasing**, add a supplier, then choose **New purchase order**. Select 
 Open **Sales** to add a customer and create a sales order for one warehouse. An Owner or Admin confirms the order to reserve available stock. Use **Allocate available stock** after replenishment. Staff can use **Ship items** for a partial dispatch and open the linked issue from the shipment. An Owner or Admin can cancel outstanding quantities with a reason. Inventory shows the current on-hand, reserved and available quantities for the selected warehouse and SKU. Open a shipment’s linked issue or a PO delivery’s linked receipt to authorize a return. Staff receive uninspected customer goods into Returns Hold and release them after inspection. Available stock excludes held units.
 
 Apply the purchasing migration as the migration owner and the table grants below before starting the updated API with a restricted login.
+
+## Finance and reports
+
+Open **Valuation & margin** to compare FIFO and moving average through a business date, inspect supplier cost evidence and review a valuation close. Under **Reports → Finance**, use a payment period for cash, a cutoff date for outstanding balances, or a reporting period for company-wide valuation and margin. **Cash reconciliation** shows the current matching status. **Reports → Operations** shows stock, sales fulfilment and incoming purchases. Select a summary, open its source and use **Back** to return to the report. [M4 Finance](docs/m4-finance.md) · [M5 valuation](docs/m5-inventory-valuation.md) · [M6 report definitions](docs/m6-dashboards-and-analysis.md)
 
 ## Verification
 

@@ -79,3 +79,7 @@ Added 28 PNG captures to the [screenshot walkthrough](../screenshots/README.md#m
 ## Inventory standards guide through M6 · 29 November 2026
 
 Revised the [standards guide](../output/pdf/pqerp-inventory-standards.pdf) and preserved the baseline comparison in the [page map](inventory-standards-review.md). The guide covers M5 valuation, M6 measures and the evidence a company and its auditor need for statutory use. Reviewed the cited legal and standards material, checked the worked figures against milestone records, rendered all 13 pages and checked page numbering and PDF link annotations. The release remains subject to entity-specific policy, live provider acceptance and production control verification.
+
+## Documentation status through M6 · 29 November 2026
+
+The roadmap opening still stopped at M4, although the later verification entries recorded M5 and M6. Updated the roadmap summary and M6 row, README navigation, milestone handoffs, permissions guidance and screenshot index. The M6 guide now identifies the final tested application revision and clarifies the incoming-stock population and first-dispatch evidence display. The repository maintenance instructions now call for checking current summaries alongside the dated milestone records. Checked the documentation against the [M5 handoff](#m5-main-branch-handoff--29-november-2026) and [M6 acceptance record](m6-dashboards-and-analysis.md#implementation-and-acceptance--29-november-2026), validated local Markdown links and heading targets, and ran the Git whitespace check.

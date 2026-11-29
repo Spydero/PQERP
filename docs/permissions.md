@@ -58,7 +58,7 @@ Shipment reversals reopen the line and reserve up to the restored quantity avail
 
 ## Planned Roles & approvals workspace
 
-**Decision · 28 November 2026.** Adopt one organisation-level workspace shared by Inventory, Purchasing, Sales and Finance. The matrix above describes shipped permissions. The following design is scheduled for implementation.
+**Decision · 28 November 2026.** Adopt one organisation-level workspace shared by Inventory, Purchasing, Sales and Finance. The table below records the original design. The workspace, role assignment and approval rules shipped. JSON role export and import remain planned. See [shipped access controls](#shipped-access-controls) for the permissions in effect.
 
 | Tab | Planned behaviour |
 |---|---|
