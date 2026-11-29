@@ -202,3 +202,7 @@ Sales intake shows saved source mappings first. Add mapping opens the editor, wh
 ### 30 November 2026 · M7 implementation close
 
 Recorded the delivered intake, reconciliation, Operations and Finance workflows and the Fieldstone manual results. WooCommerce passed against a real local store, including the MUG stock difference of +1. Shopify has simulator coverage. Other platforms using the custom webhook contract await live verification. The close records earlier automated runs and the merchant walkthrough. Documentation links and diff whitespace were checked for this entry. M8 is deferred. [Scope, verification and remaining release work](m7-acceptance.md#milestone-close)
+
+### 30 November 2026 · Project license
+
+Adopted the [MIT License](../LICENSE) for PQERP and added the SPDX identifier to the root, API and web package metadata. Verified the README license link and matching lockfile entries.

@@ -154,3 +154,7 @@ GRANT SELECT, INSERT, UPDATE ON "CommerceConnection", "CommerceMapping", "Commer
 GRANT SELECT, INSERT, UPDATE ON "CommerceScan" TO pqerp_app;
 GRANT SELECT, INSERT ON "CommerceObservation", "CommerceEvent" TO pqerp_app;
 ```
+
+## License
+
+PQERP is licensed under the [MIT License](LICENSE). Third-party dependencies retain their respective licenses.
