@@ -27,3 +27,11 @@ Finance retains official policy approval. Production migration, volume and resto
 ## Staff roles and Finance presentation · 29 November 2026
 
 Owners can assign an existing custom role while creating a staff account. The assignment appears in access history. Local verification and sandbox invoices display “Test copy” on screen and in the PDF. The Finance evidence disclosure and sidebar layout were updated. The browser specifications cover staff creation with a named role, keyboard operation of the evidence form and the invoice label. API and web type checks passed before this commit. See the [M4 Finance plan](m4-finance.md).
+
+## M5 main-branch handoff · 29 November 2026
+
+The fast-forward from the approved plan at `f85eca4` includes the core report and close (`4b04606`), report UI and inventory error handling (`71e7c42`), FIFO return-release correction and workflow map (`5a6f8f5`), and staff-role and Finance updates (`9772e61`).
+
+Verification used the exact application tree at `9772e61` with an isolated PostgreSQL database. All 63 API tests, 11 PostgreSQL integration tests and 19 Chromium workflows passed, including staff creation with a custom role and the signed valuation walkthrough. Both TypeScript checks and the Next.js production build passed. The handoff commit adds this entry to the tested tree.
+
+For production cutover, apply the three M5 migrations and [runtime grants](../README.md#finance-runtime-grants) before the updated application serves traffic. Production deployment, volume and restore checks and Finance policy adoption remain separate release steps. [Milestone verification log](plan.md#m5-implementation-and-verification--29-november-2026)
