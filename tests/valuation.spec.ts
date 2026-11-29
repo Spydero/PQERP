@@ -170,6 +170,19 @@ test("Finance previews and signs provisional stock, follows a late bill and open
     page.getByRole("button", { name: /^Close valuation through/ }),
   ).toBeDisabled();
 
+  await button("Reports").click();
+  await button("Finance").click();
+  await page.getByRole("combobox",{name:"Report",exact:true}).selectOption("margin");
+  await page.getByLabel("Through date").fill("2020-11-30");
+  await expect(page.getByRole("row").filter({hasText:"FIFO"})).toContainText("600.00");
+  await page.getByLabel("Through date").fill("2020-12-31");
+  await page.getByLabel("Period start").fill("2020-12-01");
+  for(const method of ["FIFO","Moving average"]){
+    const row=page.getByRole("row").filter({hasText:method});
+    await expect(row.locator("td").nth(4)).toHaveText("624.00");
+    await expect(row.locator("td").nth(8)).toHaveText("24.00");
+    await expect(row.locator("td").nth(9)).toHaveText("16.00");
+  }
   const worker = await browser.newContext({
     baseURL: process.env.PQERP_TEST_URL,
   });

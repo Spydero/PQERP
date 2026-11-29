@@ -64,7 +64,7 @@ export function scoped<T>(
         throw new Problem(403, "Access denied for this organization.");
       }
       return action({ tx, orgId, userId, role: member.role, customRights: custom?.rights }, req);
-    }, { isolationLevel: valuation ? Prisma.TransactionIsolationLevel.Serializable : Prisma.TransactionIsolationLevel.ReadCommitted, timeout });
+    }, { isolationLevel: valuation ? Prisma.TransactionIsolationLevel.Serializable : req.method==="GET" && req.path.startsWith("/reports/") ? Prisma.TransactionIsolationLevel.RepeatableRead : Prisma.TransactionIsolationLevel.ReadCommitted, timeout });
     let result;
     for (let attempt = 0; ; attempt++) {
       try { result = await run(); break; } catch (error) {

@@ -104,6 +104,12 @@ def test_provisional_close_then_partial_bills_credit_and_settlement(ledger,signe
         amount="10", reason="Price correction", category="Price allowance")
     if signed:
         assert report(call,NOV) == a
+        for end,start,figures in [(NOV,"2020-11-01",("600.00","400.00","0.00","0.00")),(DEC,"2020-12-01",("624.00","16.00","24.00","16.00"))]:
+            selection={"from":start,"to":end,"evidenceAt":report(call,end)["evidenceAt"]}
+            for suffix in ["","/summary","/export"]:
+                rows=call("GET","/finance/reports/margin"+suffix,params=selection)["rows"]
+                assert len(rows)==2
+                assert [tuple(r["cells"][k] for k in ("inventory","cogs","forwardedInventory","forwardedCogs")) for r in rows]==[figures]*2
     else:
         assert report(call,NOV,evidenceAt=preview["evidenceAt"]) == preview
         assert values(report(call,NOV)) == [("624.00","416.00","284.00")]*2

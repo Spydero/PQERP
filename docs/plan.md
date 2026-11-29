@@ -686,3 +686,7 @@ Implemented the approved Option 2 comparison from f85eca4. Finance can review bo
 **Release status.** Verification used disposable organisations on an isolated database. Production migration, production-scale timings, restoration and Finance policy adoption remain outstanding. The M7 import service is outside this release. Retry coverage uses the existing idempotent document and delivery APIs.
 
 The [pilot follow-up and subsequent verification](change-notes.md) record the later UI checks and costing fixes. See the [database workflow map](database-workflows.md) for the underlying records.
+
+## M6 implementation and verification · 29 November 2026
+
+Reports now provides Operations and Finance views with source-linked tables, filters, stock and cash trends and selected JSON exports. The isolated acceptance run verified the one-unit low-stock warning at Main, a first-dispatch result of 1/2 (50%), ₹325 outstanding after collection, zero external flow from a transfer, and one +₹24/+₹16 reconciliation per valuation method. All 68 API, 12 PostgreSQL and 20 Chromium tests passed, plus both TypeScript checks and the production build. The [M6 acceptance record and walkthrough](m6-dashboards-and-analysis.md#implementation-and-acceptance--29-november-2026) includes grant revocation, legacy exclusions and release dependencies. M7 integration and M8 production-volume and recovery work remain open.

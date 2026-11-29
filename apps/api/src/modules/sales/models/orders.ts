@@ -305,7 +305,11 @@ export async function ship(
     where: { id },
     data: { revision: { increment: 1 } },
   });
-  await audit(ctx, id, "sales.shipped", { shipmentId: record.id, lines });
+  const firstDispatch = order.shipments.length === 0
+    ? order.lines.map(line => ({ lineId: line.id, outstanding: line.outstanding,
+        dispatched: lines.find(item => item.lineId === line.id)?.quantity ?? 0 }))
+    : undefined;
+  await audit(ctx, id, "sales.shipped", { shipmentId: record.id, lines, ...(firstDispatch && { firstDispatch }) });
   return tx.shipment.findUniqueOrThrow({
     where: { id: record.id },
     include: { items },

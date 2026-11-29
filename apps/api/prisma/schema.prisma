@@ -93,6 +93,7 @@ model Member {
   @@id([orgId,userId])
 }
 model Warehouse {
+  minima StockMinimum[]
   salesOrders SalesOrder[]
   orders PurchaseOrder[]
   active Boolean @default(true)
@@ -117,6 +118,7 @@ model Product {
   @@unique([orgId,id])
 }
 model Sku {
+  minima StockMinimum[]
   classification String?
   salesLines SalesLine[]
   orderLines PurchaseLine[]
@@ -616,4 +618,14 @@ model ValuationAdjustment {
   postedAt DateTime
   difference Decimal? @db.Decimal(38,4)
   @@index([orgId,postedAt],map:"ValuationAdjustment_org_posted")
+}
+
+model StockMinimum {
+  orgId String
+  warehouseId String
+  skuId String
+  minimum Int
+  sku Sku @relation(fields:[orgId,skuId],references:[orgId,id])
+  warehouse Warehouse @relation(fields:[orgId,warehouseId],references:[orgId,id])
+  @@id([orgId,warehouseId,skuId])
 }

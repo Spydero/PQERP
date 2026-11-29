@@ -1,3 +1,4 @@
+import { reports } from "./modules/reports/routes";
 import finance from "./modules/finance/routes";
 import { activate, activation } from "./modules/organization/models/staff";
 import express, { type ErrorRequestHandler } from "express";
@@ -42,6 +43,7 @@ app.use("/api", express.json(), async (req, res, next) => {
   res.locals.userId = session.user.id;
   next();
 });
+app.use("/api",reports);
 app.use("/api/organizations", organizations);
 app.use("/api/catalog", catalog);
 app.use("/api/inventory", inventory);

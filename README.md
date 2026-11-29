@@ -126,3 +126,11 @@ GRANT SELECT, INSERT ON "FinancePortion", "CashEntry", "TaxCode" TO pqerp_app;
 Invoicing setup creates local verification invoices. For an authorised Clear sandbox test only, configure the server variables `PQERP_IRP_SANDBOX_ORG`, `PQERP_IRP_SANDBOX_GSTIN` and `PQERP_IRP_SANDBOX_TOKEN` for the onboarded test seller. Submission sends the issued B2B payload to the sandbox. After an uncertain response, retrieve the existing IRN from the provider and use Reconcile sandbox registration. Live onboarding and pilot decisions are tracked in the [Finance decision log](docs/m4-finance.md).
 
 The separate Live GST profile requires the deployment's `PQERP_LIVE_INVOICE_ORG`, complete seller and buyer details and an accountant confirmation reference. For a confirmed, authorised live Clear connection, use `PQERP_IRP_LIVE_ORG`, `PQERP_IRP_LIVE_GSTIN` and `PQERP_IRP_LIVE_TOKEN`. A token is restricted to its configured organisation and comma-separated GSTIN list. Live and verification postings use separate organisations. The live submission action calls the production endpoint and can create a statutory record. The local acceptance suite uses no production credentials.
+
+### Reports runtime grant
+
+After applying the M6 migration, grant the application login access to the warehouse reporting settings.
+
+```sql
+GRANT SELECT, INSERT, UPDATE, DELETE ON "StockMinimum" TO pqerp_app;
+```

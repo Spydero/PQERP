@@ -82,3 +82,9 @@ The Owner manages named roles under **Roles & approvals**. Copy Operator, the de
 Staffed organisations need an independent Owner/Admin for supplier payments and refunds. The Owner may extend review to transfers at or above an amount in organisation currency. Sole-owner self-posting requires the enabled rule and exactly one member. The audit records use of the exception. JSON role export/import remains a future portability feature.
 
 **M5 valuation.** Custom roles can grant `finance.valuationView` for report, source allocation and export access, or `finance.valuationClose` for preview and sign-off. Both require Finance workspace access. Close authority includes reading its preview. The API rechecks membership and effective permissions on every read, export and close retry.
+
+## Reports
+
+Reports, their summary counts, chart source rows and JSON exports use current membership in the selected organisation. Operations requires `inventory.view`, `purchasing.view` or `sales.view` for the corresponding report. Inventory readers can see a shortfall. The server includes incoming PO quantities and links only with purchasing view access. Editing or clearing a minimum uses `inventory.stockControl`. The minimum history uses `inventory.view`.
+
+Cash, outstanding balances and reconciliation status use `finance.view`. Matching still requires the existing reconciliation grant. Company-wide valuation and margin reuse `finance.valuationView` or `finance.valuationClose`. Source documents enforce their own grants when opened. See the [M6 milestone](m6-dashboards-and-analysis.md).

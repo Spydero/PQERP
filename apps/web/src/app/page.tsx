@@ -30,7 +30,8 @@ import { Purchasing, OrderDetail } from "../views/purchasing/Purchasing";
 import { Roles } from "../views/organization/Roles";
 import { Finance } from "../views/finance/Finance";
 import { Valuation } from "../views/finance/Valuation";
-type Tab = "Inventory at cost" | "Roles & approvals" | "Billing" | "Cash & Bank" | "Cash Flow" | "Sales" | "Sales order" | "Purchasing" | "Order" | "Access history" | "Transfers" | "Transfer" | "New transfer" | "Warehouses" |
+import { Reports, type Selection } from "../views/reports/Reports";
+type Tab = "Reports" | "Inventory at cost" | "Roles & approvals" | "Billing" | "Cash & Bank" | "Cash Flow" | "Sales" | "Sales order" | "Purchasing" | "Order" | "Access history" | "Transfers" | "Transfer" | "New transfer" | "Warehouses" |
   "Inventory" | "Catalog" | "Receipts" | "Members" | "Receive" | "Receipt" | "Issues" | "Issue" | "New issue";
 function Workspace({ membership }: { membership: Membership }) {
   const org = membership.organization;
@@ -43,6 +44,7 @@ function Workspace({ membership }: { membership: Membership }) {
     may("sales.view") ? "Sales" : may("purchasing.view") ? "Purchasing" : "Catalog";
   const catalog = useRead<Sku[]>("catalog/skus", org.id, may("catalog.view"));
   const [tab, showTab] = useState<Tab>(home);
+  const [reportSelection, selectReport] = useState<Selection>({area:"Operations",report:"",filters:{}});
   const [selected, select] = useState("");
   const [financeId,setFinanceId]=useState("");
   const [order, setOrder] = useState("");
@@ -142,6 +144,7 @@ function Workspace({ membership }: { membership: Membership }) {
             <Icon name={t} />{t}
           </button>
         ))}
+        {(valuationView || ["inventory","sales","purchasing","finance"].some(m=>may(m+".view"))) && <button aria-current={tab==="Reports"?"page":undefined} onClick={()=>setTab("Reports")}>Reports</button>}
         {membership.role==="Owner" && <button aria-current={tab==="Roles & approvals"?"page":undefined} onClick={()=>setTab("Roles & approvals")}><Icon name="Access"/>Roles &amp; approvals</button>}
         {may("finance.view") && <strong className="navtitle">Finance</strong>}
         {may("finance.view") && (["Billing","Cash & Bank","Cash Flow"] as const).map(t=><button key={t} aria-current={tab===t?"page":undefined} onClick={()=>{setFinanceId("");setTab(t)}}>{t}</button>)}
@@ -185,6 +188,15 @@ function Workspace({ membership }: { membership: Membership }) {
             {tab === "Catalog" && may("catalog.view") && (
               <Catalog org={org.id} items={items} open={stock} />
             )}
+            {tab==="Reports" && <Reports org={org} items={items} may={may} valuation={valuationView} manage={rights?rights.includes("inventory.stockControl"):manage} selection={reportSelection} select={selectReport} open={s=>{
+              if(s.kind==="Sale")openSale(s.id);
+              if(s.kind==="Purchase")openOrder(s.id);
+              if(s.kind==="Finance")openFinance(s.id);
+              if(s.kind==="Receipt")open(s.id);
+              if(s.kind==="Issue")openIssue(s.id);
+              if(s.kind==="Transfer")openTransfer(s.id);
+              if((s.kind==="Stock" || s.kind==="Entry") && s.skuId){setValuationEntry(s.kind==="Entry"?s.id:"");setCutoff("");stock(s.skuId,s.warehouseId)}
+            }}/>}
             {tab==="Inventory at cost" && valuationView && <Valuation org={org} canViewStock={may("inventory.view")} canClose={rights?rights.includes("finance.valuationClose"):manage}
               openSource={(kind,id,skuId,warehouseId)=>{if(kind==="Entry" && skuId){setValuationEntry(id);setCutoff("");stock(skuId,warehouseId)} if(kind==="Finance")openFinance(id); if(kind==="Receipt")open(id); if(kind==="Issue")openIssue(id); if(kind==="Transfer")openTransfer(id)}}/>}
             {["Billing","Cash & Bank","Cash Flow"].includes(tab) && <Finance key={tab} org={org} area={tab} manage={manage} owner={membership.role==="Owner"} rights={rights} items={items} selected={financeId} select={setFinanceId} openSale={openSale} openReceipt={open}/>}
