@@ -62,3 +62,15 @@ The standalone installation initially inferred a filesystem path in its site URL
 A concurrent regression run let the ordinary API worker consume a simulator delivery with no matching local installation credentials. Missing server credentials now produce a retryable processing failure. The crash harness also owns a separately migrated database, so its process kills and withheld responses run deterministically. The supplementary Shopify browser run also used a private database and a single configured worker after a competing unconfigured worker delayed replay in a shared fixture. Configure every worker serving a given installation with the same private registry. Verified the final migration from scratch. The earlier copy applied to the shared verification database differed only by a trailing newline, and its verification-only checksum was aligned after checking the old bytes.
 
 For M8, take the implementation revision above, v1 contract, migration `202611290005_commerce`, [restricted runtime grants](../README.md#commerce-runtime-grants) and this replay procedure. Complete the Shopify development-store run before accepting that provider. The merchant, Finance and operations team still own the live cutover, opening-order reconciliation, restricted deployment, throughput and restore targets, sign-offs and release decision. M8 pilot execution has not started. [M8 rehearsal plan](m8-pilot-and-release.md)
+
+## Sales workspace repair · 29 November 2026
+
+Tested local implementation `d0cd43a85e0eb09fa8e8baed0d4c35aee0873110` with PostgreSQL and Chromium. The reported workspace still ran an M6 schema. Customers loaded, but Sales order reads joined the missing CommerceOrder table. Two other local databases also needed migrations.
+
+| Case | Expected | Observed |
+|---|---|---|
+| Existing affected organisation after migration | Existing documents are readable | All three Sales orders and their details, two customers, three purchases, eight receipts and three issues loaded. Transfers returned an empty list. Eleven report queries completed. |
+| API launched against an incomplete schema | Report unavailability before serving business requests or consuming orders | The isolated PostgreSQL regression removed the expected commerce table by renaming it. Auth, Sales, intake, Purchasing, Finance, Inventory and webhook requests returned 503. Restoring the table restored ordinary session responses and access checks without restarting the API. |
+| One Sales list request fails | Identify the failed list and allow an in-place retry while Customers remains available | Chromium showed the buyer alongside the order error, retried the list and displayed the existing draft. [Sales retry panel](../screenshots/77-sales-retry.png) |
+
+All 69 API, 14 PostgreSQL and 22 browser tests passed. Both TypeScript checks and the production build passed. The browser case also passed separately while capturing the screenshot. Shopify development-store acceptance and M8 release work remain open.

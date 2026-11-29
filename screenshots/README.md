@@ -421,3 +421,9 @@ The independent WooCommerce storefront and merchant both saw two mugs at ₹175 
 ![Earlier order and reconciliation disposition](74-earlier-review.png)
 ![Mapping replay and linked draft](75-intake-replay.png)
 ![Simulated Shopify checkpoint and delayed delivery](76-shopify-recovery.png)
+
+### Retrying the Sales order list
+
+When an order-list request fails, choose **Retry sales orders** in the affected panel. The Customers list remains available. [Verification](../docs/m7-acceptance.md#sales-workspace-repair--29-november-2026)
+
+![Sales orders panel with its retry action](77-sales-retry.png)

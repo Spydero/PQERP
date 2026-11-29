@@ -61,6 +61,8 @@ Open **Valuation & margin** to compare FIFO and moving average through a busines
 
 ## Verification
 
+On startup the API checks every mapped table and column using its configured runtime login. If a workspace returns HTTP 503 with database guidance, identify the database used by **that API process**, run pending migrations with its migration owner and apply the runtime grants below. The API retries every five seconds and starts its commerce worker after the check succeeds. The PostgreSQL suite exercises startup against an incomplete schema and recovery after repair.
+
 Run `npm run check` and `npm run build` from the repository root. For browser and database tests, use a separate PostgreSQL database. The tests create isolated organizations and inventory documents.
 
 1. Configure a test environment file using the same keys as `.env.example` and the test database URL. Apply the migration using `node --env-file=.local/verify.env node_modules/prisma/build/index.js migrate deploy --schema apps/api/prisma/schema.prisma`.

@@ -1,6 +1,6 @@
 # M7 · Commerce order intake
 
-**Status.** Implemented locally. The [acceptance and M8 handoff](m7-acceptance.md) records the standalone WooCommerce store, simulator results and outstanding Shopify development-store verification. Cutover policy approved on 29 November 2026.
+**Status.** Implemented locally. The [acceptance and M8 handoff](m7-acceptance.md) records the standalone WooCommerce store, simulator results, workspace database recovery and outstanding Shopify development-store verification. Cutover policy approved on 29 November 2026.
 
 **Planning decision · 29 November 2026.** Support Shopify and independent senders through the same draft workflow. Each pilot order uses one mapped PQERP warehouse. The selling platform supplies the commercial order. Warehouse staff review it in Sales. A user with sales confirmation rights confirms the draft, reserving available units through M3. The built-in Owner and Admin can confirm. The built-in Operator can review and ship reserved lines. Dispatch and invoice issuance follow M3 and M4. The pilot accountant maintains the statutory books in the existing accounting system and reconciles the operational records. Stock publication, automatic fulfilment, refunds, payouts and ledger synchronisation are candidates for later milestones.
 
