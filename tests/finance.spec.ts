@@ -87,7 +87,8 @@ test("dispatch invoice, collect next day and reconcile the printed amount", asyn
   await button("Post billed dispatch").click();
   await expect(page.getByText("Dispatched · DISP-3", { exact: true })).toBeVisible();
   await expect(page.getByText("Invoice issued", { exact: true })).toBeVisible();
-  await expect(page.getByText("Test invoice · Local verification")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Invoice", exact: true })).toBeVisible();
+  await expect(page.getByText("Test copy", { exact: true })).toBeVisible();
   await expect(page.getByText("Bill to", { exact: true })).toBeVisible();
   await shot("41-dispatch-invoice.png");
   await page.pdf({ path: info.outputPath("invoice.pdf"), format: "A4" });

@@ -49,6 +49,10 @@ test("owner assigns a bookkeeper, reviews a transfer and matches the evidence", 
     await expect(ownerRow.getByText("Owner", {exact:true})).toBeVisible();
     await expect(ownerRow.getByRole("combobox")).toHaveCount(0);
     await expect(page.getByRole("main").getByRole("button",{name:"Members",exact:true})).toHaveAttribute("aria-pressed","true");
+    const selectedNav = page.getByRole("navigation").getByRole("button", { name: "Roles & approvals" });
+    const inventoryNav = page.getByRole("navigation").getByRole("button", { name: "Inventory" });
+    expect(await selectedNav.evaluate(el => el.clientHeight)).toBe(await inventoryNav.evaluate(el => el.clientHeight));
+    expect(await selectedNav.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await shot("51-owner-access.png");
     const desktop = page.viewportSize()!;
     await page.setViewportSize({width:390,height:844});
@@ -130,7 +134,14 @@ test("owner assigns a bookkeeper, reviews a transfer and matches the evidence", 
     await expect(button("Post transfer")).toBeEnabled();
     await shot("48-transfer-approval.png");
     await button("Post transfer").click();
-    await page.getByText("Match evidence", { exact: true }).click();
+    const matchEvidence = page.getByText("Match evidence", { exact: true });
+    const cashSlip = page.getByLabel("Cash record or deposit slip");
+    await matchEvidence.click();
+    await expect(cashSlip).toBeVisible();
+    await matchEvidence.press("Space");
+    await expect(cashSlip).toBeHidden();
+    await matchEvidence.press("Enter");
+    await expect(cashSlip).toBeVisible();
     await page
       .getByLabel("Bank statement line reference")
       .fill("NOV28-BANK-008");
@@ -142,4 +153,32 @@ test("owner assigns a bookkeeper, reviews a transfer and matches the evidence", 
   } finally {
     await worker.dispose();
   }
+});
+
+test("Owner creates staff with an existing custom role", async ({ page }, info) => {
+  const api = page.request;
+  expect((await api.post("/api/auth/sign-up/email", {
+    data: { name: "Test owner", email: randomUUID() + "@example.test", password: randomUUID() },
+  })).ok()).toBeTruthy();
+  const org = await (await api.post("/api/organizations", {
+    data: { name: "Staff role test", warehouse: "Main", timezone: "Asia/Kolkata", currency: "INR" },
+  })).json();
+  const headers = { "X-Organization": org.id };
+  const role = await (await api.post("/api/organizations/access/roles", {
+    headers, data: { name: "Bookkeeper", rights: ["finance.view", "finance.draft"], revision: 0 },
+  })).json();
+  await page.goto("/");
+  await page.getByRole("button", { name: "Members", exact: true }).click();
+  await page.getByLabel("Staff name").fill("Demo bookkeeper");
+  await page.getByLabel("Staff login").fill(randomUUID());
+  await page.getByRole("combobox", { name: "Role", exact: true }).selectOption({ label: "Bookkeeper" });
+  await page.screenshot({ path: info.outputPath("bookkeeper-selection.png") });
+  await page.getByRole("button", { name: "Create staff account" }).click();
+  await expect(page.getByRole("heading", { name: "First sign-in" })).toBeVisible();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.locator(".member-row").getByText("Bookkeeper", { exact: true })).toBeVisible();
+  const members = await (await api.get("/api/organizations/members", { headers })).json();
+  expect(members.find((m: { user: { name: string } }) => m.user.name === "Demo bookkeeper"))
+    .toMatchObject({ role: "Operator", accessRoleId: role.id, accessRole: { name: "Bookkeeper" } });
+  await page.screenshot({ path: info.outputPath("bookkeeper-assigned.png") });
 });

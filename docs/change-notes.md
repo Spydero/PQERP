@@ -23,3 +23,7 @@ A mixed-price return exposed a FIFO ordering error. A customer returned a ₹100
 The isolated branch copy contained the committed application plus this fix and regression. All 63 API tests, 11 PostgreSQL integration tests and 18 Chromium workflows passed. The earlier count of 19 included a local M4 browser test. API and web type checks and the production build passed. An initial API run used a different origin from the configured sign-in origin and received 403 responses. The successful rerun used the configured web origin. The workflow map's read-only SQL example resolved a bill portion for six units at ₹100 with a ₹30 adjustment back to the receipt movement.
 
 Finance retains official policy approval. Production migration, volume and restore checks remain release work. See the [approved plan](m5-inventory-valuation.md) and [database workflow map](database-workflows.md).
+
+## Staff roles and Finance presentation · 29 November 2026
+
+Owners can assign an existing custom role while creating a staff account. The assignment appears in access history. Local verification and sandbox invoices display “Test copy” on screen and in the PDF. The Finance evidence disclosure and sidebar layout were updated. The browser specifications cover staff creation with a named role, keyboard operation of the evidence form and the invoice label. API and web type checks passed before this commit. See the [M4 Finance plan](m4-finance.md).

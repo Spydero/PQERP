@@ -12,17 +12,12 @@ export async function downloadInvoice(doc: Doc) {
   const s = doc.snapshot;
   const seller = s.registration?.address;
   const buyer = s.buyer;
+  const testCopy = s.environment === "Local verification" || s.environment === "Sandbox";
   const content: Content[] = [];
-  if (s.environment === "Local verification") {
-    content.push({
-      text: "Test invoice · Local verification",
-      bold: true,
-      marginBottom: 8,
-    });
-  }
   content.push(
     { text: "Invoice", fontSize: 22, bold: true },
-    { text: doc.number, fontSize: 14, bold: true, marginBottom: 10 },
+    { text: doc.number, fontSize: 14, bold: true, marginBottom: testCopy ? 0 : 10 },
+    ...(testCopy ? [{ text: "Test copy", fontSize: 10, color: "#435b60", marginBottom: 10 }] : []),
     { text: "Invoice date · " + doc.effective.slice(0, 10) },
     { text: "Sales order · " + s.order, marginBottom: 14 },
     {

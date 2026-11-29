@@ -31,10 +31,11 @@ summary { list-style: none; font-weight: 550; }
 summary::-webkit-details-marker { display: none; }
 .avatar { width: 30px; height: 30px; border-radius: 50%; background: #dfefe9; color: #285c50; }
 header details p { position: absolute; right: 0; top: 100%; z-index: 2; padding: 15px; background: white; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 26px #193c4114; }
-.workspace { display: grid; grid-template-columns: 204px minmax(0, 1fr); min-height: calc(100dvh - 66px); }
+.workspace { display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: calc(100dvh - 66px); }
 aside { background: white; border-right: 1px solid var(--line); padding: 28px 14px 16px; display: flex; flex-direction: column; }
 .navtitle { display: block; padding: 0 12px 13px; font-size: 12px; font-weight: 600; color: var(--muted); }
-aside button { display: flex; justify-content: flex-start; width: 100%; gap: 11px; padding: 10px 12px; margin-bottom: 3px; background: transparent; color: var(--muted); font-weight: 500; }
+aside button { white-space: nowrap; text-align: left; display: flex; justify-content: flex-start; width: 100%; gap: 11px; padding: 10px 12px; margin-bottom: 3px; background: transparent; color: var(--muted); font-weight: 500; }
+aside button + .navtitle { margin-top: 12px; }
 aside button:hover { background: #f2f6f5; }
 aside button[aria-current="page"] { background: var(--active); color: #155748; font-weight: 650; }
 .location { margin-top: auto; padding: 18px 8px 2px; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
@@ -168,7 +169,6 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; min-width
 .invoice-heading,.invoice-parties {display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;margin-bottom:1.25rem}
 .invoice-heading h2 {margin:.3rem 0}
 .invoice-heading small,.invoice-parties small {display:block;color:#435b60}
-.invoice-test {display:inline-block;border:1px solid currentColor;padding:.2rem .6rem}
 .invoice-parties {border-block:1px solid #cbd6d6;padding:1rem 0}
 .invoice-parties > div {flex:1;min-width:12rem}
 .invoice-lines :is(th,td):nth-child(n+3) {text-align:right;font-variant-numeric:tabular-nums}
@@ -206,9 +206,12 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; min-width
 .access-owner { background: #eef3f3; padding: 3px 12px; border-radius: 12px; font-weight: 600; }
 .access-assignment { align-items: end; max-width: 100%; }
 .access-assignment select { width: 13rem; max-width: 100%; }
+.evidence-action > summary { color: #155748; border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; }
+.evidence-action > summary:hover { background: #eef5f3; }
+.evidence-action[open] > form { margin-top: 12px; }
 .access-content details > summary { color: #155748; padding-block: 6px; }
-.access-content details > summary::before { content: ""; width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
-.access-content details[open] > summary::before { transform: rotate(45deg); }
+.access-content details > summary::before, .evidence-action > summary::before { content: ""; width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.access-content details[open] > summary::before, .evidence-action[open] > summary::before { transform: rotate(45deg); }
 .access-member details { margin-top: 10px; }
 @media (max-width: 540px) {
   .access-sections { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }

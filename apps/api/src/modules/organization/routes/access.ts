@@ -19,6 +19,12 @@ const definition = z.object({
   revision: z.number().int().nonnegative(),
 });
 router.get(
+  "/access/role-options",
+  scoped("assignRoles", ctx => ctx.tx.accessRole.findMany({
+    where: { orgId: ctx.orgId }, select: { id: true, name: true }, orderBy: { name: "asc" },
+  })),
+);
+router.get(
   "/access",
   scoped("assignRoles", async (ctx) => ({
     rights: roleRights,

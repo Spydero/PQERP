@@ -442,9 +442,9 @@ function DocumentView({
           <>
             <div className="invoice-heading">
               <div>
-                {s.environment === "Local verification" && <strong className="invoice-test">Test invoice · Local verification</strong>}
                 <h2>Invoice</h2>
                 <strong>{d.number ?? d.reference}</strong>
+                {(s.environment === "Local verification" || s.environment === "Sandbox") && <small>Test copy</small>}
               </div>
               <div>
                 <small>Invoice date</small>{d.effective.slice(0, 10)}
@@ -774,7 +774,7 @@ function DocumentView({
         {d.postedAt && d.entries.length>0 && d.kind!=="Opening" && <section><h3>Reconciliation</h3>
           <p>{d.reconciliation ? "Reconciled" : "Awaiting evidence"}</p>
           {d.reconciliation && <p>{[d.reconciliation.statementRef,d.reconciliation.cashRef].filter(Boolean).join(" · ")} · {new Date(d.reconciliation.at).toLocaleString()}</p>}
-          {(manage||rights?.includes("finance.reconcile")) && <details key={d.reconciliation?.revision??0}><summary>{d.reconciliation?"Correct evidence":"Match evidence"}</summary>
+          {(manage||rights?.includes("finance.reconcile")) && <details className="evidence-action" key={d.reconciliation?.revision??0}><summary>{d.reconciliation?"Correct evidence":"Match evidence"}</summary>
             <form onSubmit={e=>{e.preventDefault();write.mutate({path:path+"/reconcile",body:{...fields(e.currentTarget),revision:d.reconciliation?.revision??0}})}}>
               {d.entries.some(v=>v.account==="Bank") && <label>Bank statement line reference<input name="statementRef" required defaultValue={d.reconciliation?.statementRef??""}/></label>}
               {d.entries.some(v=>v.account==="Cash") && <label>Cash record or deposit slip<input name="cashRef" required defaultValue={d.reconciliation?.cashRef}/></label>}

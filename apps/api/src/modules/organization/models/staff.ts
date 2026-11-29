@@ -3,25 +3,32 @@ import { Prisma } from "@prisma/client";
 import { hashPassword } from "better-auth/crypto";
 import { z } from "zod";
 import { type Context, db, label, Problem } from "../../../http";
+import { audit } from "../../finance/ledger";
 import { assignableRole } from "./organizations";
 
 const staffCode = z.string().trim().toLowerCase()
   .regex(/^[a-z0-9][a-z0-9._-]{2,39}$/, "Use 3–40 letters, digits, dots, underscores or hyphens.")
   .refine(code => z.email().safeParse(code + "@staff.invalid").success, "Check the punctuation in the staff login.");
-export const input = z.object({ name: label, staffCode, role: assignableRole.default("Operator") });
+export const input = z.object({ name: label, staffCode, role: assignableRole.default("Operator"), accessRoleId: label.optional() });
 export const activation = z.object({ staffCode, code: z.string().min(1).max(128), password: z.string().min(8).max(128) });
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 function setup() {
   const code = randomBytes(18).toString("base64url");
   return { code, data: { setupDigest: digest(code), setupExpiresAt: new Date(Date.now() + 24 * 3600000) } };
 }
-export async function create({tx, orgId, userId, role}: Context, data: z.infer<typeof input>) {
+export async function create(ctx: Context, data: z.infer<typeof input>) {
+  const { tx, orgId, userId, role } = ctx;
   if (role !== "Owner" && data.role !== "Operator") throw new Problem(403, "Only Owners can create Admins.");
+  if (data.accessRoleId && role !== "Owner") throw new Problem(403, "Only Owners can assign custom roles.");
+  if (data.accessRoleId && data.role !== "Operator") throw new Problem(422, "Choose one role for this account.");
+  const customRole = data.accessRoleId
+    ? await tx.accessRole.findUniqueOrThrow({ where: { orgId_id: { orgId, id: data.accessRoleId } }, select: { id: true, name: true } })
+    : null;
   const {code, data: secret} = setup();
   const id = randomUUID();
   try {
     await tx.user.create({ data: { id, email: data.staffCode + "@staff.invalid",
-      name: data.name, staffCode: data.staffCode, ...secret, memberships: { create: {orgId, role:data.role} } } });
+      name: data.name, staffCode: data.staffCode, ...secret, memberships: { create: {orgId, role:data.role, accessRoleId: customRole?.id} } } });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002" &&
         Array.isArray(error.meta?.target) && error.meta.target.some(field => field === "staffCode" || field === "email")) {
@@ -29,7 +36,10 @@ export async function create({tx, orgId, userId, role}: Context, data: z.infer<t
     }
     throw error;
   }
-  await tx.audit.create({data:{orgId, actorId:userId, target:id, action:"staff.created", changes:[{field:"Role",before:"",after:data.role}]}});
+  await tx.audit.create({data:{orgId, actorId:userId, target:id, action:"staff.created", changes:[{field:"Role",before:"",after:customRole?.name ?? data.role}]}});
+  if (customRole) await audit(ctx, id, "access.member.assigned", {
+    before: null, after: { role: customRole.name, accessRoleId: customRole.id },
+  });
   return { id, staffCode: data.staffCode, code };
 }
 export async function reset({tx, orgId, role, userId}: Context, id: string) {

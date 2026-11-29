@@ -54,6 +54,7 @@ type Member = {
   user: { name: string; email: string; staffCode: string | null };
 };
 export function Members({ org, isOwner, openHistory }: { org: string; isOwner: boolean; openHistory: () => void }) {
+  const options = useRead<{ id: string; name: string }[]>("organizations/access/role-options", org, isOwner);
   const list = useRead<Member[]>("organizations/members", org);
   const write = useWrite(org);
   const provision = useWrite<{ id: string; staffCode: string; code: string }>(org);
@@ -68,9 +69,11 @@ export function Members({ org, isOwner, openHistory }: { org: string; isOwner: b
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
+            const { role, ...staff } = fields(form);
+            const assignment = role && role !== "Operator" && role !== "Admin" ? { accessRoleId: role } : { role };
             provision.mutate({
               path: "organizations/members",
-              body: fields(form),
+              body: { ...staff, ...assignment },
             }, { onSuccess: () => form.reset() });
           }}
         >
@@ -82,6 +85,7 @@ export function Members({ org, isOwner, openHistory }: { org: string; isOwner: b
           {isOwner && <label>Role
             <select name="role" defaultValue="Operator">
               <option>Operator</option><option>Admin</option>
+              {options.data?.map(role => <option key={role.id} value={role.id}>{role.name}</option>)}
             </select>
           </label>}
           <button disabled={provision.isPending}>Create staff account</button>
@@ -129,7 +133,7 @@ export function Members({ org, isOwner, openHistory }: { org: string; isOwner: b
           </div>
         ))}
       </section>
-      <p role="alert">{write.error?.message || list.error?.message}</p>
+      <p role="alert">{write.error?.message || list.error?.message || options.error?.message}</p>
     </>
   );
 }
