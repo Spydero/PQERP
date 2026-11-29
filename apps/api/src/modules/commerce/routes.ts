@@ -3,6 +3,9 @@ import express, { Router } from "express";
 import { z } from "zod";
 import type { CommerceConnection } from "@prisma/client";
 import { db, scoped, Problem, label } from "../../http";
+import { readInstallation, saveReadAccess } from "./woo-installation";
+import { comparison } from "./comparison";
+import { queueScan } from "./scan";
 import { wooOrder } from "./woocommerce";
 import { instant, source } from "./contract";
 import { accept, connection, event } from "./intake";
@@ -121,6 +124,41 @@ hooks.post(
 
 export const commerce = Router();
 const path = "/intake";
+commerce.get(
+  path + "/:id/comparison",
+  scoped("view", (ctx, r) => comparison(ctx, label.parse(r.params.id))),
+);
+commerce.post(
+  path + "/:id/comparison",
+  scoped("members", async ({ tx, orgId, userId }, r) => {
+    const scan = await queueScan(tx, orgId, label.parse(r.params.id), true);
+    await tx.audit.create({
+      data: {
+        orgId, actorId: userId, target: scan.connectionId,
+        action: "commerce.scan-requested", changes: { scanId: scan.id },
+      },
+    });
+    return { id: scan.id };
+  }),
+);
+commerce.get(
+  path + "/:id/read-access",
+  scoped("members", async ({ tx, orgId }, req) => {
+    const store = await tx.commerceConnection.findFirstOrThrow({
+      where: { id: label.parse(req.params.id), orgId, kind: "WooCommerce" },
+    });
+    const access = readInstallation(store);
+    return { settings: access ? { url: access.url, warehouseId: access.comparableWarehouseId ?? null } : null };
+  }),
+);
+commerce.post(
+  path + "/:id/read-access",
+  scoped("members", async ({ tx, orgId, userId }, req) => {
+    const c = await connection(tx, label.parse(req.params.id), orgId);
+    await saveReadAccess({tx, orgId, userId}, c, req.body);
+    return {configured:true};
+  }, 30000),
+);
 const publicFields = {
   id: true,
   name: true,

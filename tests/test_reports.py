@@ -61,6 +61,8 @@ def test_location_floor_hold_and_purchase_context(sales):
         for suffix in ["","/summary","/export"]:
             row=staff.get(base+path+suffix,params=loc).json()["rows"][0]
             assert "incoming" not in row["cells"] and len(row["sources"])==1
+            for restricted in ["/inventory/reports/commerce-stock", "/sales/reports/commerce-demand", "/finance/reports/commerce-amounts"]:
+                assert staff.get(base+restricted+suffix).status_code==403
         assert staff.put(base+"/inventory/reports/minimum",json=loc|dict(minimum=10)).status_code==403
     call("DELETE","/organizations/members/"+user["id"],json={})
     assert read(call,"/purchasing/reports/incoming",reference=po["reference"])["rows"][0]["cells"]["outstanding"]==4

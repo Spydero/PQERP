@@ -1,8 +1,24 @@
 # M7 acceptance and M8 handoff
 
-The [30 November full regression](#sales-and-intake-ui-regression--30-november-2026) covers the latest local UI changes. The [proposed expansion](m7-commerce-order-intake.md#stage-1-implementation-and-audit-plan) has separate, pending acceptance cases.
+The [WooCommerce comparison acceptance](#woocommerce-comparison-and-analytics--30-november-2026) covers the current local implementation. The [earlier UI regression](#sales-and-intake-ui-regression--30-november-2026) records the original inbound workflow.
 
 Local verification on 29 November 2026 covers signed intake v1, the standalone independent WooCommerce sender and a Shopify Admin API simulator. A Shopify development-store run remains open. The [approved plan](m7-commerce-order-intake.md) defines the eight acceptance groups.
+
+## Milestone close
+
+**30 November 2026. M7 implementation is complete for the agreed local scope.** The final Fieldstone walkthrough used the local WooCommerce installation and the PQERP verification working tree based on `08dda82`, with PostgreSQL database `pqerp_verify`. The dated entries below identify the revisions and checks for each delivery.
+
+| Platform | Implementation and verification |
+|---|---|
+| WooCommerce | Tested against an actual local WooCommerce store. Coverage includes native signed order creation, checkout into Sales, duplicate delivery, missed-order recovery, and Fieldstone order and stock comparisons using a merchant-supplied Read key. |
+| Shopify | Implemented native signed intake, shop identity checks, order lookup and recovery. Automated tests exercised a simulated Shopify Admin API. End-to-end testing with an installed Shopify development store is deferred. |
+| Other platforms using custom webhooks | Implemented the signed v1 sender contract. Fixtures and the independent WooCommerce sender exercised it. End-to-end delivery from any additional storefront or platform remains untested. |
+
+**Delivered scope.** Eligible orders create a native Sales draft with source references, customer, SKU and warehouse mappings. Cutover checks, review, retries, replay and recovery handle exceptions and duplicate deliveries. Sales confirmation, reservation, dispatch, invoicing and cash posting follow the existing PQERP workflows. For WooCommerce, admins configure encrypted read credentials through the UI. Manual and scheduled scans retain findings and history for review. Operations reports demand, availability and comparable stock differences. Finance reports sales and payment evidence by currency. Store write-back and automatic corrections to PQERP drafts are outside the agreed scope.
+
+**Fieldstone manual results.** Orders 38–41 appeared as imported. Confirming order 39 showed five MUG units awaiting stock. Cancelling all five NOTE units on order 40 left zero outstanding and the scan flagged WooCommerce 5 versus PQERP 0. Finance showed INR 2,525 ordered, INR 450 cancelled and INR 0 collected. The stock report listed six products and showed MUG at 1 in WooCommerce versus 0 sellable in Main, a difference of +1.
+
+**Verification and release.** The comparison regression recorded 70 HTTP API, 15 PostgreSQL, 24 Chromium and two adapter tests passing, plus type checks and a production build. Later UI changes had targeted checks documented below. Production deployment, migration and grant verification, and pilot sign-off remain future release work. M8 has not started.
 
 ## Operator procedure
 
@@ -110,3 +126,39 @@ Final local regressions passed: 70 API, 14 PostgreSQL, 23 Chromium and two adapt
 Verified the working tree based on `787b46a` with the local copy feedback, allocation feedback, order heading and audit history changes. A fresh API and production web build served the verification database at localhost:3193. All 70 HTTP API, 14 PostgreSQL, 23 Chromium and two independent adapter tests passed. Both TypeScript projects and the production build passed. The first test server used an older API that rejected WooCommerce connections. The complete API and browser suites were rerun on the current stack.
 
 The Fieldstone manual test shows order 40 closed after cancellations of four and one on the same five-unit line, with zero shipped and billed. Earlier real WooCommerce checkout evidence and Shopify simulator coverage are recorded above. This regression did not repeat a real store checkout. Live Shopify development-store acceptance and the M8 merchant pilot remain open.
+
+## WooCommerce comparison and analytics · 30 November 2026
+
+Tested the working tree based on `08dda82`, migration `202611300001_commerce_comparison`, using Node 24, PostgreSQL in `pqerp_verify`, the isolated API on 4195, and the production web build on 3195. The provider fixture checks the HTTP method, origin, pagination and redirect policy. Orders and payment evidence in these cases are synthetic.
+
+| Case | Observed result |
+|---|---|
+| Manual request, scheduled worker and interrupted pagination | Concurrent requests shared a scan. A 503 on order page two retained the checkpoint. The retry resumed that page and read the product and variation collections before publishing. |
+| Missing and late order | The scan recorded a missing delivery and created zero Sales orders. Delivery through intake created one draft and cleared the current finding. Scan history preserved the original missing result. |
+| Changed order and stale source response | The comparison showed three in the store against five in ERP. All five units remained reserved. A later scan returning an older source modification retained the newer comparison. |
+| Demand and payment | Five draft units moved to confirmed demand on confirmation. Cancelling two left three confirmed units. A 500 INR order showed zero collected until a posted receipt allocation existed. A draft receipt contributed zero. Browser coverage separately showed an upstream paid order with zero ERP collections. |
+| Stock comparison and scope | A managed variation with eight in the store and seven sellable in Main showed +1. Removing the warehouse coverage assertion suppressed the difference. Tenant mismatch denied the lookup. Inventory-only access denied all three commerce report endpoints, including summaries and exports. |
+
+Release work includes provisioning a dedicated read key and running a scan against an authorised WooCommerce installation, applying the migration and grants in the target workspace, and agreeing retention and scan frequency for that store's volume. Live Shopify and the M8 pilot remain separate. [Operator setup](m7-commerce-order-intake.md#using-woocommerce-comparisons)
+
+All 70 HTTP API tests, 15 PostgreSQL integration tests, 24 Chromium tests and two standalone adapter tests passed. Both TypeScript projects, the production web build and whitespace checks passed. [Browser evidence](../screenshots/80-commerce-payments.png)
+
+### Store credentials in Connection settings · 30 November 2026
+
+Tested the working tree based on `08dda82` with migration `202611300002_woo_read_access` on `pqerp_verify`. The PostgreSQL comparison test passed with synthetic provider responses, covering credential verification, encryption scoped to the connection and subsequent scans. Three commerce Chromium cases passed on ports 3195/4195, including entering dummy credentials and rejecting a loopback target. Both TypeScript checks and the web production build passed. A successful scan using the merchant's actual HTTPS store and Read key is still pending.
+
+The Fieldstone preview at localhost:3027, working tree based on `08dda82`, reached the WooCommerce orders and products endpoints over the local HTTPS bridge. Dummy credentials received HTTP 401. The other loopback port and production-mode checks returned 422. TypeScript and the Chromium connection setup test passed. The merchant still needs to test their own Read key.
+
+### Fieldstone live read scan · 30 November 2026
+
+On the verification workspace based on `08dda82`, Fieldstone saved its merchant-supplied Read key through the UI. The second local API sharing the scan queue initially rejected the loopback address. Both verification APIs now use the same fixture certificate. The scan finished with four order observations and six stock observations. The historical comparison reports order 40, line 27, NOTE, with five units in WooCommerce and zero in ERP after the ERP cancellations. The initial failed attempt remains in scan history.
+
+### Connected-store settings · 30 November 2026
+
+Working tree based on `08dda82`, local verification database and preview on port 3027. Three commerce Chromium cases passed. The settings case exercises first setup and validation, then uses a configured response fixture to check replacement and cancellation on a 390px viewport. Both TypeScript projects and the production web build passed. Merchant key rotation was not performed.
+
+The intake list revision on the working tree based on `08dda82` passed both TypeScript checks and all three commerce Chromium tests on localhost:3027. The recovery test checked the collapsed mapping editor, saved a SKU override, selected the received order and opened its linked Sales draft.
+
+### Fieldstone manual stock comparison · 30 November 2026
+
+The merchant tested the local Fieldstone WooCommerce store against the PQERP verification workspace based on `08dda82`. After saving a tracked quantity of one for MUG and scanning, the Main warehouse report showed store quantity 1, ERP sellable 0, difference +1 and status **Comparable**. The other five products showed **Store quantity unknown** and a dash for the difference. This completes the Fieldstone numerical stock check. Live Shopify development-store testing and the M8 pilot remain open.

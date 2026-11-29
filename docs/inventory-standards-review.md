@@ -23,4 +23,4 @@ Reviewed the [original ten-page baseline](https://github.com/Spydero/PQERP/blob/
 
 ### M7 evidence addendum · 29 November 2026
 
-The PDF records the M6 baseline. The M7 [acceptance and handoff](m7-acceptance.md) adds evidence for signed input, creation-time cutover, retry identity, missed-order reconciliation and source-linked Sales drafts. Confirmation, stock issue, invoice and payment retain their existing posting and approval rules.
+The PDF records the M6 baseline. The M7 [acceptance and handoff](m7-acceptance.md) adds evidence for signed input, creation-time cutover, retry identity, missed-order reconciliation and source-linked Sales drafts. The read-only expansion adds store observations and comparisons to the same trace. Sales, inventory and finance reports distinguish a store observation from a posted ERP document. Confirmation, stock issue, invoice and payment retain their existing posting and approval rules.

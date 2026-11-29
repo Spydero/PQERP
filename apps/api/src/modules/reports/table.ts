@@ -3,6 +3,7 @@ export const filters = z
   .object({
     skuId: z.string().optional(),
     warehouseId: z.string().optional(),
+    store: z.string().optional(),
     party: z.string().optional(),
     reference: z.string().optional(),
     status: z.string().optional(),

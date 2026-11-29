@@ -4,6 +4,9 @@ import { api, useRead, useWrite, type Org, type Sku } from "../../lib/api";
 
 const catalog = [
   ["position", "Stock position", "inventory", "warehouseId skuId"],
+  ["commerce-demand", "Commerce demand and availability", "sales", "store warehouseId skuId"],
+  ["commerce-stock", "Store stock comparison", "inventory", "store warehouseId skuId"],
+  ["commerce-amounts", "Commerce sales and payments", "finance", "store"],
   ["below-minimum", "Below minimum", "inventory", "warehouseId skuId"],
   [
     "movements",
@@ -46,6 +49,13 @@ const catalog = [
   ],
 ];
 const labels: Record<string, string> = {
+  storePayment: "Store payment",
+  paymentEvidence: "Payment evidence",
+  storeQuantity: "Store quantity",
+  awaitingStock: "Awaiting stock",
+  sellable: "ERP sellable",
+  difference: "Store minus ERP",
+  observed: "Observed at",
   warehouseId: "Warehouse",
   skuId: "SKU",
   sku: "SKU",
@@ -134,6 +144,8 @@ function Overview({
   const t = data.data?.totals;
   let value: string | number = t?.count ?? "—";
   let detail = id === "below-minimum" ? "SKU / warehouse pairs" : "Order lines";
+  if (id === "commerce-stock") detail = "Store products";
+  if (id === "commerce-amounts") detail = "Sales orders";
   if (!t) {
     detail = data.error ? "Request failed" : "Loading…";
   } else if (id === "first-dispatch") {
@@ -238,7 +250,7 @@ export function Reports({
   open,
 }: Props) {
   const available = catalog.filter(([id, , module]) =>
-    id === "margin" ? valuation : may(module + ".view"),
+    id === "margin" ? valuation : may(module + ".view") && (!id.startsWith("commerce-") || may("sales.view")),
   );
   const areas = ["Operations", "Finance"].filter((a) =>
     available.some((e) => (e[2] === "finance") === (a === "Finance")),
@@ -380,6 +392,9 @@ export function Reports({
           .filter((e) =>
             [
               "below-minimum",
+              "commerce-demand",
+              "commerce-stock",
+              "commerce-amounts",
               "needs-stock",
               "first-dispatch",
               "incoming",

@@ -635,6 +635,8 @@ model StockMinimum {
 }
 
 model CommerceConnection {
+  wooReadAccess String?
+  scans CommerceScan[]
   defaultWarehouseId String?
   defaultWarehouse Warehouse? @relation(fields:[orgId,defaultWarehouseId],references:[orgId,id],onDelete:Restrict,onUpdate:NoAction)
   id String @id @default(uuid())
@@ -689,4 +691,28 @@ model CommerceEvent {
   detail String
   at DateTime @default(now())
   @@index([orderId,at])
+}
+
+model CommerceScan {
+  id String @id @default(uuid())
+  connectionId String
+  connection CommerceConnection @relation(fields:[connectionId],references:[id])
+  started DateTime @default(now())
+  finished DateTime?
+  phase String @default("orders")
+  page Int @default(1)
+  variationParents Int[] @default([])
+  failure String?
+  due DateTime @default(now())
+  observations CommerceObservation[]
+  @@index([connectionId,started])
+}
+model CommerceObservation {
+  scanId String
+  scan CommerceScan @relation(fields:[scanId],references:[id],onDelete:Cascade)
+  kind String
+  external String
+  observed DateTime @default(now())
+  facts Json
+  @@id([scanId,kind,external])
 }

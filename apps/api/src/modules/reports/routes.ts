@@ -4,6 +4,7 @@ import { inventory, setMinimum } from "./inventory";
 import { fulfilment, dispatches } from "./orders";
 import { finance, margin } from "./finance";
 import { filters, type Filters } from "./table";
+import { commerceDemand, commerceAmounts, commerceStock } from "./commerce";
 
 export const reports = Router();
 function add(
@@ -26,6 +27,9 @@ function add(
   }
   reports.use("/" + module, router);
 }
+add("sales", ["commerce-demand"], commerceDemand);
+add("finance", ["commerce-amounts"], commerceAmounts);
+add("inventory", ["commerce-stock"], commerceStock);
 add("inventory", ["position", "below-minimum", "movements"], inventory);
 add("sales", ["fulfilment", "needs-stock"], fulfilment);
 add("purchasing", ["incoming"], fulfilment);

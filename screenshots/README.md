@@ -434,3 +434,9 @@ Create a WooCommerce connection in PQERP and copy its URL and one-time signing c
 
 ![PQERP WooCommerce connection setup](78-woo-direct-setup.png)
 ![WooCommerce Add webhook form](79-woo-add-webhook.png)
+
+For the read-only comparison workflow, expand **Compare WooCommerce orders** on the existing WooCommerce connection. The Operations and Finance reports provide the demand, payment and stock views. [Setup and interpretation](../docs/m7-commerce-order-intake.md#using-woocommerce-comparisons)
+
+![Commerce payment report showing 450 INR ordered and zero collected for a paid store order](80-commerce-payments.png)
+
+For the updated WooCommerce read-access form, open Connection settings in Sales intake. A configured connection shows its store URL and stock coverage. Choose Replace credentials to open the key fields. Omit credentials from captures. [Setup guide](../docs/m7-commerce-order-intake.md#using-woocommerce-comparisons)

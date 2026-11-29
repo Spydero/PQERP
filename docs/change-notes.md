@@ -176,3 +176,29 @@ Removed the standalone WooCommerce test project from the current branch snapshot
 ### 2026-11-30 — Manual order recovery across stores
 
 Switching WooCommerce connections kept the previous store’s unsent recovery JSON in the form. A Chromium regression reproduced this with two test connections. Changing the source now clears that form, and pausing a connection disables manual recovery there. Both TypeScript checks and all four commerce and Sales browser tests passed. The full suite was not rerun for this UI fix. [M7 operator procedure](m7-acceptance.md#operator-procedure)
+
+## WooCommerce comparison and commerce reports · 30 November 2026
+
+Implemented the agreed read-only [M7 expansion](m7-commerce-order-intake.md#stage-1-implementation-and-audit-plan). Order intake now compares WooCommerce observations with native orders and retains scan checkpoints, failures and historical findings. Operations shows pending and confirmed demand and warehouse stock differences. Finance distinguishes upstream payment status from posted invoices, credits, receipt allocations and refunds by currency. Added the comparison migration, restricted runtime grants, report permission checks, operator guide and screenshot.
+
+The isolated verification run passed 70 HTTP API tests, 15 PostgreSQL tests, 24 Chromium tests, two adapter tests, TypeScript checks and the production build. Provider comparisons used simulated WooCommerce reads. Live read-key verification, deployment and Shopify development-store testing remain open. [Case-by-case results](m7-acceptance.md#woocommerce-comparison-and-analytics--30-november-2026)
+
+### 30 November 2026 · WooCommerce read credentials in store settings
+
+Sales intake admins can test and save their store URL and WooCommerce Read key in Connection settings. The comparison worker loads encrypted per-store credentials from the database. Replacing credentials requires successful orders and products reads. Verified the migration on the local verification database, the PostgreSQL comparison regression, three commerce browser cases, both type checks and the web build. Live merchant verification remains open. [M7 acceptance](m7-acceptance.md#store-credentials-in-connection-settings--30-november-2026)
+
+### 30 November 2026 · Private Fieldstone HTTPS verification
+
+Enabled a certificate-scoped loopback endpoint on the local verification API for testing WooCommerce reads. Checked TLS, orders and products responses with dummy credentials, rejection on another port and in production, TypeScript and the Chromium connection form. Successful merchant authentication remains pending. [M7 acceptance](m7-acceptance.md)
+
+### 30 November 2026 · Saved WooCommerce settings and comparison labels
+
+Configured stores show the verified read-access state, saved address and stock coverage. Administrators can open or cancel credential replacement. Quantity findings in current results and scan history identify the PQERP quantity after cancellations. Both type checks, the web build and three commerce Chromium cases passed. [M7 acceptance](m7-acceptance.md#connected-store-settings--30-november-2026)
+
+### 30 November 2026 · Order intake lists
+
+Sales intake shows saved source mappings first. Add mapping opens the editor, which uses the same Store reference label as the list. Received orders groups order links with import status and review reasons. Type checks and three commerce Chromium cases passed on the local preview. [M7 verification](m7-acceptance.md)
+
+### 30 November 2026 · M7 implementation close
+
+Recorded the delivered intake, reconciliation, Operations and Finance workflows and the Fieldstone manual results. WooCommerce passed against a real local store, including the MUG stock difference of +1. Shopify has simulator coverage. Other platforms using the custom webhook contract await live verification. The close records earlier automated runs and the merchant walkthrough. Documentation links and diff whitespace were checked for this entry. M8 is deferred. [Scope, verification and remaining release work](m7-acceptance.md#milestone-close)

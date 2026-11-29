@@ -8,7 +8,7 @@ Use the [roadmap](docs/plan.md) for milestone decisions, the [development change
 
 M7 imports signed custom storefront, native WooCommerce and Shopify orders into Sales drafts. New connections import known SKUs for first-time buyers using the selected warehouse. Open the [verification and replay guide](docs/m7-acceptance.md), [v1 sender contract](docs/m7-webhook-v1.md) or [M8 pilot plan](docs/m8-pilot-and-release.md).
 
-For current behaviour, use the [M7 acceptance record](docs/m7-acceptance.md). The [commerce expansion plan](docs/m7-commerce-order-intake.md#stage-1-implementation-and-audit-plan) describes planned read-only WooCommerce reconciliation, demand and payment analysis, and stock comparison.
+Configure WooCommerce read access under the store’s **Connection settings** in Sales intake. M7 implementation is complete locally. WooCommerce passed the Fieldstone walkthrough. Shopify has simulator coverage, and live checks for Shopify and other platforms using custom webhooks remain open. [M7 scope and verification](docs/m7-acceptance.md#milestone-close). The [commerce expansion plan](docs/m7-commerce-order-intake.md#stage-1-implementation-and-audit-plan) describes optional read-only WooCommerce reconciliation, demand and payment analysis, and stock comparison.
 
 ## Screenshots
 
@@ -147,9 +147,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON "StockMinimum" TO pqerp_app;
 
 ### Commerce runtime grants
 
-Apply after migration `202611290005_commerce` as the migration owner.
+Apply after migration `202611300001_commerce_comparison` as the migration owner.
 
 ```sql
 GRANT SELECT, INSERT, UPDATE ON "CommerceConnection", "CommerceMapping", "CommerceOrder" TO pqerp_app;
-GRANT SELECT, INSERT ON "CommerceEvent" TO pqerp_app;
+GRANT SELECT, INSERT, UPDATE ON "CommerceScan" TO pqerp_app;
+GRANT SELECT, INSERT ON "CommerceObservation", "CommerceEvent" TO pqerp_app;
 ```

@@ -115,16 +115,19 @@ test("review earlier orders, correct a mapping and trace the imported draft", as
     .screenshot({ path: info.outputPath("earlier-review.png") });
   await page.getByText("Source mappings", { exact: true }).click();
   await expect(page.getByRole("row").filter({hasText:"Customer"})).toContainText("Demo buyer");
+  await expect(page.getByLabel("Mapping type")).toHaveCount(0);
+  await button("Add mapping").click();
   await page.getByLabel("Mapping type").selectOption("SKU");
-  await page.getByLabel("External reference").fill("UNKNOWN");
+  await page.getByLabel("Store reference").fill("UNKNOWN");
   await expect(page.getByLabel("PQERP record")).toHaveValue("");
   await expect(button("Save mapping")).toBeDisabled();
-  await page.getByLabel("External reference").fill("MUG");
+  await page.getByLabel("Store reference").fill("MUG");
   await expect(page.getByLabel("PQERP record")).toHaveValue(sku.id);
   await page.getByLabel("PQERP record").selectOption(sku.id);
   await button("Save mapping").click();
   await expect(page.getByRole("row").filter({hasText:"SKU"}).filter({hasText:"MUG"})).toBeVisible();
   await page.getByText("Source mappings", { exact: true }).click();
+  await expect(page.getByRole("columnheader", {name:"Import status"})).toBeVisible();
   await button("Order 42").click();
   await expect(page.getByLabel("Reconciliation disposition")).toHaveValue("");
   await button("Replay order").click();
@@ -188,6 +191,11 @@ test("owner creates a native WooCommerce connection and gets its delivery URL", 
     maskColor:"#d7e3e2", mask:[page.getByLabel("PQERP receiving URL")]});
   await page.setViewportSize({width:390,height:844});
   await page.getByText("Connection settings", {exact:true}).click();
+  await page.getByLabel("HTTPS store URL").fill("https://127.0.0.1");
+  await page.getByLabel("Consumer key", {exact:true}).fill("ck_" + "a".repeat(40));
+  await page.getByLabel("Consumer secret", {exact:true}).fill("cs_" + "a".repeat(40));
+  await page.getByRole("button", {name:"Test and save read access"}).click();
+  await expect(page.getByText("Use a publicly reachable HTTPS store address.", {exact:true})).toBeVisible();
   await page.getByText("Source mappings", {exact:true}).click();
   const panel = page.locator("section.panel").last();
   expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBeTruthy();
@@ -195,6 +203,9 @@ test("owner creates a native WooCommerce connection and gets its delivery URL", 
   const rotate = await page.getByRole("button", {name:"Rotate signing credential"}).boundingBox();
   expect(pause && rotate && (rotate.y >= pause.y + pause.height + 4 || rotate.x >= pause.x + pause.width + 4)).toBeTruthy();
   await page.getByText("Recover missed orders", {exact:true}).click();
+  await page.getByText("Compare WooCommerce orders", {exact:true}).click();
+  await expect(page.getByText("Last successful scan · None yet")).toBeVisible();
+  await expect(page.getByText(/Optional store scans require/)).toBeVisible();
   const recovery = page.getByLabel("WooCommerce order (REST API v3 JSON)");
   await recovery.fill('{"id":42}');
   const original = await page.getByLabel("Source connection").inputValue();
@@ -205,11 +216,54 @@ test("owner creates a native WooCommerce connection and gets its delivery URL", 
   });
   expect(second.ok()).toBeTruthy();
   const secondId = (await second.json()).id;
+  await page.route("**/intake/" + secondId + "/read-access", route => route.fulfill({
+    json: {settings:{url:"https://shop.example.test",warehouseId:null}},
+  }));
   await page.getByRole("button", {name:"Refresh intake"}).click();
   await page.getByLabel("Source connection").selectOption(secondId);
   await expect(recovery).toHaveValue("");
+  await expect(page.getByText("Read access verified", {exact:true})).toBeVisible();
+  await expect(page.getByLabel("Consumer secret", {exact:true})).toHaveCount(0);
+  await page.getByRole("button", {name:"Replace credentials"}).click();
+  await expect(page.getByLabel("HTTPS store URL")).toHaveValue("https://shop.example.test");
+  await expect(page.getByLabel("Consumer secret", {exact:true})).toHaveValue("");
+  await page.getByRole("button",{name:"Cancel",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Replace credentials"})).toBeVisible();
   await page.getByLabel("Source connection").selectOption(original);
   await expect(recovery).toHaveValue("");
   await page.getByRole("button", {name:"Pause intake"}).click();
   await expect(page.getByRole("button", {name:"Recover order"})).toBeDisabled();
+});
+
+test("commerce reports trace an imported draft and distinguish store and ERP payment",async({page},info)=>{
+  const api=page.request;
+  await api.post("/api/auth/sign-up/email",{data:{name:"Commerce reader",email:randomUUID()+"@example.test",password:randomUUID()}});
+  await api.post("/api/organizations",{data:{name:"Commerce reports",warehouse:"Main",timezone:"UTC",currency:"INR"}});
+  const [{organization}]=await (await api.get("/api/organizations")).json();
+  const headers={"X-Organization":organization.id};
+  const post=async(path:string,data:unknown)=>{
+    const res=await api.post("/api/"+path,{headers,data});
+    expect(res.ok(),await res.text()).toBeTruthy();
+    return res.json();
+  };
+  await post("catalog/skus",{name:"Notebook",code:"NOTE"});
+  const c=await post("sales/intake",{name:"Notebook store",kind:"WooCommerce",cutover:"2020-01-01T00:00:00Z",defaultWarehouseId:organization.warehouses[0].id});
+  await post("sales/intake/"+c.id+"/recover",{id:40,customer_id:1,status:"processing",billing:{first_name:"Buyer"},currency:"INR",
+    date_created_gmt:"2020-01-02T00:00:00",date_paid_gmt:"2020-01-02T00:01:00",shipping_total:"0",discount_total:"0",total_tax:"0",total:"450",
+    line_items:[{id:71,sku:"NOTE",quantity:5,subtotal:"450"}]});
+  await expect.poll(async()=> (await (await api.get("/api/sales/reports/commerce-demand",{headers})).json()).rows.length).toBe(1);
+  await page.goto("/");
+  await page.getByRole("button",{name:"Reports",exact:true}).click();
+  const report=page.getByRole("combobox",{name:"Report",exact:true});
+  await report.selectOption("commerce-demand");
+  await expect(page.getByRole("row").filter({hasText:"Notebook store"})).toContainText("NOTE");
+  await page.getByLabel("Store",{exact:true}).fill("other");
+  await expect(page.getByText("No matching rows.",{exact:true})).toBeVisible();
+  await report.selectOption("commerce-stock");
+  await expect(page.getByText(/Awaiting the first completed WooCommerce scan/)).toBeVisible();
+  await page.getByRole("button",{name:"Finance",exact:true}).click();
+  await report.selectOption("commerce-amounts");
+  await expect(page.getByRole("row").filter({hasText:"Notebook store"})).toContainText("Paid");
+  await expect(page.getByRole("button",{name:/INR collected 0.00/i})).toBeVisible();
+  await page.locator(".report-detail").screenshot({path:info.outputPath("commerce-payment-report.png")});
 });

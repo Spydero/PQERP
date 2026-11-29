@@ -18,6 +18,7 @@ import sales from "./modules/sales/routes/orders";
 import purchasing from "./modules/purchasing/routes/orders";
 
 import { commerce, hooks } from "./modules/commerce/routes";
+import { startWooScanner } from "./modules/commerce/scan";
 import { startWorker } from "./modules/commerce/intake";
 
 const origin = new URL(process.env.BETTER_AUTH_URL!).origin;
@@ -103,6 +104,7 @@ async function prepareDatabase() {
   }
   databaseReady = true;
   startWorker();
+  startWooScanner();
 }
 
 const port = Number(process.env.PQERP_API_PORT ?? 4100);

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import {WooReadAccess} from "./WooReadAccess";
+import {StoreComparison} from "./StoreComparison";
 import styles from "./Intake.module.css";
 import { fields, useRead, useWrite, type Org, type Sku } from "../../lib/api";
 
@@ -65,11 +67,14 @@ export function Intake({
   edit: boolean;
   open: (id: string) => void;
 }) {
+  const recovery = useRef<HTMLDetailsElement>(null);
+  const detail = useRef<HTMLHeadingElement>(null);
   const queue = useRead<Connection[]>(path, org.id, true, 2000);
   const connectForm = useRef<HTMLDetailsElement>(null);
   const [selected, select] = useState("");
   const [orderId, selectOrder] = useState("");
   const [secret, setSecret] = useState("");
+  const [addingMapping, setAddingMapping] = useState(false);
   const [kind, setKind] = useState("Customer");
   const [external, setExternal] = useState("");
   const [target, setTarget] = useState("");
@@ -106,8 +111,13 @@ export function Intake({
       { path: url, body },
       {
         onSuccess: (result) => {
+          if (url === base + "/mapping") {
+            setAddingMapping(false);
+            clearMapping();
+          }
           if (url === path && result.id) {
             if (connectForm.current) connectForm.current.open = false;
+            setAddingMapping(false);
             clearMapping();
             select(result.id);
             selectOrder("");
@@ -201,6 +211,7 @@ export function Intake({
             <select
               value={c.id}
               onChange={(e) => {
+                setAddingMapping(false);
                 clearMapping();
                 select(e.target.value);
                 selectOrder("");
@@ -255,12 +266,20 @@ export function Intake({
                   Rotate signing credential
                 </button>
               )}</div>
+              {c.kind === "WooCommerce" && <WooReadAccess key={c.id} org={org} connectionId={c.id} />}
             </details>
           )}
           {edit && (
             <details>
               <summary>Source mappings</summary>
-              <form className={styles.mappingForm} onSubmit={(e) => send(base + "/mapping", form(e))}>
+              {c.mappings.length > 0 && <table className={styles.mappings} aria-label="Saved source mappings">
+                <thead><tr><th>Type</th><th>Store reference</th><th>PQERP record</th></tr></thead>
+                <tbody>{c.mappings.map(m => <tr key={m.kind + m.external}>
+                  <td>{m.kind}</td><td>{m.external}</td>
+                  <td>{records[m.kind]?.find(r => r.id === m.target)?.name ?? "Record unavailable"}</td>
+                </tr>)}</tbody>
+              </table>}
+              {addingMapping ? <form className={styles.mappingForm} onSubmit={(e) => send(base + "/mapping", form(e))}>
                 <label>
                   Mapping type
                   <select
@@ -274,7 +293,7 @@ export function Intake({
                   </select>
                 </label>
                 <label>
-                  External reference
+                  Store reference
                   <input name="external" value={external} required onChange={e => { setExternal(e.target.value); setTarget(""); }} />
                 </label>
                 <label>
@@ -288,19 +307,17 @@ export function Intake({
                     ))}
                   </select>
                 </label>
-                <button disabled={write.isPending || !targetId || !external.trim()}>Save mapping</button>
-              </form>
-              {c.mappings.length > 0 && <table className={styles.mappings} aria-label="Saved source mappings">
-                <thead><tr><th>Type</th><th>Store reference</th><th>PQERP record</th></tr></thead>
-                <tbody>{c.mappings.map(m => <tr key={m.kind + m.external}>
-                  <td>{m.kind}</td><td>{m.external}</td>
-                  <td>{records[m.kind]?.find(r => r.id === m.target)?.name ?? "Record unavailable"}</td>
-                </tr>)}</tbody>
-              </table>}
+                <div className="actions"><button disabled={write.isPending || !targetId || !external.trim()}>Save mapping</button>
+                  <button type="button" className="secondary" disabled={write.isPending} onClick={() => {setAddingMapping(false); clearMapping();}}>Cancel</button>
+                </div>
+              </form> : <button className="secondary" onClick={() => setAddingMapping(true)}>Add mapping</button>}
             </details>
           )}
+          {c.kind==="WooCommerce" && <StoreComparison key={c.id} org={org.id} id={c.id} enabled={c.enabled} admin={admin} open={open}
+            review={id=>{selectOrder(id);requestAnimationFrame(()=>detail.current?.scrollIntoView());}}
+            recover={edit?()=>{if(recovery.current){recovery.current.open=true;recovery.current.scrollIntoView();}}:undefined}/>}
           {edit && (
-            <details>
+            <details ref={recovery}>
               <summary>Recover missed orders</summary>
               {c.kind === "Shopify" ? (
                 <>
@@ -336,17 +353,15 @@ export function Intake({
               )}
             </details>
           )}
-          <h3>Received orders</h3>
+          <h3 ref={detail}>Received orders</h3>
           {!c.orders.length && <p>No deliveries yet.</p>}
-          {c.orders.map((v) => (
-            <div className="row" key={v.id}>
-              <button className="link" onClick={() => selectOrder(v.id)}>
-                Order {v.external}
-              </button>
-              <span>{v.status}</span>
-              <span>{v.reason}</span>
-            </div>
-          ))}
+          {c.orders.length > 0 && <table className={styles.received} aria-label="Received orders">
+            <thead><tr><th scope="col">Order</th><th scope="col">Import status</th></tr></thead>
+            <tbody>{c.orders.map(v => <tr key={v.id}>
+              <td><button className="link" onClick={() => selectOrder(v.id)}>Order {v.external}</button></td>
+              <td>{v.status}{v.reason && <p className={styles.orderReason}>{v.reason}</p>}</td>
+            </tr>)}</tbody>
+          </table>}
           {order && (
             <article key={order.id}>
               <h3>Source order {order.external}</h3>
