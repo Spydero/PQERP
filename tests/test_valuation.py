@@ -39,10 +39,10 @@ def receive(ledger, units, cost, date="2020-11-02"):
     return first["receipts"][0]["receiptId"]
 
 
-def ship(ledger, units):
+def ship(ledger, units, date="2020-11-03"):
     call, loc, _, _ = ledger
     order = sales_order(call, loc, [(units+1, "175")])
-    doc = post(call, prepare(call, "Invoice", effective="2020-11-03", orderId=order["id"], lines=[dict(lineId=order["lines"][0]["id"], quantity=units)]))
+    doc = post(call, prepare(call, "Invoice", effective=date, orderId=order["id"], lines=[dict(lineId=order["lines"][0]["id"], quantity=units)]))
     call("POST", "/finance/documents/"+doc["id"]+"/dispatch", json={})
     return doc
 
@@ -147,6 +147,23 @@ def test_hold_writeoff_reversal_and_backdated_open_period(ledger):
     assert len(revised["newSources"])==1
     assert report(call,NOV)["results"]==now["results"]
     assert all(r["period"]==r["forwarded"] for r in revised["results"])
+
+
+def test_released_fifo_return_keeps_its_place_before_a_later_receipt(ledger):
+    call, _, _, _ = ledger
+    receive(ledger, 1, "100")
+    ship(ledger, 1)
+    shipment = next(row for row in report(call)["results"][0]["rows"] if row["kind"] == "Shipment")
+    returned = call("POST", "/returns/sources/" + shipment["id"],
+                    json=dict(requestId=key(), quantity=1, reason="Inspect mug"))
+    path = "/returns/" + returned["id"] + "/post"
+    call("POST", path, json=dict(action="HOLD", quantity=1, requestId=key(), effective="2020-11-04", reason="Inspection"))
+    receive(ledger, 1, "120", "2020-11-05")
+    call("POST", path, json=dict(action="RELEASE", quantity=1, requestId=key(), effective="2020-11-06", reason="Passed inspection"))
+    ship(ledger, 1, "2020-11-07")
+    fifo, average = report(call)["results"]
+    assert (fifo["inventory"], fifo["cogs"]) == ("120.00", "100.00")
+    assert (average["inventory"], average["cogs"]) == ("110.00", "110.00")
 
 
 def test_missing_cost_and_access(ledger):

@@ -99,6 +99,7 @@ export function calculate(method: Method, events: Event[], notices: Notice[]) {
         );
         if (released.missing) warn("Resolve missing Returns Hold layer.");
         lots.push(...released.parts.map((p) => ({ ...p, hold: undefined })));
+        lots.sort((a, b) => a.order - b.order);
       }
     } else if (e.quantity > 0) {
       const original = e.origin && issued.get(e.origin);

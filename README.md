@@ -2,6 +2,10 @@
 
 PQERP supports account registration, organizations and operators, SKUs, stock receipts, direct issues and immediate warehouse transfers, dated balances, movement history and audit history. M2 also supports opening stock, counts, reasoned adjustments, linked reversals and reversible warehouse closure. [M1 closeout and M2 acceptance criteria](docs/plan.md#m1-closeout-and-m2-handoff) · [Standards and verification guide](output/pdf/pqerp-inventory-standards.pdf)
 
+## Project records
+
+Use the [roadmap](docs/plan.md) for milestone decisions, the [development change notes](docs/change-notes.md) for pilot findings and fixes, and the [database workflow map](docs/database-workflows.md) to trace a posting from its source document to stock, cash or valuation records.
+
 ## Screenshots
 
 Follow the [illustrated inventory and purchasing walkthrough](screenshots/README.md) from signup through stock posting, corrections and staff access history.

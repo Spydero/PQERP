@@ -1,0 +1,25 @@
+# Development change notes
+
+Record dated fixes, pilot observations and their verification here. The [roadmap](plan.md) holds milestone decisions and the initial acceptance runs. Earlier onboarding entries are in the [onboarding change log](onboarding-change-log.md). The [database workflow map](database-workflows.md) follows records between modules.
+
+## M5 pilot follow-up · 29 November 2026
+
+- The pilot Inventory and Valuation pages displayed “Request failed” while the pilot database lacked the M5 movement-order column and valuation-close table. Applying the M5 migrations restored the reads. A read-only check on the Main warehouse returned nine blue mugs, two movements and one stock control entry.
+- Commit `71e7c42` updated the valuation layout, local evidence timestamp display and expandable report sections. Inventory now identifies failed balance or entry-history requests and offers a retry. The browser checks exercised retry recovery, desktop and mobile layouts, and keyboard expansion. API and web TypeScript checks passed before push. The [initial verification counts](plan.md#m5-implementation-and-verification--29-november-2026) predate this UI follow-up.
+- The signed pilot report through 29 November 2026 showed ₹2,500 inventory, ₹300 COGS, ₹525 net sales and ₹225 gross profit under each method. In the separate November 2020 close example, the pilot walkthrough displayed the expected December adjustments of ₹24 to inventory and ₹16 to COGS.
+- The role editor lists separate Finance permissions to view valuation and to close it. Both require Finance view access. The existing custom-reader regression covers report access, denial of close and revoked export access.
+
+## M5 acceptance review · 29 November 2026
+
+A mixed-price return exposed a FIFO ordering error. A customer returned a ₹100 unit into inspection. While it was held, purchasing received a ₹120 unit. Releasing the return appended its layer behind the newer receipt, so the next sale incorrectly charged ₹120. Release now preserves the layer's order when it becomes available again. The regression posts each step through the API. It failed on the previous code and passed after the fix, with FIFO at ₹100 COGS and ₹120 ending stock and moving average at ₹110 each. No migration is required. Previously signed snapshots retain their figures.
+
+| Approved case | Evidence checked |
+|---|---|
+| 1 and 6 · Two prices and late freight | Both methods matched the planned figures. The supplier portion trace split ₹20 as expected and company totals survived the transfer and reversal. |
+| 2 and 5 · Partial bills, credit and close | The open and signed scenarios reconciled. November stayed at ₹600 stock and ₹400 COGS after close. The next open period showed +₹24 and +₹16. Settlement and a repeat report added no cost. |
+| 3 · Returns, reversals and write-offs | The ₹125 hold disposal reconciled. The additional mixed-price release regression covers the subsequent sale. |
+| 4 · Replay, evidence and access | Document and delivery retries, concurrent close, legacy missing cost, backdating, paise and denied report/export access have coverage. An actual file-import replay awaits the M7 import service. |
+
+The isolated branch copy contained the committed application plus this fix and regression. All 63 API tests, 11 PostgreSQL integration tests and 18 Chromium workflows passed. The earlier count of 19 included a local M4 browser test. API and web type checks and the production build passed. An initial API run used a different origin from the configured sign-in origin and received 403 responses. The successful rerun used the configured web origin. The workflow map's read-only SQL example resolved a bill portion for six units at ₹100 with a ₹30 adjustment back to the receipt movement.
+
+Finance retains official policy approval. Production migration, volume and restore checks remain release work. See the [approved plan](m5-inventory-valuation.md) and [database workflow map](database-workflows.md).
