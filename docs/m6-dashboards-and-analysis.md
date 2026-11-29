@@ -1,6 +1,6 @@
 # M6 · Dashboards and analysis
 
-Planning draft, 29 November 2026. The pilot includes an early warning for low available stock by SKU and warehouse. The pilot also includes Orders shipped complete on first dispatch as an operational measure of split shipments. Track further plan decisions and implementation results in the log below.
+The approved planning baseline is commit `45ec083`, 29 November 2026. Implementation is pending. The pilot includes an early warning for low available stock by SKU and warehouse. The pilot also includes Orders shipped complete on first dispatch as an operational measure of split shipments. Track further plan decisions and implementation results in the log below.
 
 ## Planned reports and filters
 
@@ -42,6 +42,16 @@ Include **Orders shipped complete on first dispatch** to measure how often fulfi
 | M7 | Shopify event selection, external SKU/location mappings, intake, retries and integration reconciliation belong to M7. M6 works from native records today. A future mapped event reaches reports through the same posted record as a manual transaction. Count its order and shipment once across webhook retries. |
 | M8 | M6 verifies report arithmetic, permissions and drill-downs on isolated fixtures. Cross-milestone pilot and recovery checks remain in M8. |
 
+## Implementation, verification and handoff
+
+Start on a dedicated M6 branch after checking the working tree and applicable AGENTS.md instructions. Preserve existing work. Read the linked milestone plans, [permissions](permissions.md) and [project change notes](change-notes.md). Before editing, trace each metric from its posting service and database records through the API to the UI. Summarise the implementation sequence, then proceed using the agreed decisions.
+
+Run every acceptance case below on an isolated database. Establish expected figures independently from fixtures or SQL, then compare the API, dashboard, source rows and export for the same selection. Check the signed November example at ₹600 stock and ₹400 COGS, followed by exactly one December adjustment of +₹24 stock and +₹16 COGS per method. Verify denied access across organisations and after role revocation. Exercise filter persistence, source navigation and return, retries, keyboard controls, and desktop and narrow-screen layouts in a browser.
+
+For a failure, reproduce it, trace the first incorrect value from the database through the API and UI, fix its cause, and rerun the affected checks. Add regression coverage for defects found. On the final application tree, run the full API, PostgreSQL integration and browser suites including M1–M5 regressions, both TypeScript checks and the production build. Follow the [repository verification commands](../README.md#verification).
+
+Before marking M6 complete, reconcile each acceptance case with recorded results. Update this log, the central roadmap and project change notes, plus the workflow map and permissions documentation wherever implementation changes them. In the handoff, include the tested branch and commit status, test counts, independent calculations, manual browser observations, a short UI walkthrough with expected figures, and anything unresolved.
+
 ## Build sequence and acceptance
 
 1. Specify each report's unit, date basis, source records and grants. Add threshold storage, an authorised editing workflow and change history. Update the database workflow map with actual models and joins when implemented.
@@ -56,5 +66,6 @@ Include **Orders shipped complete on first dispatch** to measure how often fulfi
 |---|---|---|
 | 29 Nov 2026 | Created the M6 planning file and recorded the pilot decision to include Below minimum alongside Needs stock. Documented competitor definitions and the pending first-shipment decision. | Planning only. Application implementation and acceptance runs are pending. |
 | 29 Nov 2026 | Included Orders shipped complete on first dispatch. Defined the order cohort and drill-down, documented the split-frequency interpretation, and reconciled scope with M1–M8. | Planned. Verify historical evidence during implementation. |
+| 29 Nov 2026 | Consolidated implementation, debugging, full regression testing and handoff requirements here for the implementation chat. | Documentation verified. M6 tests await implementation. |
 
 Append dated decisions here when scope or formulas change. Record shipped behaviour, database changes, checks actually run and remaining gaps as implementation proceeds. Link significant updates from the [project change notes](change-notes.md).

@@ -41,3 +41,5 @@ For production cutover, apply the three M5 migrations and [runtime grants](../RE
 Recorded the pilot decision to include low-stock warnings alongside confirmed order shortages. The [M6 plan and decision log](m6-dashboards-and-analysis.md) specifies reports, filter scope and acceptance checks. The initial draft left first-shipment performance open.
 
 The follow-up decision includes Orders shipped complete on first dispatch alongside current fulfilment progress. The measure counts each eligible order once and keeps an intentional split visible. Updated the central scope, roadmap acceptance criteria and metric definitions. Checked the [M6 milestone handoffs](m6-dashboards-and-analysis.md#milestone-alignment) against stock posting, M3 order handling, M4 cash, M5 valuation, M7 integration retries and M8 pilot verification. This entry records planning. Implementation and acceptance runs are pending.
+
+The [M6 verification and handoff instructions](m6-dashboards-and-analysis.md#implementation-verification-and-handoff) now specify independent expected figures, database-to-browser debugging, the final regression suites and the evidence required for completion.
