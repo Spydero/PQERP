@@ -103,3 +103,8 @@ The owner approved automatic intake from the cutover instant and individual reco
 ## M7 implementation · 29 November 2026
 
 Implemented signed v1 intake and Shopify Admin recovery into native Sales drafts, with connection-scoped identities, original-time cutover, durable receipt, mapping exceptions, replay and audit history. Added an independent WooCommerce shop, native webhook adapter and persistent delivery outbox. The separate store can complete checkout during an ERP outage. The approved planning entries above remain as history. [Acceptance, regression results and remaining provider work](m7-acceptance.md)
+
+
+## M7 verification and handoff · 29 November 2026
+
+Verified implementation `9d95457818abc4b19fc81d0d7e5204d9819beab2` on isolated PostgreSQL and Chromium. All 69 API, 13 PostgreSQL and 21 browser tests passed, as did both TypeScript checks, the production build and two standalone adapter tests. The real WooCommerce store completed checkout while PQERP was stopped. Recovery from the independent order list and delayed delivery retained one two-unit draft. Shopify installation identity, original-time cutover, recovery, stale events and replay passed against a simulator. Provider-backed Shopify verification remains open pending development-store setup. The [case-by-case acceptance record](m7-acceptance.md) contains expected and observed results, screenshots, debug findings, contract version and [M8 handoff](m8-pilot-and-release.md).
