@@ -79,7 +79,8 @@ export function EntryHistory({ org, skuId, warehouseId, cutoff, selected, select
   const query = useRead<Entry[]>("inventory/entries?" + new URLSearchParams({ skuId, warehouseId }), org.id, !!skuId);
   const rows = query.data?.filter(e => !cutoff || e.effective.slice(0,10) <= cutoff);
   const entry = query.data?.find(e => e.id === selected);
-  if (query.error) return <p role="alert">{query.error.message}</p>;
+  if (query.error) return <section className="panel"><p role="alert">Couldn’t load stock entry history. {query.error.message}</p>
+    <button className="secondary" disabled={query.isFetching} onClick={() => query.refetch()}>Retry entry history</button></section>;
   if (!rows?.length && !entry) return null;
   return <section className="panel"><h2>Stock control history</h2>
     {rows?.map(e => <div className="row" key={e.id}><button className="link" onClick={() => select(e.id)}>{allEntryNames[e.kind]} · {e.reason}</button><span>{e.effective.slice(0,10)}</span></div>)}

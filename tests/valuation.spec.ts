@@ -96,6 +96,19 @@ test("Finance previews and signs provisional stock, follows a late bill and open
   await expect(
     page.getByRole("row", { name: "Inventory at cost 600.00 600.00" }),
   ).toBeVisible();
+  const desktop = page.viewportSize()!;
+  const reportPanel = page.locator("section").filter({has:page.getByRole("heading",{name:"Inventory at cost",exact:true})}).first();
+  await reportPanel.screenshot({path:test.info().outputPath("valuation-desktop.png")});
+  await page.setViewportSize({width:390,height:844});
+  const skuSummary = page.getByText("Valuation by SKU",{exact:true});
+  await skuSummary.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("columnheader",{name:"SKU",exact:true})).toBeVisible();
+  expect(await reportPanel.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await skuSummary.click();
+  await reportPanel.screenshot({path:test.info().outputPath("valuation-mobile.png")});
+  await page.setViewportSize(desktop);
   await button("Close valuation through 2020-11-30").click();
   await expect(page.getByText(/Signed through 2020-11-30/)).toBeVisible();
   const bill = await post("finance/documents", {

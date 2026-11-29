@@ -91,6 +91,10 @@ export function Inventory({
               />
             </label>
           </div>
+          {stock.error ? <section className="panel">
+            <p role="alert">Couldn’t load the stock balance and movement history for {items.find(item => item.id === sku)?.code} at {warehouse.name}. {stock.error.message}</p>
+            <button className="secondary" disabled={stock.isFetching} onClick={() => stock.refetch()}>Retry inventory</button>
+          </section> : <>
           <section className="balance">
             <span>On hand · {warehouse.name}</span>
             <strong>
@@ -154,7 +158,7 @@ export function Inventory({
             if (s.transferId) openTransfer(s.transferId);
             if (s.entryId) setEntryId(s.entryId);
           }} />
-          <p role="alert">{stock.error?.message}</p>
+          </>}
         </>
       )}
     </>

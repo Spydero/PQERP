@@ -29,6 +29,15 @@ test("receive, trace and protect a posted delivery", async ({
   await page.getByLabel("SKU code").fill("mug-blue");
   await page.getByRole("button", { name: "Create SKU", exact: true }).click();
   await expect(page.locator(".balance strong")).toHaveText("0 each");
+  await page.route("**/api/inventory/stock?**", route => route.fulfill({
+    status: 500, contentType: "application/json", body: JSON.stringify({message:"Request failed."}),
+  }), {times:1});
+  await page.getByLabel("Balance through").fill("2020-04-06");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Couldn’t load the stock balance and movement history");
+  await expect(page.locator(".balance")).toHaveCount(0);
+  await page.getByRole("button",{name:"Retry inventory"}).click();
+  await expect(page.locator(".balance strong")).toHaveText("0 each");
+  await page.getByLabel("Balance through").fill("");
   await page.getByRole("button", {name:"Warehouses",exact:true}).click();
   await page.getByLabel("Warehouse name").fill("Showroom");
   await page.getByRole("button",{name:"Add warehouse"}).click();
