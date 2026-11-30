@@ -206,3 +206,9 @@ Recorded the delivered intake, reconciliation, Operations and Finance workflows 
 ### 30 November 2026 · Project license
 
 Adopted the [MIT License](../LICENSE) for PQERP and added the SPDX identifier to the root, API and web package metadata. Verified the README license link and matching lockfile entries.
+
+### 30 November 2026 · M8 Fieldstone rehearsal
+
+Started M8 on merged PR #1 revision `c02593792a1af58c76d6a3c353f4bc80561bfb2f`. The owner selected synthetic Fieldstone WooCommerce intake at Main for rehearsal and will choose the live merchant separately. Cutover was 11:06:05 Asia/Kolkata (05:36:05 UTC). The isolated run covered opening stock and cash, a partly shipped and billed earlier order, an exact-cutover order through payment, independent approval, denied access, a populated migration, operator-visible failure, missed-order recovery and pause/resume. Both TypeScript checks, production build, 70 HTTP, 15 PostgreSQL, 24 Chromium and two adapter tests passed.
+
+All 95 scheduled orders reached Sales in 1.020 s or less (p95 0.977 s, target 60 s). Backup age was 190.98 s against a five-minute limit. Restricted service and balances were verified in 2.92 s and replay reconciled in 36.324 s against a 30-minute recovery target. All 45 table hashes matched the backup. After pause/resume, 99 eligible orders and the earlier held order were accounted for with zero missing or duplicate orders. Thirty-one post-backup drafts acquired new internal IDs. Both invoices, stock movements and cash postings reconciled. Production is on hold pending merchant selection, live settings and targets, signed openings, deployment recovery and support verification, and explicit owner approvals. [M8 criteria](m8-pilot-and-release.md) · [Acceptance record and measured results](m8-acceptance.md)

@@ -1,6 +1,6 @@
 # M8 · Pilot and release
 
-**Status.** Planned. Enter rehearsal with a named merchant and the tested [M7 handoff](m7-acceptance.md). Shopify is the planned first pilot connection. Its live development-store verification is deferred and remains open for the handoff. M8 verifies the whole inventory-to-cash workflow under the merchant's operating conditions.
+**Status · 30 November 2026.** M8 is underway on the merged [M7 handoff](m7-acceptance.md). The owner selected synthetic Fieldstone WooCommerce orders and Main for isolated rehearsal. The original plan named Shopify first. Its installed development-store check remains open. The owner will choose the live merchant and platform separately. [Rehearsal evidence, measured results and outstanding release decisions](m8-acceptance.md)
 
 ## Pilot decisions before rehearsal
 
@@ -15,8 +15,8 @@ Agree the cutover instant with the merchant and record both local time with offs
 ## Release rehearsal
 
 1. Rehearse migration with populated data and restricted runtime grants. Reconcile opening SKU quantities by warehouse, open orders and reservations, valuation and cash by account against signed pilot inputs.
-2. Run a pilot order from Shopify intake through confirmation, dispatch, invoicing and receipt of payment. Trace M6 report figures to source records, check denied access, and reconcile closing stock and cash with the operator and accountant. For applicable GST registration, attach provider acceptance and Finance sign-off before live issuance.
-3. Run the agreed peak workload. Trigger a connector failure, verify monitoring reaches the assigned operator, and recover a missed order. Restore a populated backup in isolation, record actual recovery time and data loss, replay the overlap with Shopify and compare records, audit history and report totals to the agreed recovery point.
+2. Run a pilot order from the selected store’s intake through confirmation, dispatch, invoicing and receipt of payment. Trace M6 report figures to source records, check denied access, and reconcile closing stock and cash with the operator and accountant. For applicable GST registration, attach provider acceptance and Finance sign-off before live issuance.
+3. Run the agreed peak workload. Trigger a connector failure, verify monitoring reaches the assigned operator, and recover a missed order. Restore a populated backup in isolation, record actual recovery time and data loss, replay the overlap from the selected store’s read-only source list and compare records, audit history and report totals to the agreed recovery point.
 4. Rehearse pausing intake while preserving accepted events. Reconcile orders received during the pause and resume from the recorded checkpoint. Account for every invoice already issued and stock movement already posted before authorising resumption.
 5. Record expected and actual results, reconciliation differences, support handover and the owner's release or hold decision. An unmet recovery target or unexplained stock or cash difference keeps the affected pilot workflow on hold.
 

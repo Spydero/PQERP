@@ -440,3 +440,13 @@ For the read-only comparison workflow, expand **Compare WooCommerce orders** on 
 ![Commerce payment report showing 450 INR ordered and zero collected for a paid store order](80-commerce-payments.png)
 
 For the updated WooCommerce read-access form, open Connection settings in Sales intake. A configured connection shows its store URL and stock coverage. Choose Replace credentials to open the key fields. Omit credentials from captures. [Setup guide](../docs/m7-commerce-order-intake.md#using-woocommerce-comparisons)
+
+## M8 Fieldstone rehearsal · 30 November 2026
+
+Five views from the synthetic Fieldstone organisation show the cutover, Finance drill-down and recovery procedure. The display name “Stock worker” belongs to the fixture account with the Operations lead role. [Tested revision, balances and recovery measurements](../docs/m8-acceptance.md)
+
+- [Earlier order 999 and Operations’ disposition](m8-fieldstone/earlier-order.png)
+- [Order 1000, shipped line, linked issue and test invoice](m8-fieldstone/linked-sale.png)
+- [Paid test invoice opened from the Finance commerce report](m8-fieldstone/report-invoice.png)
+- [Page-two connector alert visible to Operations](m8-fieldstone/connector-alert.png)
+- [Order 2000 recovered from the source list and delivered late](m8-fieldstone/recovery.png)

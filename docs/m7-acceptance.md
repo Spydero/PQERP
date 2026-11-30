@@ -18,7 +18,7 @@ Local verification on 29 November 2026 covers signed intake v1, the standalone i
 
 **Fieldstone manual results.** Orders 38–41 appeared as imported. Confirming order 39 showed five MUG units awaiting stock. Cancelling all five NOTE units on order 40 left zero outstanding and the scan flagged WooCommerce 5 versus PQERP 0. Finance showed INR 2,525 ordered, INR 450 cancelled and INR 0 collected. The stock report listed six products and showed MUG at 1 in WooCommerce versus 0 sellable in Main, a difference of +1.
 
-**Verification and release.** The comparison regression recorded 70 HTTP API, 15 PostgreSQL, 24 Chromium and two adapter tests passing, plus type checks and a production build. Later UI changes had targeted checks documented below. Production deployment, migration and grant verification, and pilot sign-off remain future release work. M8 has not started.
+**Verification and release.** The comparison regression recorded 70 HTTP API, 15 PostgreSQL, 24 Chromium and two adapter tests passing, plus type checks and a production build. Later UI changes had targeted checks documented below. Production deployment, migration and grant verification, and pilot sign-off remain future release work. At M7 close, M8 had not started. [Subsequent M8 rehearsal](m8-acceptance.md).
 
 ## Operator procedure
 
@@ -81,7 +81,7 @@ The standalone installation initially inferred a filesystem path in its site URL
 
 A concurrent regression run let the ordinary API worker consume a simulator delivery with no matching local installation credentials. Missing server credentials now produce a retryable processing failure. The crash harness also owns a separately migrated database, so its process kills and withheld responses run deterministically. The supplementary Shopify browser run also used a private database and a single configured worker after a competing unconfigured worker delayed replay in a shared fixture. Configure every worker serving a given installation with the same private registry. Verified the final migration from scratch. The earlier copy applied to the shared verification database differed only by a trailing newline, and its verification-only checksum was aligned after checking the old bytes.
 
-For M8, take the implementation revision above, v1 contract, migration `202611290005_commerce`, [restricted runtime grants](../README.md#commerce-runtime-grants) and this replay procedure. Complete the Shopify development-store run before accepting that provider. The merchant, Finance and operations team still own the live cutover, opening-order reconciliation, restricted deployment, throughput and restore targets, sign-offs and release decision. M8 pilot execution has not started. [M8 rehearsal plan](m8-pilot-and-release.md)
+For M8, take the implementation revision above, v1 contract, migration `202611290005_commerce`, [restricted runtime grants](../README.md#commerce-runtime-grants) and this replay procedure. Complete the Shopify development-store run before accepting that provider. The merchant, Finance and operations team still own the live cutover, opening-order reconciliation, restricted deployment, throughput and restore targets, sign-offs and release decision. This handoff preceded the [M8 rehearsal](m8-acceptance.md). [M8 rehearsal plan](m8-pilot-and-release.md)
 
 ## Sales workspace repair · 29 November 2026
 
