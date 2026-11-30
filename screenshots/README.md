@@ -1,6 +1,6 @@
 # PQERP screenshot walkthrough
 
-The opening Northstar Stationery walkthrough follows two SKUs through stock posting and staffing. Later walkthroughs use isolated Finance and reporting organisations and the populated local demo. Dates on stock documents are business dates. Jump to [Finance](#finance), [M5 valuation and margin](#m5-valuation-and-margin) or [M6 dashboards and analysis](#m6-dashboards-and-analysis).
+The opening Northstar Stationery walkthrough follows two SKUs through stock posting and staffing. Later walkthroughs use isolated Finance and reporting organisations and the populated local demo. Dates on stock documents are business dates. Jump to [Finance](#finance), [M5 valuation and margin](#m5-valuation-and-margin), [M6 dashboards and analysis](#m6-dashboards-and-analysis) or the [completed M8 Fieldstone rehearsal](#m8-fieldstone-rehearsal--30-november-2026).
 
 ## Account and setup
 

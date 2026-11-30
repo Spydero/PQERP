@@ -2,6 +2,8 @@
 
 Use this map to trace a screen or report to its stored evidence. Scope joins by organisation. In particular, interpret a Finance portion's source according to its document kind. The [Prisma schema](../apps/api/prisma/schema.prisma) defines the models and relations. The [SQL migrations](../apps/api/prisma/migrations) also define defaults, triggers, views and protections that Prisma types alone cannot show.
 
+The [M8 restore comparison](m8-acceptance.md#timed-load-and-recovery) verified all 45 public tables at the backup point. Replay recreated 31 later draft IDs. Use the store and external order ID to reconcile those drafts to the source manifest.
+
 ## Operational records through M5
 
 | Workflow | Records and joins | Posting effect and evidence |

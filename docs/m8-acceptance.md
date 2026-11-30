@@ -1,6 +1,6 @@
 # M8 acceptance · isolated Fieldstone rehearsal
 
-**30 November 2026 · Isolated rehearsal passed the agreed targets. Production release on hold.** The owner selected Fieldstone WooCommerce as the test merchant and Main as its single fulfilment warehouse. The live merchant will be selected separately. This record applies the [M8 release plan](m8-pilot-and-release.md) to the revision merged through PR #1, `c02593792a1af58c76d6a3c353f4bc80561bfb2f`. The [M7 handoff](m7-acceptance.md#milestone-close) records the earlier, actual local WooCommerce checkout.
+**30 November 2026 · Fieldstone WooCommerce rehearsal complete. All agreed rehearsal targets passed. Production release on hold.** The owner selected Fieldstone WooCommerce as the test merchant and Main as its single fulfilment warehouse. The live merchant will be selected separately. This record applies the [M8 release plan](m8-pilot-and-release.md) to the revision merged through PR #1, `c02593792a1af58c76d6a3c353f4bc80561bfb2f`. The [M7 handoff](m7-acceptance.md#milestone-close) records the earlier, actual local WooCommerce checkout.
 
 ## Scope and authority
 

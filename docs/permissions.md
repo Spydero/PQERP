@@ -2,6 +2,8 @@
 
 Use this matrix when assigning staff roles or testing access. Each grant applies within the selected organization. The API checks the user's current membership when handling the request.
 
+The [Fieldstone rehearsal](m8-acceptance.md#opening-ledger-and-cutover) exercised separate Operations and Finance roles. Operations could review intake and was denied confirmation. A distinct Admin approved the transfer and Finance matched the evidence. Live reviewer assignments remain a merchant decision.
+
 | Action | Owner | Admin | Operator |
 |---|:---:|:---:|:---:|
 | View inventory balances, movements, source documents and stock control history | Yes | Yes | Yes |

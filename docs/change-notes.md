@@ -2,6 +2,8 @@
 
 Record dated fixes, pilot observations and their verification here. The [roadmap](plan.md) holds milestone decisions and the initial acceptance runs. Earlier onboarding entries are in the [onboarding change log](onboarding-change-log.md). The [database workflow map](database-workflows.md) follows records between modules.
 
+**Current M8 result.** The isolated Fieldstone rehearsal passed. The live merchant and production release decision are pending. Earlier entries record decisions and status as of their dates. [Fieldstone acceptance](m8-acceptance.md)
+
 ## M5 pilot follow-up · 29 November 2026
 
 - The pilot Inventory and Valuation pages displayed “Request failed” while the pilot database lacked the M5 movement-order column and valuation-close table. Applying the M5 migrations restored the reads. A read-only check on the Main warehouse returned nine blue mugs, two movements and one stock control entry.
@@ -90,7 +92,7 @@ Selected Shopify order creation into a native Sales draft for M7. M8 now defines
 
 ## Multi-platform order webhook scope · 29 November 2026
 
-Expanded the planned M7 intake to a documented signed webhook for custom senders and a native Shopify adapter feeding the same Sales workflow. Added a two-store acceptance case covering overlapping order IDs, retries and connection credentials. M8 retains Shopify as its first pilot. Reviewed roadmap references and ran the Git whitespace check. Connector implementation and acceptance runs are pending.
+Expanded the planned M7 intake to a documented signed webhook for custom senders and a native Shopify adapter feeding the same Sales workflow. Added a two-store acceptance case covering overlapping order IDs, retries and connection credentials. The plan at that point named Shopify first. Reviewed roadmap references and ran the Git whitespace check. Connector implementation and acceptance runs are pending.
 
 ## M7 and M8 planning review · 29 November 2026
 
@@ -153,7 +155,7 @@ Verified the local Sales and commerce UI changes against a fresh API, production
 
 Delivered inbound contract v1, Shopify adapter with simulated provider coverage, native WooCommerce intake, and an independent adapter and standalone test shop. The shared worker applies cutover, creates Sales drafts, records exceptions and supports replay and recovery. Follow-up fixes covered workspace readiness, first-order matching, copy confirmation, allocation results, order identification and line-level cancellation history. The local Fieldstone checkout and order history provided merchant-side evidence. The final working-tree regression passed 70 HTTP API, 14 PostgreSQL, 23 browser and two adapter tests, both TypeScript checks and the production build. [Case-by-case results](m7-acceptance.md) · [Operator walkthrough](../screenshots/README.md)
 
-Reviewed the roadmap against delivered behaviour and recorded staged expansion options and owner decisions. Live Shopify testing is deferred by the owner. The M8 release rehearsal remains open. At review, the branch was four commits ahead of its remote with subsequent UI, tests and records still in the working tree. This planning update changes documentation only. [Proposed expansion](m7-commerce-order-intake.md#proposed-expansion--30-november-2026)
+Reviewed the roadmap against delivered behaviour and recorded staged expansion options and owner decisions. Live Shopify testing is deferred by the owner. The M8 release rehearsal was pending at this review. At review, the branch was four commits ahead of its remote with subsequent UI, tests and records still in the working tree. This planning update changes documentation only. [Proposed expansion](m7-commerce-order-intake.md#proposed-expansion--30-november-2026)
 
 ### 2026-11-30 — Commerce expansion policy and audit plan
 
@@ -201,7 +203,7 @@ Sales intake shows saved source mappings first. Add mapping opens the editor, wh
 
 ### 30 November 2026 · M7 implementation close
 
-Recorded the delivered intake, reconciliation, Operations and Finance workflows and the Fieldstone manual results. WooCommerce passed against a real local store, including the MUG stock difference of +1. Shopify has simulator coverage. Other platforms using the custom webhook contract await live verification. The close records earlier automated runs and the merchant walkthrough. Documentation links and diff whitespace were checked for this entry. M8 is deferred. [Scope, verification and remaining release work](m7-acceptance.md#milestone-close)
+Recorded the delivered intake, reconciliation, Operations and Finance workflows and the Fieldstone manual results. WooCommerce passed against a real local store, including the MUG stock difference of +1. Shopify has simulator coverage. Other platforms using the custom webhook contract await live verification. The close records earlier automated runs and the merchant walkthrough. Documentation links and diff whitespace were checked for this entry. At M7 close, M8 was deferred. [Scope, verification and remaining release work](m7-acceptance.md#milestone-close)
 
 ### 30 November 2026 · Project license
 
@@ -209,6 +211,10 @@ Adopted the [MIT License](../LICENSE) for PQERP and added the SPDX identifier to
 
 ### 30 November 2026 · M8 Fieldstone rehearsal
 
-Started M8 on merged PR #1 revision `c02593792a1af58c76d6a3c353f4bc80561bfb2f`. The owner selected synthetic Fieldstone WooCommerce intake at Main for rehearsal and will choose the live merchant separately. Cutover was 11:06:05 Asia/Kolkata (05:36:05 UTC). The isolated run covered opening stock and cash, a partly shipped and billed earlier order, an exact-cutover order through payment, independent approval, denied access, a populated migration, operator-visible failure, missed-order recovery and pause/resume. Both TypeScript checks, production build, 70 HTTP, 15 PostgreSQL, 24 Chromium and two adapter tests passed.
+Completed the isolated M8 Fieldstone rehearsal on merged PR #1 revision `c02593792a1af58c76d6a3c353f4bc80561bfb2f`. The owner selected synthetic Fieldstone WooCommerce intake at Main for rehearsal and will choose the live merchant separately. Cutover was 11:06:05 Asia/Kolkata (05:36:05 UTC). The isolated run covered opening stock and cash, a partly shipped and billed earlier order, an exact-cutover order through payment, independent approval, denied access, a populated migration, operator-visible failure, missed-order recovery and pause/resume. Both TypeScript checks, production build, 70 HTTP, 15 PostgreSQL, 24 Chromium and two adapter tests passed.
 
 All 95 scheduled orders reached Sales in 1.020 s or less (p95 0.977 s, target 60 s). Backup age was 190.98 s against a five-minute limit. Restricted service and balances were verified in 2.92 s and replay reconciled in 36.324 s against a 30-minute recovery target. All 45 table hashes matched the backup. After pause/resume, 99 eligible orders and the earlier held order were accounted for with zero missing or duplicate orders. Thirty-one post-backup drafts acquired new internal IDs. Both invoices, stock movements and cash postings reconciled. Production is on hold pending merchant selection, live settings and targets, signed openings, deployment recovery and support verification, and explicit owner approvals. [M8 criteria](m8-pilot-and-release.md) · [Acceptance record and measured results](m8-acceptance.md)
+
+### 30 November 2026 · M8 status audit
+
+Updated the README, roadmap, milestone handoffs, release guide and evidence indexes to show the completed Fieldstone rehearsal and pending live pilot. Reviewed the dated planning and verification logs against the [M8 acceptance record](m8-acceptance.md). Checked current status wording, repository links and diff whitespace. This documentation correction reuses the recorded test results.
