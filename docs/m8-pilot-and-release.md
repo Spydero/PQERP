@@ -1,6 +1,6 @@
 # M8 · Pilot and release
 
-**Status · 30 November 2026.** M8 is underway on the merged [M7 handoff](m7-acceptance.md). The owner selected synthetic Fieldstone WooCommerce orders and Main for isolated rehearsal. The original plan named Shopify first. Its installed development-store check remains open. The owner will choose the live merchant and platform separately. [Rehearsal evidence, measured results and outstanding release decisions](m8-acceptance.md)
+**Status · 30 November 2026.** The isolated Fieldstone WooCommerce rehearsal at Main is complete and met its acceptance targets. The production release is on hold. The rehearsal used the merged [M7 implementation](m7-acceptance.md). The original plan named Shopify first. Its installed development-store check remains open. The owner will choose the live merchant and platform separately. [Rehearsal evidence, measured results and outstanding release decisions](m8-acceptance.md)
 
 ## Pilot decisions before rehearsal
 
@@ -12,7 +12,7 @@ The merchant identifies the store, warehouse mappings, opening-data owner and pe
 
 Agree the cutover instant with the merchant and record both local time with offset and UTC. Snapshot open orders and outstanding lines, including amounts already shipped, invoiced or paid. Staff reconcile each earlier order individually against existing PQERP and accounting records, link the source references, and sign off any remaining commitment and who will fulfil it. Use a partly shipped and partly billed order in rehearsal. Verify that its existing quantities and invoice survive replay and that a new order created exactly at cutover appears once.
 
-## Release rehearsal
+## Rehearsal procedure for the live pilot
 
 1. Rehearse migration with populated data and restricted runtime grants. Reconcile opening SKU quantities by warehouse, open orders and reservations, valuation and cash by account against signed pilot inputs.
 2. Run a pilot order from the selected store’s intake through confirmation, dispatch, invoicing and receipt of payment. Trace M6 report figures to source records, check denied access, and reconcile closing stock and cash with the operator and accountant. For applicable GST registration, attach provider acceptance and Finance sign-off before live issuance.

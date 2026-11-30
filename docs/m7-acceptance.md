@@ -2,6 +2,8 @@
 
 The [WooCommerce comparison acceptance](#woocommerce-comparison-and-analytics--30-november-2026) covers the current local implementation. The [earlier UI regression](#sales-and-intake-ui-regression--30-november-2026) records the original inbound workflow.
 
+**Subsequent M8 result.** The Fieldstone WooCommerce rehearsal passed. Production release is on hold. Shopify development-store testing is deferred until the owner has access. [M8 acceptance](m8-acceptance.md)
+
 Local verification on 29 November 2026 covers signed intake v1, the standalone independent WooCommerce sender and a Shopify Admin API simulator. A Shopify development-store run remains open. The [approved plan](m7-commerce-order-intake.md) defines the eight acceptance groups.
 
 ## Milestone close
@@ -161,4 +163,4 @@ The intake list revision on the working tree based on `08dda82` passed both Type
 
 ### Fieldstone manual stock comparison · 30 November 2026
 
-The merchant tested the local Fieldstone WooCommerce store against the PQERP verification workspace based on `08dda82`. After saving a tracked quantity of one for MUG and scanning, the Main warehouse report showed store quantity 1, ERP sellable 0, difference +1 and status **Comparable**. The other five products showed **Store quantity unknown** and a dash for the difference. This completes the Fieldstone numerical stock check. Live Shopify development-store testing and the M8 pilot remain open.
+The merchant tested the local Fieldstone WooCommerce store against the PQERP verification workspace based on `08dda82`. After saving a tracked quantity of one for MUG and scanning, the Main warehouse report showed store quantity 1, ERP sellable 0, difference +1 and status **Comparable**. The other five products showed **Store quantity unknown** and a dash for the difference. This completes the Fieldstone numerical stock check. At this M7 checkpoint, Shopify and M8 were still pending. The [subsequent Fieldstone rehearsal](m8-acceptance.md) passed. Shopify development-store testing and live pilot selection remain open.

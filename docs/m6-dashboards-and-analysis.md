@@ -42,7 +42,7 @@ Include **Orders shipped complete on first dispatch** to measure how often fulfi
 | M3 | Purchasing, reservations, cancellations, shipments, reversals and returns keep their existing posting rules. M6 reads confirmed lines and posted shipments. Needs stock is a current queue. Below minimum is an early warning. Neither creates a PO or allocates stock. [M3 workflows](m3-purchasing-and-sales.md) |
 | M4–M5 | M4 remains the source for cash, outstanding balances and reconciliation; M5 supplies valuation, margin, evidence cutoffs and signed periods. Reuse source permissions for each report and export. [M4 Finance](m4-finance.md) · [M5 valuation](m5-inventory-valuation.md) |
 | M7 | M7 imports native WooCommerce, Shopify and custom storefront orders into Sales drafts. Operations includes their confirmed lines in fulfilment and Needs stock under the same rules as manual orders. Commerce demand now reports pending draft demand separately under the [M7 expansion](m7-commerce-order-intake.md#stage-1-implementation-and-audit-plan). Count its order and shipment once across webhook retries. |
-| M8 | M6 verifies report arithmetic, permissions and drill-downs on isolated fixtures. Cross-milestone pilot and recovery checks remain in M8. |
+| M8 | M6 verifies report arithmetic, permissions and drill-downs on isolated fixtures. M8 verified the source-linked invoice and restored report totals for Fieldstone. [Rehearsal results](m8-acceptance.md). |
 
 ## Implementation, verification and handoff
 
@@ -92,6 +92,6 @@ Append dated decisions here when scope or formulas change. Record shipped behavi
 
 **Final verification.** The README commands ran against `pqerp_verify` with API port 4110 and web port 3010. All 68 pytest API tests, 12 PostgreSQL integration tests and 20 Chromium workflows passed, including M1–M5 regressions. API and web TypeScript checks and the production build passed. The first browser launch lacked Playwright's default binary. The successful runs used the installed Chromium headless shell via `CHROMIUM_PATH`. During browser verification, the accessible tree exposed the report picker as a combobox and Next supplied a second alert region. The tests now target the named combobox and the report's own alert. The fixture, API and rendered figures agreed.
 
-**Release handoff.** The verification database received the migration. Production deployment still needs the migration and [runtime grant](../README.md#reports-runtime-grant). Historical orders without reliable line or posting evidence remain identified in the excluded cohort. Production-volume and restore checks belong to M8.
+**Release handoff.** The verification database received the migration. Production deployment still needs the migration and [runtime grant](../README.md#reports-runtime-grant). Historical orders without reliable line or posting evidence remain identified in the excluded cohort. M8 passed the agreed synthetic volume and same-host restore targets. The live deployment still needs representative-volume and recovery checks. [M8 acceptance](m8-acceptance.md).
 
 [Illustrated M6 walkthrough of Operations and Finance reports](../screenshots/README.md#m6-dashboards-and-analysis)

@@ -2,6 +2,8 @@
 
 **Status** — The purchasing slice is implemented and verified locally. See the [purchasing verification log](plan.md#m3-purchasing-verification). Sales orders, reservation, shipping and cancellation are implemented locally. Customer and supplier returns link to posted fulfillment lines. Each warehouse tracks uninspected customer goods in Returns Hold. Each subsequent slice has its own acceptance scenario. M1/M2 are the compatibility baseline. The existing permissions matrix describes shipped behavior. [Roadmap](plan.md#3-roadmap-and-acceptance-criteria) · [Current permissions](permissions.md) · [Baseline walkthrough](../screenshots/README.md)
 
+The [M8 cutover rehearsal](m8-acceptance.md#opening-ledger-and-cutover) traced an earlier five-unit order through replay. Its two shipped and billed units and three reserved units survived alongside the new order created at cutover.
+
 ## 1. Purchase orders and receiving
 
 **Implemented workflow.** Each supplier belongs to one organization. A purchase order has a supplier, a receiving warehouse, an order reference and one or more uniquely identified lines. Each line identifies its SKU, ordered quantity, unit and agreed price. Drafting or confirming it creates zero stock movements. On a confirmed PO, **Receive items** shows ordered, previously received, receiving now and remaining quantities side by side. Default the inventory cost from the order and let the receiver verify the actual cost under the existing receipt convention. A posted delivery records the quantities and costs actually received.

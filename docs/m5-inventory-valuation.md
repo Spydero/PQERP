@@ -32,7 +32,7 @@ Microsoft Business Central provides the precedent for forwarding cost difference
 | M3 shipments, returns and damage | Restore returned units at their traceable original issue cost. Follow the existing hold, release and write-off events. Track stock returned to suppliers separately from any supplier credit. Reservations and orders alone have no cost effect. |
 | M4 supplier bills, freight, credits and tax | Start from receipt cost. Apply only the matched cost difference to the covered units. Include attributable charges and non-recoverable tax according to Finance policy. Trace each adjustment to units still held and units already issued. Preserve earlier reports as they were known at the time. [M4 cost evidence](m4-finance.md#m4-evidence-for-m5-valuation-and-margin) |
 | M4 billing, payments and reconciliation | Match recognised revenue and returns to the relevant COGS. A commercial credit can change net sales without moving stock. Cash receipt, payment and evidence matching contribute zero inventory cost and zero additional revenue. Handle unmatched external invoices as exceptions for margin. |
-| M6–M8 reporting, imports and release | M6 consumes M5 totals and drill-downs. M7 retries must preserve a single source event. M8 verifies permissions, opening values, approved policies and reproducibility after restore before live use. |
+| M6–M8 reporting, imports and release | M6 consumes M5 totals and drill-downs. M7 retries must preserve a single source event. The [M8 rehearsal](m8-acceptance.md) checked opening values and reproduced both valuations after restore. Finance still owns live policy adoption. |
 
 ## Acceptance cases for implementation
 
@@ -63,7 +63,7 @@ An authorised close saves both methods, movements, evidence, notices, cutoff, ac
 
 **Verification.** The six acceptance cases above ran on isolated PostgreSQL, including both open and signed versions of the partial-bill scenario. An independent SQL aggregation of 10 received, four sold and three posted supplier portions gave ₹624 stock and ₹416 COGS. The stored November report gave ₹600 and ₹400, and the stored December reconciliation gave ₹24 and ₹16. Chromium exercised the report, close, allocation trace, export, linked receipt and bill, blocked close and denied access. See the [verification log](plan.md#m5-implementation-and-verification--29-november-2026).
 
-**Finance handoff.** Dispatch and the two displayed methods are management-report assumptions. Finance owns official adoption and effective date, opening reconstruction, charge eligibility and tax recovery, revenue recognition, NRV and exceptional statutory corrections. A positive quantity with missing evidence requires documented resolution before sign-off. M7 import tooling and M8 production-volume and restore verification remain future work.
+**Finance handoff.** Dispatch and the two displayed methods are management-report assumptions. Finance owns official adoption and effective date, opening reconstruction, charge eligibility and tax recovery, revenue recognition, NRV and exceptional statutory corrections. A positive quantity with missing evidence requires documented resolution before sign-off. M7 shipped order intake. The isolated M8 rehearsal reproduced the closing inventory value of INR 1,700 under both methods. Live deployment recovery remains open. [M8 acceptance](m8-acceptance.md).
 
 ## Standards and product precedents
 
