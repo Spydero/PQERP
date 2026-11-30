@@ -10,6 +10,8 @@ M7 imports signed custom storefront, native WooCommerce and Shopify orders into 
 
 Configure WooCommerce read access under the store’s **Connection settings** in Sales intake. M7 implementation is complete locally. WooCommerce passed the Fieldstone walkthrough. Shopify has simulator coverage, and live checks for Shopify and other platforms using custom webhooks remain open. [M7 scope and verification](docs/m7-acceptance.md#milestone-close). The [commerce expansion plan](docs/m7-commerce-order-intake.md#stage-1-implementation-and-audit-plan) describes optional read-only WooCommerce reconciliation, demand and payment analysis, and stock comparison.
 
+M8 is underway with an isolated Fieldstone WooCommerce rehearsal at Main. The live merchant and release decision are pending. [M8 rehearsal evidence and release gates](docs/m8-acceptance.md)
+
 ## Screenshots
 
 The [illustrated walkthrough](screenshots/README.md) covers setup, stock, orders, staffing and Finance. For the latest milestones, open [M5 valuation and margin](screenshots/README.md#m5-valuation-and-margin) or [M6 dashboards and analysis](screenshots/README.md#m6-dashboards-and-analysis).
