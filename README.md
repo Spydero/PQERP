@@ -1,24 +1,30 @@
 # PQERP
 
-**M10 closed on 7 December 2026.** The owner accepted restricted inventory visibility and webhook locking after local verification. [Owner walkthrough and test results](docs/m10-inventory-and-webhooks.md#owner-acceptance). The M8 production hold continues.
+PQERP tracks an order from purchase and warehouse reservation through shipment, returns and billing. A warehouse can ship part of an order and keep the remaining units reserved. Finance can trace inventory costs back to the transactions behind each figure.
 
-PQERP tracks warehouse stock, purchasing, sales, returns, billing and cash. Finance can compare FIFO and moving-average costs and sign a valuation close. Operations and Finance reports link summary figures to the transactions behind them. [M5 valuation and margin](docs/m5-inventory-valuation.md) · [M6 reports and acceptance](docs/m6-dashboards-and-analysis.md) · [Standards and verification guide](output/pdf/pqerp-inventory-standards.pdf)
+[Product walkthrough](screenshots/README.md) · [Run locally](#run-locally) · [Verification](#verification) · [Release criteria](docs/m8-acceptance.md)
 
-## Project records
+**Project status.** The examples use local data. Production release is on hold. WooCommerce has been exercised locally and Shopify has simulator coverage.
 
-**M9 closed on 6 December 2026.** The owner accepted the fixes for request errors, staff history, Finance loading and delegated returns. [Test results and follow-up decisions](docs/m9-review.md#owner-acceptance). Production remains on hold.
+![A partially shipped sales order with the remaining quantity reserved](screenshots/36-partial-sales-shipment.png)
 
-Use the [roadmap](docs/plan.md) for milestone decisions, the [development change notes](docs/change-notes.md) for pilot findings and fixes, and the [database workflow map](docs/database-workflows.md) to trace a posting from its source document to stock, cash or valuation records.
+## How it works
 
-M7 imports signed custom storefront, native WooCommerce and Shopify orders into Sales drafts. New connections import known SKUs for first-time buyers using the selected warehouse. Open the [verification and replay guide](docs/m7-acceptance.md), [v1 sender contract](docs/m7-webhook-v1.md) or [M8 pilot plan](docs/m8-pilot-and-release.md).
+The [Next.js interface](apps/web) talks to a [TypeScript and Express API](apps/api). Prisma maps the records in PostgreSQL. The [database workflow map](docs/database-workflows.md) follows a document through stock movements, payments and valuation.
 
-Configure WooCommerce read access under the store’s **Connection settings** in Sales intake. M7 implementation is complete locally. WooCommerce passed the Fieldstone walkthrough. Shopify has simulator coverage, and live checks for Shopify and other platforms using custom webhooks remain open. [M7 scope and verification](docs/m7-acceptance.md#milestone-close). The [commerce expansion plan](docs/m7-commerce-order-intake.md#stage-1-implementation-and-audit-plan) describes optional read-only WooCommerce reconciliation, demand and payment analysis, and stock comparison.
+### What happens if the store sends an order twice?
 
-The isolated M8 Fieldstone WooCommerce rehearsal at Main is complete. It met the load and recovery targets and reconciled every source order. The owner will select the live pilot merchant separately. Production release is on hold. [M8 rehearsal evidence and release gates](docs/m8-acceptance.md)
+The importer checks signed deliveries, records incoming orders and creates sales drafts. Replaying an order should leave one draft. A separate recovery exercise restored a backup, replayed overlapping orders and reconciled the result against the source list.
 
-## Screenshots
+In a **local WooCommerce test**, 75 simulated orders arrived over 15 minutes and another 20 arrived in the final minute. Across those 95 orders, the time from recorded receipt to import was 0.977 seconds at the 95th percentile and 1.020 seconds at the slowest. The [test record](docs/m8-acceptance.md) separates normal intake timing from recovery.
 
-The [illustrated walkthrough](screenshots/README.md) covers setup, stock, orders, staffing and Finance. For the latest milestones, open [M5 valuation and margin](screenshots/README.md#m5-valuation-and-margin) or [M6 dashboards and analysis](screenshots/README.md#m6-dashboards-and-analysis).
+### Why check a webhook signature twice?
+
+An invalid request used to wait behind a database lock before the API rejected it. Moving verification earlier raised a second question. What if the store rotates its key while an order is waiting? [Follow the fix and the test that initially skipped the failure](docs/webhook-locking-walkthrough.md).
+
+### Where does an inventory cost come from?
+
+The valuation reports compare FIFO and moving-average costs. Follow a figure back to the stock transactions in the [valuation walkthrough](screenshots/README.md#m5-valuation-and-margin) or inspect the [calculation rules](docs/m5-inventory-valuation.md).
 
 ## Run locally
 
@@ -160,6 +166,26 @@ GRANT SELECT, INSERT, UPDATE ON "CommerceConnection", "CommerceMapping", "Commer
 GRANT SELECT, INSERT, UPDATE ON "CommerceScan" TO pqerp_app;
 GRANT SELECT, INSERT ON "CommerceObservation", "CommerceEvent" TO pqerp_app;
 ```
+
+## Project records
+
+**M10 closed on 7 December 2026.** The owner accepted restricted inventory visibility and webhook locking after local verification. [Owner walkthrough and test results](docs/m10-inventory-and-webhooks.md#owner-acceptance). The M8 production hold continues.
+
+PQERP tracks warehouse stock, purchasing, sales, returns, billing and cash. Finance can compare FIFO and moving-average costs and sign a valuation close. Operations and Finance reports link summary figures to the transactions behind them. [M5 valuation and margin](docs/m5-inventory-valuation.md) · [M6 reports and acceptance](docs/m6-dashboards-and-analysis.md) · [Standards and verification guide](output/pdf/pqerp-inventory-standards.pdf)
+
+**M9 closed on 6 December 2026.** The owner accepted the fixes for request errors, staff history, Finance loading and delegated returns. [Test results and follow-up decisions](docs/m9-review.md#owner-acceptance). Production remains on hold.
+
+Use the [roadmap](docs/plan.md) for milestone decisions, the [development change notes](docs/change-notes.md) for pilot findings and fixes, and the [database workflow map](docs/database-workflows.md) to trace a posting from its source document to stock, cash or valuation records.
+
+M7 imports signed custom storefront, native WooCommerce and Shopify orders into Sales drafts. New connections import known SKUs for first-time buyers using the selected warehouse. Open the [verification and replay guide](docs/m7-acceptance.md), [v1 sender contract](docs/m7-webhook-v1.md) or [M8 pilot plan](docs/m8-pilot-and-release.md).
+
+Configure WooCommerce read access under the store’s **Connection settings** in Sales intake. M7 implementation is complete locally. WooCommerce passed the Fieldstone walkthrough. Shopify has simulator coverage, and live checks for Shopify and other platforms using custom webhooks remain open. [M7 scope and verification](docs/m7-acceptance.md#milestone-close). The [commerce expansion plan](docs/m7-commerce-order-intake.md#stage-1-implementation-and-audit-plan) describes optional read-only WooCommerce reconciliation, demand and payment analysis, and stock comparison.
+
+The isolated M8 Fieldstone WooCommerce rehearsal at Main is complete. It met the load and recovery targets and reconciled every source order. The owner will select the live pilot merchant separately. Production release is on hold. [M8 rehearsal evidence and release gates](docs/m8-acceptance.md)
+
+### Screenshots
+
+The [illustrated walkthrough](screenshots/README.md) covers setup, stock, orders, staffing and Finance. For reporting examples, open [M5 valuation and margin](screenshots/README.md#m5-valuation-and-margin) or [M6 dashboards and analysis](screenshots/README.md#m6-dashboards-and-analysis).
 
 ## License
 
