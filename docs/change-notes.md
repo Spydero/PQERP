@@ -238,3 +238,7 @@ Stock screens now use a minimal organisation-scoped SKU list under inventory vie
 ## 7 December 2026 · M10.2 webhook locking and combined checks
 
 Invalid deliveries now fail before the connection write lock. Signed writes recheck the locked sender and current credentials. The WooCommerce handshake remains read-only. Corrected nested commerce test execution and verified actual fixture results. All 28 Playwright cases, 16 top-level integration cases, both type checks and the web production build passed. The [M10 evidence and remaining checks](m10-inventory-and-webhooks.md#acceptance-record) include before/after timings and the owner walkthrough. Live deployment remains on hold.
+
+## 7 December 2026 · M10 owner acceptance and close
+
+The owner confirmed the Returns reviewer sees nine blue mugs at Main with movement history and no unauthorised creation or stock action buttons. Receipts of six and four less one dispatched return reconcile to nine. The earlier empty display was reproduced on M9. The [M10 acceptance record](m10-inventory-and-webhooks.md#owner-acceptance) records the final screenshot observations, independent role comparisons, lock timings, 28 browser cases, 16 integration cases, type checks, build and limitations on revision `0159261`. Both fixes are accepted. Production approval remains under M8.

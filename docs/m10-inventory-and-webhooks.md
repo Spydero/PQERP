@@ -1,6 +1,6 @@
 # M10 · Restricted inventory visibility and webhook locking
 
-**7 December 2026 · Both fixes implemented and verified locally.** [Owner acceptance is pending](#acceptance-record). The original plan below was agreed on 6 December. The owner selected two fixes after testing merged revision `4d370bc`. See the [measurements and decisions](review/2026-12-06-decision-log.md#follow-up-verification--6-december-2026), [M9 acceptance](m9-review.md#owner-acceptance) and [M8 release conditions](m8-acceptance.md). Production remains on hold.
+**7 December 2026 · Closed after local verification and [owner acceptance](#owner-acceptance).** The original plan below was agreed on 6 December. The owner selected two fixes after testing merged revision `4d370bc`. See the [measurements and decisions](review/2026-12-06-decision-log.md#follow-up-verification--6-december-2026), [M9 acceptance](m9-review.md#owner-acceptance) and [M8 release conditions](m8-acceptance.md). Production remains on hold.
 
 ## Delivery structure
 
@@ -84,7 +84,7 @@ At implementation update [database workflows](database-workflows.md), [permissio
 
 ## Acceptance record
 
-**Local checks passed on 7 December. Owner walkthrough pending.** Baseline investigation ran on macOS, Node 24, PostgreSQL 18 and Chromium against `4d370bc`. The following implementation results supersede the original plan.
+**Local checks and owner acceptance passed on 7 December 2026.** Baseline investigation ran on macOS, Node 24, PostgreSQL 18 and Chromium against `4d370bc`. The following implementation results supersede the original plan.
 
 Record each tested revision, environment, commands, before/after failures, final results, skipped cases and remaining release work. Run both TypeScript checks, affected inventory and role browser suites, commerce integration and retry tests. Verify the combined revision after both changes.
 
@@ -128,8 +128,31 @@ Repeated the loopback timing check with six API pool slots. These samples show l
 
 PostgreSQL showed only the valid request waiting in the repeat. All 82 invalid requests returned 401 and all 23 valid requests returned 202, with 23 stored orders. Authentication still requires a database read. Pool saturation and long-running authorised work can still delay requests.
 
-### Owner check still open
+### Original owner walkthrough instructions
 
 Compare Inventory under Owner and Returns reviewer. Select MUG-BLUE, MUG-BLUE-350 and NOTE-KRAFT. Confirm the same balances, including zero. The reviewer should have no Create SKU, Receive stock, Issue stock or Transfer stock action. Open Receipts → RB-208 → View stock movements and confirm the nine-unit balance. No posting or live store is needed. Review the lock evidence above and record acceptance or exceptions here.
 
 No live provider, production load, Python suite or deployment verification was performed in this pass. Concurrent installation-secret replacement and every possible mid-request organisation switch were not individually simulated. No schema migration, statutory policy or valuation rule changed. The standards guide remains applicable. M8 release conditions remain open.
+
+### Owner acceptance
+
+**7 December 2026 · Passed and closed.** The project owner accepted both scoped fixes on local revision `0159261`, which includes inventory commit `c7ef4f1`. The closure commit changes documentation only. Earlier planning and pending entries describe the sequence leading to this decision.
+
+**Manual inventory check.** The owner supplied a screenshot from Northstar Stationery under Returns reviewer. On the M10 instance at port 36010, the SKU selector showed MUG-BLUE at Main. The screen displayed 9 on hand, 0 reserved and 9 available. The movement history reconciled exactly.
+
+| Visible source | Quantity |
+|---|---:|
+| Receipt RB-201 | +6 |
+| Receipt RB-208 | +4 |
+| Supplier return dispatched | −1 |
+| Closing quantity | **9** |
+
+The screenshot showed movement and stock control history. Create SKU, Receive stock, Issue stock and Transfer stock were absent. An earlier screenshot showed the old empty state. Separate sign-ins reproduced that state on M9 at port 35993 and confirmed the corrected display on M10. The final owner screenshot supersedes the earlier observation.
+
+**Independent checks.** Separate browser sessions verified all three balances and navigation from RB-208 for both roles. Automated checks covered denied writes, tenant isolation, retry and revocation. The owner screenshot directly establishes the blue mug result only.
+
+**Webhook acceptance.** The owner accepted the automated evidence above. Under the held lock the invalid delivery returned 401 in 1 ms, the valid one waited 914 ms, and all 23 expected intake records were present. Rotation, pause, removal, provider changes and concurrent repeats passed their local checks. No live merchant traffic was used.
+
+**Final verification.** At closure the recorded results were checked against 28 passing Playwright cases and 16 passing top-level integration cases, including the two commerce fixtures within their wrapper. Both TypeScript checks and the production web build passed during implementation. Git confirmed the application and tests match the tested tree. The suites were not rerun for this documentation-only closure.
+
+No M10 acceptance items remain. The limitations above and [M8 production release conditions](m8-acceptance.md) remain in effect. The separate Members navigation observation and 16 undecided original findings remain outside M10.
