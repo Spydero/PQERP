@@ -1,5 +1,7 @@
 # Order-created webhook v1
 
+The sender contract is unchanged. The receiver now rejects invalid signatures before acquiring the connection write lock. A pause or key rotation committed while a delivery waits is enforced before any write. [M10 checks](m10-inventory-and-webhooks.md#acceptance-record)
+
 For WooCommerce’s built-in webhook editor, select **WooCommerce** in PQERP and follow the [direct setup](../screenshots/README.md#connecting-woocommerce-directly). WooCommerce signs its own JSON using the connection credential in its Secret field. The contract below applies to Custom connections.
 
 Send JSON with HTTPS POST to `/api/webhooks/v1/orders/{connectionId}`. Create a Custom connection in Sales → Commerce intake and copy its credential once. Compute Base64(HMAC-SHA256(key = UTF-8 credential, message = exact HTTP body bytes)) in the `X-PQERP-Signature` header. The receiver derives the organisation and store from the connection. Keep a separate credential per sender. Rotation retires the prior key immediately.

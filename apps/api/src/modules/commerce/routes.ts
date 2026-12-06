@@ -17,7 +17,7 @@ import {
   normalize,
 } from "./shopify";
 
-function credential(c: CommerceConnection) {
+function credential(c: Pick<CommerceConnection, "id" | "nonce">) {
   return createHmac("sha256", process.env.BETTER_AUTH_SECRET!)
     .update("pqerp-commerce-v1:" + c.id + ":" + c.nonce)
     .digest("hex");
@@ -29,6 +29,56 @@ function verify(body: Buffer, key: string, header?: string) {
   if (a.length !== b.length || !timingSafeEqual(a, b))
     throw new Problem(401, "Invalid delivery signature.");
 }
+type Sender = Pick<CommerceConnection, "id" | "orgId" | "kind" | "shop" | "nonce" | "enabled">;
+
+function authenticate(req: express.Request, sender: Sender) {
+  const shop = sender.kind === "Shopify" ? installation(sender) : undefined;
+  const header = shop ? "X-Shopify-Hmac-Sha256"
+    : sender.kind === "WooCommerce" ? "X-WC-Webhook-Signature" : "X-PQERP-Signature";
+  verify(req.body, shop?.secret ?? credential(sender), req.get(header));
+  if (shop && req.get("X-Shopify-Shop-Domain") !== sender.shop)
+    throw new Problem(403, "Installation mismatch.");
+  return shop?.shopId;
+}
+
+function parseDelivery(req: express.Request, sender: Sender, shopId?: string) {
+  let body: unknown;
+  try {
+    body = JSON.parse(req.body.toString("utf8"));
+  } catch {
+    throw new Problem(422, "Malformed JSON.");
+  }
+  if (sender.kind !== "Shopify") {
+    const woo = sender.kind === "WooCommerce";
+    if (woo && req.get("X-WC-Webhook-Topic") !== "order.created")
+      throw new Problem(422, "Select the Order created topic in WooCommerce.");
+    return {
+      action: "order" as const,
+      payload: woo ? wooOrder(body) : source.parse(body),
+      detail: woo ? "WooCommerce order.created" : "Contract v1",
+    };
+  }
+  const data = z.record(z.string(), z.unknown()).parse(body);
+  const topic = req.get("X-Shopify-Topic");
+  if (topic === "app/uninstalled") {
+    if (data.myshopify_domain !== sender.shop || String(data.id) !== shopId)
+      throw new Problem(403, "Installation mismatch.");
+    return { action: "uninstall" as const };
+  }
+  if (!["orders/create", "orders/updated", "orders/cancelled"].includes(topic ?? ""))
+    throw new Problem(422, "Unsupported topic.");
+  const gid = z.string().regex(/^gid:\/\/shopify\/Order\/\d+$/).parse(data.admin_graphql_api_id);
+  return {
+    action: "shopify" as const,
+    external: gid.split("/").at(-1)!,
+    detail: [topic, req.get("X-Shopify-Event-Id")].filter(Boolean).join(" · "),
+    signal: {
+      created: z.string().max(80).nullish().parse(data.created_at) ?? undefined,
+      cancelled: typeof data.cancelled_at === "string",
+    },
+  };
+}
+
 export const hooks = Router();
 hooks.post(
   "/:id",
@@ -36,80 +86,35 @@ hooks.post(
   async (req, res) => {
     if (!Buffer.isBuffer(req.body))
       throw new Problem(415, "JSON body required.");
-    const row = await db.$transaction(async (tx) => {
-      const c = await connection(tx, label.parse(req.params.id));
-      if (!c.enabled) throw new Problem(403, "Connection paused.");
-      if (req.is("application/x-www-form-urlencoded")) {
-        if (c.kind === "WooCommerce" && /^webhook_id=\d+$/.test(req.body.toString("utf8")))
-          return "ping" as const;
+
+    // Unverified deliveries must never queue for the connection's write lock.
+    const sender = await db.commerceConnection.findUniqueOrThrow({
+      where: { id: label.parse(req.params.id) },
+      select: { id: true, orgId: true, kind: true, shop: true, nonce: true, enabled: true },
+    });
+    if (!sender.enabled) throw new Problem(403, "Connection paused.");
+    if (req.is("application/x-www-form-urlencoded")) {
+      if (sender.kind !== "WooCommerce" || !/^webhook_id=\d+$/.test(req.body.toString("utf8")))
         throw new Problem(415, "JSON order body required.");
-      }
-      const woo = c.kind === "WooCommerce";
-      const native = c.kind === "Shopify";
-      const key = native ? installation(c).secret : credential(c);
-      verify(
-        req.body,
-        key,
-        req.get(native ? "X-Shopify-Hmac-Sha256" : woo ? "X-WC-Webhook-Signature" : "X-PQERP-Signature"),
-      );
-      if (native && req.get("X-Shopify-Shop-Domain") !== c.shop)
+      res.sendStatus(200);
+      return;
+    }
+    const shopId = authenticate(req, sender);
+    const delivery = parseDelivery(req, sender, shopId);
+    const row = await db.$transaction(async (tx) => {
+      // Settings may have changed while this request waited. Only the locked
+      // connection can authorise a write, including a Shopify uninstall.
+      const c = await connection(tx, sender.id, sender.orgId);
+      if (!c.enabled) throw new Problem(403, "Connection paused.");
+      if (c.kind !== sender.kind || c.shop !== sender.shop || authenticate(req, c) !== shopId)
         throw new Problem(403, "Installation mismatch.");
-      let data;
-      try {
-        data = JSON.parse(req.body.toString("utf8"));
-      } catch {
-        throw new Problem(422, "Malformed JSON.");
-      }
-      if (!native) {
-        if (woo && req.get("X-WC-Webhook-Topic") !== "order.created")
-          throw new Problem(422, "Select the Order created topic in WooCommerce.");
-        const payload = woo ? wooOrder(data) : source.parse(data);
-        return accept(
-          tx,
-          c,
-          payload.orderId,
-          payload,
-          "Webhook",
-          woo ? "WooCommerce order.created" : "Contract v1",
-        );
-      }
-      data = z.record(z.string(), z.unknown()).parse(data);
-      const topic = req.get("X-Shopify-Topic");
-      if (topic === "app/uninstalled") {
-        if (
-          data.myshopify_domain !== c.shop ||
-          String(data.id) !== installation(c).shopId
-        )
-          throw new Problem(403, "Installation mismatch.");
-        await tx.commerceConnection.update({
-          where: { id: c.id },
-          data: { enabled: false },
-        });
+      if (delivery.action === "uninstall") {
+        await tx.commerceConnection.update({ where: { id: c.id }, data: { enabled: false } });
         return null;
       }
-      if (
-        !["orders/create", "orders/updated", "orders/cancelled"].includes(
-          topic ?? "",
-        )
-      )
-        throw new Problem(422, "Unsupported topic.");
-      const gid = z
-        .string()
-        .regex(/^gid:\/\/shopify\/Order\/\d+$/)
-        .parse(data.admin_graphql_api_id);
-      const result = await accept(
-        tx,
-        c,
-        gid.split("/").at(-1)!,
-        null,
-        "Shopify webhook",
-        [topic, req.get("X-Shopify-Event-Id")].filter(Boolean).join(" · "),
-        {
-          created:
-            z.string().max(80).nullish().parse(data.created_at) ?? undefined,
-          cancelled: typeof data.cancelled_at === "string",
-        },
-      );
+      if (delivery.action === "order")
+        return accept(tx, c, delivery.payload.orderId, delivery.payload, "Webhook", delivery.detail);
+      const result = await accept(tx, c, delivery.external, null, "Shopify webhook", delivery.detail, delivery.signal);
       if (!result.conflict)
         await tx.commerceOrder.update({
           where: { id: result.id },
@@ -117,7 +122,6 @@ hooks.post(
         });
       return result;
     });
-    if (row === "ping") { res.sendStatus(200); return; }
     res.status(202).json({ receipt: row?.id ?? null });
   },
 );

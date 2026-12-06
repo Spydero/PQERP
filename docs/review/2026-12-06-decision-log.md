@@ -7,7 +7,7 @@ For ADR-01, the [M8 rehearsal](../m8-acceptance.md) explicitly exercised indepen
 | Source | Reported finding | Lens | Question before deciding | Decision |
 |---|---|---|---|---|
 | [ADR-01](https://github.com/Spydero/PQERP/pull/4/files) | Admin can bypass two-person approval via staff logins | Policy | Who may control a second approver’s login when independent review is required? | Pending |
-| [ADR-02](https://github.com/Spydero/PQERP/pull/4/files) | Webhook row lock is taken before signature check | Verify | Can invalid requests delay valid deliveries under realistic load? | [M10 planned](../m10-inventory-and-webhooks.md) |
+| [ADR-02](https://github.com/Spydero/PQERP/pull/4/files) | Webhook row lock is taken before signature check | Verify | Can invalid requests delay valid deliveries under realistic load? | [M10 verified locally, owner review pending](../m10-inventory-and-webhooks.md#acceptance-record) |
 | [ADR-03](https://github.com/Spydero/PQERP/pull/4/files) | Commerce conflicts can never be cleared | Policy | Should conflicts remain permanent evidence? How should staff record resolution separately? | Pending |
 | [ADR-04](https://github.com/Spydero/PQERP/pull/4/files) | Replayed webhook resets imported order to Pending | Verify | Does replay change the order itself or only its displayed intake status? | Pending |
 | [ADR-05](https://github.com/Spydero/PQERP/pull/4/files) | Custom roles can't use granted approval rights | Policy | Should delegated grants suffice, or are some approvals reserved for named roles? | [Accepted within M9 scope, 6 Dec 2026](../m9-review.md#owner-acceptance) |
@@ -65,3 +65,7 @@ Recommend hardening before public exposure. Read verification material without a
 ## 6 December 2026 · M10 scope selected
 
 The owner selected the restricted Inventory display and ADR-02 for [M10](../m10-inventory-and-webhooks.md). The measurements above are the baseline. Both fixes await implementation and verification. Of the original 21 findings, four were accepted in M9, one is planned here and 16 remain undecided. Inventory was discovered separately during M9. The two Members screens remain a separate usability question.
+
+## 7 December 2026 · M10 implementation
+
+Both selected findings passed [local verification](../m10-inventory-and-webhooks.md#acceptance-record). Restricted viewers can select stock without catalogue grants. Invalid signatures finish while a connection row remains locked. Valid writes still wait and recheck sender authority. Owner acceptance remains open. The other 16 original decisions and the separate Members navigation question remain unchanged.

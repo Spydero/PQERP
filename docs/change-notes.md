@@ -234,3 +234,7 @@ Recorded the restricted Inventory display and ADR-02 lock contention against mer
 ## 7 December 2026 · M10.1 inventory visibility
 
 Stock screens now use a minimal organisation-scoped SKU list under inventory viewing. Inventory report selectors use the same list for inventory viewers. Catalogue, draft and posting controls respect their separate grants. The original browser test exposed Create SKU to a restricted viewer. After the fix, 17 focused browser cases passed, including retry, zero stock, cross-organisation denial, revocation and delegated return navigation. No migration or stock calculation changed. Combined verification and owner checks remain in the [M10 record](m10-inventory-and-webhooks.md#acceptance-record).
+
+## 7 December 2026 · M10.2 webhook locking and combined checks
+
+Invalid deliveries now fail before the connection write lock. Signed writes recheck the locked sender and current credentials. The WooCommerce handshake remains read-only. Corrected nested commerce test execution and verified actual fixture results. All 28 Playwright cases, 16 top-level integration cases, both type checks and the web production build passed. The [M10 evidence and remaining checks](m10-inventory-and-webhooks.md#acceptance-record) include before/after timings and the owner walkthrough. Live deployment remains on hold.

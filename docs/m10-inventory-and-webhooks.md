@@ -1,6 +1,6 @@
 # M10 · Restricted inventory visibility and webhook locking
 
-**6 December 2026 · Scope selected, implementation planned.** The owner selected two fixes after testing merged revision `4d370bc`. See the [measurements and decisions](review/2026-12-06-decision-log.md#follow-up-verification--6-december-2026), [M9 acceptance](m9-review.md#owner-acceptance) and [M8 release conditions](m8-acceptance.md). Production remains on hold.
+**7 December 2026 · Both fixes implemented and verified locally.** [Owner acceptance is pending](#acceptance-record). The original plan below was agreed on 6 December. The owner selected two fixes after testing merged revision `4d370bc`. See the [measurements and decisions](review/2026-12-06-decision-log.md#follow-up-verification--6-december-2026), [M9 acceptance](m9-review.md#owner-acceptance) and [M8 release conditions](m8-acceptance.md). Production remains on hold.
 
 ## Delivery structure
 
@@ -84,7 +84,7 @@ At implementation update [database workflows](database-workflows.md), [permissio
 
 ## Acceptance record
 
-**Pending.** Baseline investigation ran on macOS, Node 24, PostgreSQL 18 and Chromium against `4d370bc`. Only the baseline observations above have been measured. No M10 fix or passing post-change result is claimed.
+**Local checks passed on 7 December. Owner walkthrough pending.** Baseline investigation ran on macOS, Node 24, PostgreSQL 18 and Chromium against `4d370bc`. The following implementation results supersede the original plan.
 
 Record each tested revision, environment, commands, before/after failures, final results, skipped cases and remaining release work. Run both TypeScript checks, affected inventory and role browser suites, commerce integration and retry tests. Verify the combined revision after both changes.
 
@@ -95,3 +95,41 @@ Owner walkthrough should be short. Compare one stocked SKU and one zero balance 
 The baseline browser check failed on the unauthorised Create SKU prompt. The fix uses the narrow stock endpoint consistently for stock screens, including users who also have catalogue rights. This keeps catalogue failures independent and avoids switching data sources when grants change. Inventory viewers use the same projection for report selectors. Other forms retain their catalogue source. No role definition or stock write changed.
 
 Seventeen focused Playwright cases passed after correcting two test assumptions about the create response and selector label. They cover nine units, a zero balance, identical Owner and viewer stock evidence, empty and failed requests, retry, grant removal, tenant isolation and movement navigation after a delegated return.
+
+### 7 December · Webhook implementation
+
+Public delivery now reads only the connection ID, organisation, provider, shop, nonce and enabled flag before authenticating the raw bytes. Parsing happens before the write transaction. The enabled WooCommerce form handshake remains read-only. Signed writes lock and reload the scoped connection, verify the current signing material and check provider and installation identity again. Existing intake, conflict, recovery, worker and posting rules remain intact.
+
+The nested Node test runner initially reported success without running the commerce fixtures. The harness now clears the inherited runner marker and checks the TAP output for both cases. With the corrected harness the old hook timed out waiting for a deliberately held lock. The new hook rejects altered or missing signatures and handles a valid ping while that lock is held.
+
+The race tests observe a real PostgreSQL waiter before committing pause, provider change, key rotation or removal. Stale deliveries are rejected without an order. Concurrent valid repeats share one receipt. Native WooCommerce payloads and simulated Shopify delivery, recovery and uninstall passed.
+
+### Combined evidence
+
+Tested inventory commit `c7ef4f1` plus the webhook implementation in Git tree `cb480a94dbb625942ad5fa2922c0040878dbc6c6` before final documentation. Local macOS, Node 24, PostgreSQL 18, migrated isolated databases, Express, Next and Playwright Chromium with synthetic data.
+
+| Check | Result |
+|---|---|
+| TypeScript API and web projects | Both passed with tsc -p against each project |
+| Next production build | Passed with next build --webpack in a separate copy |
+| playwright test | All 28 repository cases passed |
+| node --import tsx --test --test-concurrency=1 tests/*.integration.ts | All 16 top-level cases passed, including the wrapper that ran both commerce fixtures |
+| Separate Owner and reviewer browser sessions | Both showed 9 blue mugs, 0 large mugs and 5 notebooks. RB-208 opened the correct stock movements for both. |
+
+Repeated the loopback timing check with six API pool slots. These samples show lock behaviour in this fixture only.
+
+| Observation | Before | After |
+|---|---:|---:|
+| Ten valid deliveries sent individually | 2–3 ms | 2–5 ms |
+| Valid delivery alongside eight invalid deliveries, ten rounds | 5–10 ms | 3–5 ms |
+| Invalid delivery while A was held for about one second | 999 ms | 1 ms |
+| Valid delivery waiting on A | 921 ms | 914 ms |
+| Valid delivery on independent B | 5 ms | 4 ms |
+
+PostgreSQL showed only the valid request waiting in the repeat. All 82 invalid requests returned 401 and all 23 valid requests returned 202, with 23 stored orders. Authentication still requires a database read. Pool saturation and long-running authorised work can still delay requests.
+
+### Owner check still open
+
+Compare Inventory under Owner and Returns reviewer. Select MUG-BLUE, MUG-BLUE-350 and NOTE-KRAFT. Confirm the same balances, including zero. The reviewer should have no Create SKU, Receive stock, Issue stock or Transfer stock action. Open Receipts → RB-208 → View stock movements and confirm the nine-unit balance. No posting or live store is needed. Review the lock evidence above and record acceptance or exceptions here.
+
+No live provider, production load, Python suite or deployment verification was performed in this pass. Concurrent installation-secret replacement and every possible mid-request organisation switch were not individually simulated. No schema migration, statutory policy or valuation rule changed. The standards guide remains applicable. M8 release conditions remain open.
