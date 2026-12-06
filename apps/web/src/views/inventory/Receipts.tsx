@@ -152,7 +152,7 @@ export function Receipts({
     </>
   );
 }
-export function ReceiptDetail({ openFinance,manage, openOrder,
+export function ReceiptDetail({ openFinance,manage,returnRights, openOrder,
   org,
   id,
   items,
@@ -160,6 +160,7 @@ export function ReceiptDetail({ openFinance,manage, openOrder,
 }: {
   openFinance:(id:string)=>void;
   manage: boolean;
+  returnRights?: string[];
   openOrder:(id:string,line:string,delivery:string)=>void;
   org: Org;
   id: string;
@@ -247,7 +248,7 @@ export function ReceiptDetail({ openFinance,manage, openOrder,
           </p>
         )}
       </section>
-      {r.purchase && r.movement && <Returns org={org} sourceId={r.movement.id} customer={false} manage={manage} date={r.received}/>}
+      {r.purchase && r.movement && <Returns rights={returnRights} org={org} sourceId={r.movement.id} customer={false} manage={manage} date={r.received}/>}
       <LinkedFinance org={org.id} id={id} open={openFinance}/>
       <section className="panel">
         <h2>Audit history</h2>

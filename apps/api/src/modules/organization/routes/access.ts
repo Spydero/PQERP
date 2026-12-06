@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { scoped, grants, label, Problem } from "../../../http";
 import { audit, lock } from "../../finance/ledger";
-import { members, changeRole, assignableRole } from "../models/organizations";
+import { assignedName, members, changeRole, assignableRole } from "../models/organizations";
 import { roleRights } from "../rights";
 
 const router = Router();
@@ -115,7 +115,7 @@ router.put(
       data: { role: "Operator", accessRoleId: role.id },
     });
     await audit(ctx, userId, "access.member.assigned", {
-      before: member,
+      before: { ...member, name: await assignedName(ctx, member) },
       after: { role: role.name, accessRoleId: role.id },
     });
     return after;

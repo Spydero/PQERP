@@ -28,12 +28,14 @@ function ReturnActions({
   record,
   customer,
   manage,
+  rights,
   date,
 }: {
   org: Org;
   record: ReturnRecord;
   customer: boolean;
   manage: boolean;
+  rights?: string[];
   date: string;
 }) {
   const [key, setKey] = useState(() => crypto.randomUUID());
@@ -46,7 +48,10 @@ function ReturnActions({
   });
   const pending = record.status === "AUTHORIZED";
   const held = record.entries.reduce((n, e) => n + e.holdDelta, 0);
-  const selected = action;
+  const approve = manage || !!rights?.includes("returns.returnApproval");
+  const post = !rights || rights.includes("returns.post");
+  const selected = !post ? "CANCEL" : action === "CANCEL" && !approve
+    ? (customer ? "HOLD" : "DISPATCH") : action;
   const latest = record.entries.reduce(
     (d, e) => (e.effective.slice(0, 10) > d ? e.effective.slice(0, 10) : d),
     date.slice(0, 10),
@@ -74,7 +79,7 @@ function ReturnActions({
           <strong>{held} in Returns Hold</strong>
         </p>
       )}
-      {(pending || held > 0) && (
+      {((pending && (post || approve)) || (held > 0 && post)) && (
         <form
           key={record.entries.length}
           onSubmit={(e) => {
@@ -104,7 +109,7 @@ function ReturnActions({
               value={selected}
               onChange={(e) => setAction(e.target.value)}
             >
-              {pending && customer && (
+              {pending && post && customer && (
                 <>
                   <option value="HOLD">Receive into Returns Hold</option>
                   <option value="SALEABLE">
@@ -112,10 +117,10 @@ function ReturnActions({
                   </option>
                 </>
               )}
-              {pending && !customer && (
+              {pending && post && !customer && (
                 <option value="DISPATCH">Dispatch to supplier</option>
               )}
-              {pending && manage && (
+              {pending && approve && (
                 <option value="CANCEL">Cancel authorization</option>
               )}
               {!pending && (
@@ -181,18 +186,21 @@ export function Returns({
   sourceId,
   customer,
   manage,
+  rights,
   date,
 }: {
   org: Org;
   sourceId: string;
   customer: boolean;
   manage: boolean;
+  rights?: string[];
   date: string;
 }) {
   const path = "returns/sources/" + sourceId;
   const query = useRead<{ eligible: number; records: ReturnRecord[] }>(
     path,
     org.id,
+    !rights || rights.includes("returns.view"),
   );
   const [form, setForm] = useState(false);
   const [key, setKey] = useState(() => crypto.randomUUID());
@@ -200,6 +208,8 @@ export function Returns({
     setForm(false);
     setKey(crypto.randomUUID());
   });
+  if (rights && !rights.includes("returns.view")) return null;
+  const approve = manage || !!rights?.includes("returns.returnApproval");
   return (
     <section className="panel document-form">
       <h2>{customer ? "Customer returns" : "Supplier returns"}</h2>
@@ -207,12 +217,12 @@ export function Returns({
       {query.data && (
         <>
           <p>{query.data.eligible} units eligible for return</p>
-          {manage && query.data.eligible > 0 && !form && (
+          {approve && query.data.eligible > 0 && !form && (
             <button className="secondary" onClick={() => setForm(true)}>
               Authorize return
             </button>
           )}
-          {form && (
+          {approve && form && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -261,6 +271,7 @@ export function Returns({
               org={org}
               customer={customer}
               manage={manage}
+              rights={rights}
               date={date}
             />
           ))}

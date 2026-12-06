@@ -1,8 +1,8 @@
 # M9 · Correct reporting and clarify delegated access
 
-**6 December 2026 · Proposed scope. No fixes approved or shipped.** This is the investigation record for four items from [PR #4](https://github.com/Spydero/PQERP/pull/4). The [review register](review/2026-12-06-decision-log.md) retains the other 17. M8 [production conditions](m8-acceptance.md) remain unchanged.
+**6 December 2026 · Implemented locally. [Verification and owner checklist](#local-verification). Owner acceptance pending.** This is the investigation record for four items from [PR #4](https://github.com/Spydero/PQERP/pull/4). The [review register](review/2026-12-06-decision-log.md) retains the other 17. M8 [production conditions](m8-acceptance.md) remain unchanged.
 
-## Decision record
+## Original proposal before implementation
 
 | Item | Evidence | Recommendation awaiting owner decision |
 |---|---|---|
@@ -16,7 +16,7 @@ For each decision append date, decision maker, accepted scope or deferral, busin
 
 ## Investigation baseline
 
-On 6 December, tested local main `086e921` on macOS, Node 24.22.2, PostgreSQL 18.6 with repository migrations on a disposable cluster. Used synthetic data only. The API parser ran over loopback. Role probes mounted the repository routers with injected test identities and real database transactions, bypassing sign-in. UI checks rendered React components with controlled query state. These were exploratory probes. Browser timing, authenticated end-to-end posting, production grants and the full regression suite remain untested. The temporary services were stopped.
+On 6 December, tested local main `086e921` on macOS, Node 24.22.2, PostgreSQL 18.6 with repository migrations on a disposable cluster. Used synthetic data only. The API parser ran over loopback. Role probes mounted the repository routers with injected test identities and real database transactions, bypassing sign-in. UI checks rendered React components with controlled query state. These were exploratory probes. Browser timing, authenticated end-to-end posting, production grants and the full regression suite remain untested. The baseline services were stopped. Implementation checks subsequently reused the isolated cluster.
 
 ## ADR-07 · Request errors
 
@@ -59,3 +59,29 @@ On 6 December, tested local main `086e921` on macOS, Node 24.22.2, PostgreSQL 18
 1. Record decisions per row. Start independent regression cases for approved 07, 09 and 13. Resolve 05 separately so it cannot silently expand authority.
 2. Deliver small isolated changes with before and after results. Run focused API, PostgreSQL and browser tests plus type checks. Recheck staff, purchasing, returns and Finance controls. Revert the affected change if history leaks, permissions widen or posting changes. Retain evidence.
 3. At close append tested revision, environment, commands, outcomes and remaining release work here. Update change notes, roadmap, README, workflow map for changed evidence paths, permissions and affected walkthroughs. No M9 acceptance or production sign-off is claimed.
+
+## Local verification
+
+**6 December 2026 · Implementation requested by the project owner.** The earlier proposal remains as history. Implemented 07, 09, 13 and the ordinary authorisation controls in 05a. For 05b the implementation retains the existing server restrictions and clarifies the role labels. No grant expansion, migration, historical rewrite or posting change. The other 17 findings remain outside this work.
+
+Tested the application and tests on planning commit `c152c96` with staged tree `5cd923a958332bd24963e742b461a52f1bfb83c8` before documentation updates. macOS, Node 24.22.2, PostgreSQL 18.6, migrated disposable database, local Express and Next development servers, Playwright Chromium, synthetic organisations.
+
+- Both TypeScript projects passed. The 15 Playwright cases in m9, admin, finance, finance-controls, sales and purchasing passed. An initial date-error assertion failed after adding retry text. Rendering the original message separately restored the existing check.
+- Three Node integration cases in staff and database-readiness passed, including legacy ID fallback. Owner search showed the historical role transition after removal. A custom member was denied history.
+- Invalid and oversized JSON returned 400 and 413. Invalid fields retained 422. The synthetic marker was absent from responses and the inspected API log.
+- Delayed documents, failure, retry and successful empty results passed. Existing invoicing, payment, reconciliation and date checks passed.
+- A delegate authorised and cancelled a customer return without physical posting controls. Revocation removed approval after reload. Owner disposal and reviewed purchase arrival scenarios passed. A separate staff sign-in verified supplier approval visibility.
+- Older events retain only the evidence originally captured. A previous custom ID can appear instead of a name. Older removals without a role snapshot cannot be reconstructed reliably. Staff creation and initial assignment remain separate events.
+
+No production build, full regression, live merchant run or release approval. Concurrent role renames, all historical variants, direct denial of every exceptional action and cross-organisation refresh timing were not exhaustively exercised. [M8 release gates](m8-acceptance.md) remain open.
+
+### Owner walkthrough
+
+Use synthetic data and separate browser profiles for Owner and staff. Record pass or failure, account role, document reference and unexpected behaviour here. Avoid copying passwords or setup codes.
+
+1. **Supplier return.** As the purchasing reviewer open Receipts → RB-208. Authorise one eligible unit. Cancel the unused authorisation with a reason. Confirm there is no dispatch or write-off action and no stock movement.
+2. **Assignment and history.** As purchasing Owner change the reviewer to Operator, refresh the staff session and confirm approval disappears. Restore Returns reviewer. In Members → Access history search for the reviewer and verify both transitions, actor and times. Staff must have no history access.
+3. **Finance.** With the Finance account throttle the browser network and reload before opening Billing or Cash & Bank. Confirm loading feedback precedes amounts and counts. Open an existing document and check the displayed amount and navigation. Failure and retry are automated.
+4. **Optional customer check.** In Sales test data inspect the posted issue and its return history. The automated suite already exercises delegated customer approval, cancellation and revocation.
+
+No need to rebuild stock, run commerce intake, close valuation or manually send malformed requests for this review.

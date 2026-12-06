@@ -5,6 +5,19 @@ import { InvoicingSetup } from "./Setup";
 import { formatMinor, minor } from "./money";
 import { Entry } from "./Entry";
 
+function QueryStatus({ label, query }: {
+  label: string;
+  query: { data: unknown; error: Error | null; isFetching: boolean; refetch: () => Promise<unknown> };
+}) {
+  if (query.error) return <p role="alert">
+    {label} could not be loaded. <span>{query.error.message}</span> {query.data !== undefined && "Showing the last available data."}{" "}
+    <button className="secondary" disabled={query.isFetching} onClick={() => void query.refetch()}>Retry</button>
+  </p>;
+  if (query.data === undefined || query.isFetching)
+    return <p role="status">{query.data === undefined ? "Loading" : "Refreshing"} {label.toLowerCase()}…</p>;
+  return null;
+}
+
 type Props = {
   area: string;
   org: Org;
@@ -94,12 +107,9 @@ export function Finance({
           </button>
         )}
       </div>
-      {(docs.error || settings.error || flow.error) && (
-        <p role="alert">
-          {(docs.error || settings.error || flow.error)?.message}
-        </p>
-      )}
-      {doc ? (
+      {(area !== "Cash Flow" || selected) && <QueryStatus label="Finance documents" query={docs} />}
+      {(billing || selected) && <QueryStatus label="Finance setup" query={settings} />}
+      {selected && !docs.data ? null : doc ? (
         <>
           <button className="back" onClick={() => show("")}>
             Back to {area}
@@ -118,12 +128,12 @@ export function Finance({
             }}
           />
         </>
-      ) : mode === "Setup" && settings.data ? (
+      ) : mode === "Setup" ? (
         <>
           <button className="back" onClick={() => choose("")}>
             Back to Billing
           </button>
-          <InvoicingSetup owner={owner} org={org.id} items={items} data={settings.data} />
+          {settings.data && <InvoicingSetup owner={owner} org={org.id} items={items} data={settings.data} />}
         </>
       ) : mode ? (
         <>
@@ -140,7 +150,7 @@ export function Finance({
         </>
       ) : (
         <>
-          {area !== "Cash Flow" && (!rights || rights.includes("finance.draft")) && (
+          {docs.data && area !== "Cash Flow" && (!rights || rights.includes("finance.draft")) && (
             <div className="actions">
               {kinds.map((k) => (
                 <button className="secondary" key={k} onClick={() => choose(k)}>
@@ -149,16 +159,16 @@ export function Finance({
               ))}
             </div>
           )}
-          {area === "Cash & Bank" && (manage || rights?.includes("finance.reconcile")) && (
+          {docs.data && area === "Cash & Bank" && (manage || rights?.includes("finance.reconcile")) && (
             <details className="panel"><summary>Awaiting reconciliation ({list.filter(d=>d.postedAt && d.entries.length && !d.reconciliation && d.kind!=="Opening").length})</summary>
               {list.filter(d=>d.postedAt && d.entries.length && !d.reconciliation && d.kind!=="Opening").map(d=>
                 <p key={d.id}><button className="link" onClick={()=>show(d.id)}>Review {d.reference}</button> · {d.kind} · {d.currency} {d.amount}</p>)}
             </details>
           )}
-          {billing && (
+          {billing && docs.data && (
             <section className="panel">
               <h2>Outstanding balances</h2>
-              {!balances.size && <p>No posted invoices or bills.</p>}
+              {!balances.size && <p>No outstanding balances.</p>}
               {Array.from(balances).map(([name, cents]) => (
                 <p className="row" key={name}>
                   <strong>{name}</strong>
@@ -196,6 +206,7 @@ export function Finance({
                   </label>
                 </div>
               )}
+              <QueryStatus label={area === "Cash Flow" ? "Cash flow" : "Account balances"} query={flow} />
               {flow.data && <div className="grid">
                 {Object.entries(
                   area === "Cash Flow"
@@ -252,6 +263,7 @@ export function Finance({
               )}
             </section>
           )}
+          {billing && <QueryStatus label="Receipt evidence" query={evidence} />}
           {billing && !!evidence.data?.length && (
             <section className="panel">
               <h2>Receipt matching</h2>
@@ -306,7 +318,7 @@ export function Finance({
               </table>
             </section>
           )}
-          {area !== "Cash Flow" && (
+          {docs.data && area !== "Cash Flow" && (
             <section className="panel">
               <h2>{billing ? "Billing documents" : "Cash transactions"}</h2>
               <table>

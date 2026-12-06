@@ -214,7 +214,7 @@ function Workspace({ membership }: { membership: Membership }) {
               </>
             )}
             {tab === "Receipt" && (
-              <ReceiptDetail openFinance={openFinance} openOrder={openOrder}
+              <ReceiptDetail returnRights={rights} openFinance={openFinance} openOrder={openOrder}
                 manage={manage}
                 key={receipt}
                 org={org}
@@ -225,7 +225,7 @@ function Workspace({ membership }: { membership: Membership }) {
             )}
             {tab === "Issues" && <Issues org={org} open={openIssue} create={() => setTab("New issue")} canCreate={items.length > 0} />}
             {tab === "New issue" && <IssueForm org={entryOrg} items={items} skuId={sku} warehouseId={entryWarehouse} open={openIssue} cancel={back} />}
-            {tab === "Issue" && <IssueDetail openFinance={openFinance} openSale={openSale} manage={manage} key={issue} org={org} id={issue} items={items} viewStock={stock} />}
+            {tab === "Issue" && <IssueDetail returnRights={rights} openFinance={openFinance} openSale={openSale} manage={manage} key={issue} org={org} id={issue} items={items} viewStock={stock} />}
             {tab === "Transfers" && <Transfers org={org} open={openTransfer} create={() => setTab("New transfer")} canCreate={items.length > 0 && entryOrg.warehouses.length > 1} />}
             {tab === "New transfer" && <TransferForm org={entryOrg} items={items} skuId={sku} warehouseId={entryWarehouse} open={openTransfer} cancel={back} />}
             {tab === "Transfer" && <TransferDetail manage={manage} key={transfer} org={org} id={transfer} items={items} viewStock={stock} />}

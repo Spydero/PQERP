@@ -1,5 +1,7 @@
 # M3 plan — purchasing and sales
 
+Named roles can authorise and cancel unused returns from source documents under the existing return approval grant. Disposal and count override restrictions remain unchanged. [M9 verification](m9-review.md#local-verification)
+
 **Status** — The purchasing slice is implemented and verified locally. See the [purchasing verification log](plan.md#m3-purchasing-verification). Sales orders, reservation, shipping and cancellation are implemented locally. Customer and supplier returns link to posted fulfillment lines. Each warehouse tracks uninspected customer goods in Returns Hold. Each subsequent slice has its own acceptance scenario. M1/M2 are the compatibility baseline. The existing permissions matrix describes shipped behavior. [Roadmap](plan.md#3-roadmap-and-acceptance-criteria) · [Current permissions](permissions.md) · [Baseline walkthrough](../screenshots/README.md)
 
 The [M8 cutover rehearsal](m8-acceptance.md#opening-ledger-and-cutover) traced an earlier five-unit order through replay. Its two shipped and billed units and three reserved units survived alongside the new order created at cutover.

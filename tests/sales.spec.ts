@@ -1,8 +1,9 @@
+import { createOperator } from "./staff";
 import { randomUUID } from "node:crypto";
 import { test, expect } from "@playwright/test";
 
 test("reserve five mugs, ship three, trace the issue and cancel two", async ({
-  page,
+  page, browser, baseURL,
 }, info) => {
   const api = page.request;
   expect(
@@ -136,6 +137,40 @@ test("reserve five mugs, ship three, trace the issue and cancel two", async ({
   await expect(page.locator(".balance")).toContainText(
     "Reserved 0 · Available 5",
   );
+
+  // Reuse the remaining shipped unit to exercise approval without stock posting.
+  const delegate = await browser.newContext({baseURL});
+  try {
+    const staff = await createOperator(api, delegate.request, headers);
+    const role = await api.post("/api/organizations/access/roles", {headers, data:{
+      name:"Returns reviewer", revision:0,
+      rights:["inventory.view","returns.view","returns.returnApproval"],
+    }});
+    expect(role.ok()).toBeTruthy();
+    const assignment = "/api/organizations/access/members/" + staff.id;
+    expect((await api.put(assignment,{headers,data:{accessRoleId:(await role.json()).id}})).ok()).toBeTruthy();
+    const review = await delegate.newPage();
+    await review.goto("/");
+    const action = (name:string) => review.getByRole("button",{name,exact:true});
+    await action("Issues").click();
+    await review.getByRole("button",{name:/MUG-BLUE · 3/}).click();
+    await action("Authorize return").click();
+    await review.getByLabel("Reason for return").fill("Delegated inspection");
+    await action("Confirm authorization").click();
+    await expect(review.getByLabel("Cancellation reason")).toBeVisible();
+    await expect(action("Post return receipt")).toHaveCount(0);
+    await review.getByLabel("Cancellation reason").fill("Customer retained the mug");
+    await action("Cancel authorization").click();
+    await expect(review.getByLabel("Cancellation reason")).toHaveCount(0);
+    expect((await api.put(assignment,{headers,data:{role:"Operator"}})).ok()).toBeTruthy();
+    await review.reload();
+    await action("Issues").click();
+    await review.getByRole("button",{name:/MUG-BLUE · 3/}).click();
+    await expect(review.getByText(/units eligible for return/)).toBeVisible();
+    await expect(action("Authorize return")).toHaveCount(0);
+  } finally {
+    await delegate.close();
+  }
 });
 
 test("a failed Sales order list identifies the failed panel and retries with existing customers intact", async ({page}, info) => {

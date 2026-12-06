@@ -4,7 +4,7 @@ PQERP tracks warehouse stock, purchasing, sales, returns, billing and cash. Fina
 
 ## Project records
 
-[M9 planning and test evidence](docs/m9-review.md) records four review findings and pending decisions. Production remains on hold.
+[M9 local verification and owner checks](docs/m9-review.md#local-verification) cover request errors, staff history, Finance loading and delegated returns. Owner testing is pending. Production remains on hold.
 
 Use the [roadmap](docs/plan.md) for milestone decisions, the [development change notes](docs/change-notes.md) for pilot findings and fixes, and the [database workflow map](docs/database-workflows.md) to trace a posting from its source document to stock, cash or valuation records.
 

@@ -1,6 +1,6 @@
 # PQERP review decisions · 6 December 2026
 
-[PR #4](https://github.com/Spydero/PQERP/pull/4) contains the original evidence and proposals for revision 086e921. The titles below are reviewer claims from static inspection. The initial questions below predate testing. See the [M9 investigation and decision record](../m9-review.md) for current evidence on 05, 07, 09 and 13. No implementation is approved. The review lens is provisional. Record the decision, rationale and date in the last column when agreed.
+[PR #4](https://github.com/Spydero/PQERP/pull/4) contains the original evidence and proposals for revision 086e921. The titles below are reviewer claims from static inspection. The initial questions below predate testing. See the [M9 investigation and decision record](../m9-review.md) for current evidence on 05, 07, 09 and 13. On 6 December the owner requested implementation. [Local verification](../m9-review.md#local-verification) supersedes the initial assessment below. Owner acceptance remains open. The review lens is provisional. Record the decision, rationale and date in the last column when agreed.
 
 For ADR-01, the [M8 rehearsal](../m8-acceptance.md) explicitly exercised independent review with sole-owner bypass disabled. Distinguish that configured exception from control over another login. For ADR-05 and ADR-09 consult the [permissions guide](../permissions.md). For ADR-03, ADR-04 and ADR-06 compare the [commerce workflow](../m7-commerce-order-intake.md) and [webhook contract](../m7-webhook-v1.md). Preserving evidence, accepting manual input and attributing actions are separate decisions.
 
@@ -10,15 +10,15 @@ For ADR-01, the [M8 rehearsal](../m8-acceptance.md) explicitly exercised indepen
 | [ADR-02](https://github.com/Spydero/PQERP/pull/4/files) | Webhook row lock is taken before signature check | Verify | Can invalid requests delay valid deliveries under realistic load? | Pending |
 | [ADR-03](https://github.com/Spydero/PQERP/pull/4/files) | Commerce conflicts can never be cleared | Policy | Should conflicts remain permanent evidence? How should staff record resolution separately? | Pending |
 | [ADR-04](https://github.com/Spydero/PQERP/pull/4/files) | Replayed webhook resets imported order to Pending | Verify | Does replay change the order itself or only its displayed intake status? | Pending |
-| [ADR-05](https://github.com/Spydero/PQERP/pull/4/files) | Custom roles can't use granted approval rights | Policy | Should delegated grants suffice, or are some approvals reserved for named roles? | Pending |
+| [ADR-05](https://github.com/Spydero/PQERP/pull/4/files) | Custom roles can't use granted approval rights | Policy | Should delegated grants suffice, or are some approvals reserved for named roles? | Implemented locally, awaiting owner test |
 | [ADR-06](https://github.com/Spydero/PQERP/pull/4/files) | Operators can submit unsigned orders attributed to an Admin | Policy | Is manual intake intentional, and whose identity should the audit trail show? | Pending |
-| [ADR-07](https://github.com/Spydero/PQERP/pull/4/files) | Malformed or oversized JSON returns 500 | Verify | Verify the response for invalid and oversized bodies. | Pending |
+| [ADR-07](https://github.com/Spydero/PQERP/pull/4/files) | Malformed or oversized JSON returns 500 | Verify | Verify the response for invalid and oversized bodies. | Implemented locally, awaiting owner test |
 | [ADR-08](https://github.com/Spydero/PQERP/pull/4/files) | No rate limiting on sign-in or staff activation | Verify | Check authentication and deployment limits before concluding protection is absent. | Pending |
-| [ADR-09](https://github.com/Spydero/PQERP/pull/4/files) | Staff access history omits custom-role assignments | Policy | Which role changes must appear in access history? | Pending |
+| [ADR-09](https://github.com/Spydero/PQERP/pull/4/files) | Staff access history omits custom-role assignments | Policy | Which role changes must appear in access history? | Implemented locally, awaiting owner test |
 | [ADR-10](https://github.com/Spydero/PQERP/pull/4/files) | Single-page app with no URLs | UX | Do staff need bookmarks, browser history or shareable views? | Pending |
 | [ADR-11](https://github.com/Spydero/PQERP/pull/4/files) | Irreversible postings have no confirmation | UX | Which postings need explicit confirmation beyond existing review steps? | Pending |
 | [ADR-12](https://github.com/Spydero/PQERP/pull/4/files) | Some Finance buttons can be double-submitted | Verify | Can repeated clicks create duplicate postings or only duplicate requests? | Pending |
-| [ADR-13](https://github.com/Spydero/PQERP/pull/4/files) | Finance shows false empty states while loading | Verify | Can staff mistake loading for an empty ledger? | Pending |
+| [ADR-13](https://github.com/Spydero/PQERP/pull/4/files) | Finance shows false empty states while loading | Verify | Can staff mistake loading for an empty ledger? | Implemented locally, awaiting owner test |
 | [ADR-14](https://github.com/Spydero/PQERP/pull/4/files) | Timestamps mix org timezone and browser timezone | Policy | Which timestamps follow the organisation clock and which follow the viewer? | Pending |
 | [ADR-15](https://github.com/Spydero/PQERP/pull/4/files) | Valuation table is unreadable on narrow screens | UX | Which devices must support valuation review? | Pending |
 | [ADR-16](https://github.com/Spydero/PQERP/pull/4/files) | Internal IDs shown instead of names or references | UX | Where do staff need a readable reference alongside the ID? | Pending |
@@ -30,7 +30,7 @@ For ADR-01, the [M8 rehearsal](../m8-acceptance.md) explicitly exercised indepen
 
 ## Evidence review · 6 December 2026
 
-All decisions remain pending. This comparison uses the records at 086e921 and selected source paths. No runtime reproduction was performed.
+At investigation time all decisions were pending. This comparison uses the records at 086e921 and selected source paths. No runtime reproduction was performed.
 
 | IDs | Reading of the evidence |
 |---|---|

@@ -64,6 +64,15 @@ app.use("/api/finance",finance);
 app.use("/api/sales", commerce, sales);
 app.use("/api/returns", returns);
 const errors: ErrorRequestHandler = (err, _req, res, _next) => {
+  // Parser errors can contain the raw request, including credentials.
+  if (err?.type === "entity.parse.failed" && err.status === 400) {
+    res.status(400).json({ message: "Invalid JSON request body." });
+    return;
+  }
+  if (err?.type === "entity.too.large" && err.status === 413) {
+    res.status(413).json({ message: "Request body exceeds the size limit." });
+    return;
+  }
   if (err instanceof ZodError) {
     res
       .status(422)

@@ -218,3 +218,7 @@ All 95 scheduled orders reached Sales in 1.020 s or less (p95 0.977 s, target 60
 ### 30 November 2026 · M8 status audit
 
 Updated the README, roadmap, milestone handoffs, release guide and evidence indexes to show the completed Fieldstone rehearsal and pending live pilot. Reviewed the dated planning and verification logs against the [M8 acceptance record](m8-acceptance.md). Checked current status wording, repository links and diff whitespace. This documentation correction reuses the recorded test results.
+
+## 6 December 2026 · M9 local implementation
+
+Corrected malformed and oversized request responses, restored custom assignments to Owner history, distinguished pending Finance data from empty results and exposed delegated return approval separately from physical posting. Preserved write-off, count and Finance controls. No schema change. Both type checks, 15 Playwright cases and three integration cases passed. Owner walkthrough, broader regression and production release remain open. See [M9 decisions, tested revision and acceptance checklist](m9-review.md#local-verification).

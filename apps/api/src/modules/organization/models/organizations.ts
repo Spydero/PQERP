@@ -58,6 +58,14 @@ async function lockAssignedMember({ tx, orgId }: Context, target: string) {
   return member;
 }
 
+export async function assignedName({tx, orgId}: Context, member: {role:string; accessRoleId:string|null}) {
+  if (!member.accessRoleId) return member.role;
+  const role = await tx.accessRole.findUniqueOrThrow({
+    where: {orgId_id: {orgId, id: member.accessRoleId}}, select: {name:true},
+  });
+  return role.name;
+}
+
 export async function changeRole(ctx: Context, target: string, role: AssignableRole) {
   const { tx, orgId, userId } = ctx;
   const previous = await lockAssignedMember(ctx, target);
@@ -67,7 +75,7 @@ export async function changeRole(ctx: Context, target: string, role: AssignableR
   });
   await tx.audit.create({
     data: { orgId, actorId: userId, target, action: "member.role_changed",
-      changes: [{ field: "Role", before: previous.accessRoleId ?? previous.role, after: role }] },
+      changes: [{ field: "Role", before: await assignedName(ctx, previous), after: role, ...(previous.accessRoleId ? { previousId: previous.accessRoleId } : {}) }] },
   });
   return updated;
 }
@@ -83,7 +91,8 @@ export async function removeMember(ctx: Context, target: string) {
     await tx.session.deleteMany({ where: { userId: target } });
   }
   return tx.audit.create({
-    data: { orgId, actorId: userId, action: member.role.toLowerCase() + ".removed", target },
+    data: { orgId, actorId: userId, action: member.role.toLowerCase() + ".removed", target,
+      ...(member.accessRoleId ? {changes: [{field:"Role", before:await assignedName(ctx, member), previousId:member.accessRoleId, after:""}]} : {}) },
   });
 }
 

@@ -113,10 +113,11 @@ export function IssueForm({ org, items, skuId, warehouseId, existing, open, canc
   );
 }
 
-export function IssueDetail({ openFinance,manage, org, id, items, viewStock, openSale }: {
+export function IssueDetail({ openFinance,manage,returnRights, org, id, items, viewStock, openSale }: {
   openSale:(id:string)=>void;
   openFinance:(id:string)=>void;
   manage: boolean;
+  returnRights?: string[];
   org: Org;
   id: string;
   items: Sku[];
@@ -161,7 +162,7 @@ export function IssueDetail({ openFinance,manage, org, id, items, viewStock, ope
         </div>
         {post.error && <p role="alert">{post.error.message}</p>}
       </section>
-      {issue.shipment && issue.movement && <Returns org={org} sourceId={issue.movement.id} customer={true} manage={manage} date={issue.issued}/>}
+      {issue.shipment && issue.movement && <Returns rights={returnRights} org={org} sourceId={issue.movement.id} customer={true} manage={manage} date={issue.issued}/>}
       <LinkedFinance org={org.id} id={id} open={openFinance}/>
       <section className="panel">
         <h2>Audit history</h2>

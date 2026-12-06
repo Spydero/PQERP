@@ -25,3 +25,25 @@ test("staff setup expires, rotates and grants a credential once; removal preserv
   assert.equal(await db.account.count({where:{userId:first.id}}),0);
   assert.equal(await db.audit.count({where:{actorId:first.id,action:"staff.activated"}}),1);
 });
+
+test("legacy custom assignments retain the recorded ID across renames and exclude unrelated events", async () => {
+  const { accessHistory } = await import("../apps/api/src/modules/organization/models/access-history");
+  const userId = randomUUID();
+  const org = await db.organization.create({data:{
+    name:"History fixture", currency:"INR", timezone:"UTC",
+    members:{create:{role:"Owner", user:{create:{id:userId,name:"Owner",email:userId+"@example.test"}}}},
+  }});
+  const previousId = randomUUID();
+  const event = {orgId:org.id, actorId:userId, target:userId};
+  await db.audit.createMany({data:[
+    {...event, action:"finance.access.member.assigned", changes:{
+      before:{role:"Operator",accessRoleId:previousId},
+      after:{role:"Historical buyer",accessRoleId:randomUUID()},
+    }},
+    {...event, action:"finance.access.role.saved", changes:{}},
+  ]});
+  const rows = await db.$transaction(tx => accessHistory({tx,orgId:org.id,userId,role:"Owner"}));
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].previousRole,previousId);
+  assert.equal(rows[0].nextRole,"Historical buyer");
+});

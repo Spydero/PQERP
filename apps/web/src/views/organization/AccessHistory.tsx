@@ -6,6 +6,7 @@ type Event = {
   staffName: string | null; staffLogin: string; previousRole: string | null; nextRole: string | null;
 };
 const labels: Record<string, string> = {
+  "finance.access.member.assigned": "Role assigned",
   "staff.created": "Staff account created", "staff.activated": "First password set",
   "staff.setup_reset": "Staff password reset", "member.role_changed": "Role changed",
   "admin.added": "Admin access granted", "operator.added": "Operator access granted",
@@ -26,7 +27,7 @@ export function AccessHistory({ org }: { org: Org }) {
         {rows?.length ? <table><thead><tr><th>Time ({org.timezone})</th><th>Action</th><th>Staff member</th><th>Performed by</th></tr></thead>
           <tbody>{rows.map(e => <tr key={e.id}>
             <td><time dateTime={e.at}>{date.format(new Date(e.at))}</time></td>
-            <td>{labels[e.action]}{e.nextRole && <div>{e.previousRole && e.previousRole + " → "}{e.nextRole}</div>}</td>
+            <td>{e.action === "operator.removed" && e.previousRole ? "Custom access removed" : labels[e.action]}{(e.previousRole || e.nextRole) && <div>{[e.previousRole, e.nextRole].filter(Boolean).join(" → ")}</div>}</td>
             <td>{e.staffName && <div>{e.staffName}</div>}<small>{e.staffLogin}</small></td>
             <td><div>{e.actorName}</div><small>{e.actorLogin}</small></td>
           </tr>)}</tbody></table> : <p>No matching staff access events.</p>}
