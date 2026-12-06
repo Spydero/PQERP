@@ -222,3 +222,7 @@ Updated the README, roadmap, milestone handoffs, release guide and evidence inde
 ## 6 December 2026 · M9 local implementation
 
 Corrected malformed and oversized request responses, restored custom assignments to Owner history, distinguished pending Finance data from empty results and exposed delegated return approval separately from physical posting. Preserved write-off, count and Finance controls. No schema change. Both type checks, 15 Playwright cases and three integration cases passed. Owner walkthrough, broader regression and production release remain open. See [M9 decisions, tested revision and acceptance checklist](m9-review.md#local-verification).
+
+## 6 December 2026 · M9 owner acceptance and close
+
+The owner accepted revision `4218cfc` after checking role history, restoring the reviewer grant, authorising and cancelling one supplier return and completing the Finance walkthrough. RB-208 returned to three eligible units without a new stock movement. The [acceptance record](m9-review.md#owner-acceptance) distinguishes manual evidence from the 18 passing automated cases and two type checks. It records two usability follow-ups for later decisions. Reviewed permissions, database workflows, the screenshot walkthrough and standards scope. No valuation or statutory policy changed. The M8 production hold remains in force.

@@ -1,6 +1,6 @@
 # M9 · Correct reporting and clarify delegated access
 
-**6 December 2026 · Implemented locally. [Verification and owner checklist](#local-verification). Owner acceptance pending.** This is the investigation record for four items from [PR #4](https://github.com/Spydero/PQERP/pull/4). The [review register](review/2026-12-06-decision-log.md) retains the other 17. M8 [production conditions](m8-acceptance.md) remain unchanged.
+**6 December 2026 · Closed. [Owner acceptance and follow-ups](#owner-acceptance) supersede the earlier planning and progress entries.** This is the investigation record for four items from [PR #4](https://github.com/Spydero/PQERP/pull/4). The [review register](review/2026-12-06-decision-log.md) retains the other 17. M8 [production conditions](m8-acceptance.md) remain unchanged.
 
 ## Original proposal before implementation
 
@@ -58,7 +58,7 @@ On 6 December, tested local main `086e921` on macOS, Node 24.22.2, PostgreSQL 18
 
 1. Record decisions per row. Start independent regression cases for approved 07, 09 and 13. Resolve 05 separately so it cannot silently expand authority.
 2. Deliver small isolated changes with before and after results. Run focused API, PostgreSQL and browser tests plus type checks. Recheck staff, purchasing, returns and Finance controls. Revert the affected change if history leaks, permissions widen or posting changes. Retain evidence.
-3. At close append tested revision, environment, commands, outcomes and remaining release work here. Update change notes, roadmap, README, workflow map for changed evidence paths, permissions and affected walkthroughs. No M9 acceptance or production sign-off is claimed.
+3. At close append tested revision, environment, commands, outcomes and remaining release work here. Update change notes, roadmap, README, workflow map for changed evidence paths, permissions and affected walkthroughs. This was the original close plan. Production sign-off remains separate.
 
 ## Local verification
 
@@ -85,3 +85,37 @@ Use synthetic data and separate browser profiles for Owner and staff. Record pas
 4. **Optional customer check.** In Sales test data inspect the posted issue and its return history. The automated suite already exercises delegated customer approval, cancellation and revocation.
 
 No need to rebuild stock, run commerce intake, close valuation or manually send malformed requests for this review.
+
+### Owner walkthrough progress · 6 December 2026
+
+On local revision `4218cfc`, the Owner verified staff history and restored the Returns reviewer grant. The reviewer authorised one unit on RB-208 with reason “Defected”. The screenshot showed cancellation controls. A subsequent database check found that authorisation still open with zero stock entries. The separate one-unit dispatch remains posted. Two units remain eligible. Cancellation verification and Finance walkthrough remain open.
+
+Follow up separately on finding custom role assignment across the two Members screens and the misleading empty Inventory prompt shown to a reviewer without catalogue access. No permission change agreed.
+
+**Supplier return passed · 6 December 2026.** The reviewer cancelled the one-unit authorisation on RB-208. The screen retained the cancelled record and restored eligibility from two to three units. The isolated database confirmed zero stock entries for the cancellation and one for the earlier posted return. Only the Finance walkthrough remains in the planned owner checks.
+
+## Owner acceptance
+
+**6 December 2026 · Passed and closed.** The project owner confirmed the remaining walkthrough passed and accepted the four scoped changes on revision `4218cfc`. This closure updates records only. Earlier pending entries describe the sequence of testing.
+
+| Finding | Result and basis for acceptance |
+|---|---|
+| ADR-07 · API errors | Automated requests returned 400 for malformed JSON, 413 for oversized input and 422 for field validation. The synthetic marker stayed out of the inspected log and responses. |
+| ADR-09 · Access history | The owner saw the initial custom assignment, named role transitions, actor and local timestamps. Automated checks covered renaming, removal, legacy IDs and denial to non-owners. Existing audit records remain intact. |
+| ADR-05 · Delegated returns | The owner restored Returns reviewer and checked its three grants. The reviewer authorised and cancelled one unit on RB-208. Eligibility returned from two to three. Database verification found no stock entry for the cancelled return and one for the earlier dispatch. Automated customer tests covered revocation. Disposal and count overrides remain restricted. |
+| ADR-13 · Finance | The owner reported the final Billing, Cash & Bank and Cash Flow walkthrough passed. Automated checks separately covered delayed documents, failed loading, retry and valid empty results. Posting and calculations remain unchanged. |
+
+### Verification scope
+
+The [local verification record](#local-verification) describes the isolated environment, the initial date-message regression and its successful rerun. The following checks passed on the implementation. Documentation closure did not repeat the application suites.
+
+- API and web type checks with `tsc -p apps/api` and `tsc -p apps/web`.
+- 15 Chromium workflow and HTTP cases with `playwright test tests/{m9,admin,finance,finance-controls,sales,purchasing}.spec.ts`.
+- Three PostgreSQL cases with `node --import tsx --test tests/staff.integration.ts tests/database-readiness.integration.ts`.
+
+### Follow-ups outside M9
+
+1. **Finding the role selector.** Members offers preset shortcuts. Assigning a named role requires Roles & approvals → Members. Consider a direct link or a shared selector while preserving Owner authority.
+2. **Inventory without catalogue access.** The reviewer saw “No inventory yet” and Create SKU despite existing receipts. Investigate the empty state and action visibility for inventory viewers without catalogue rights. The screenshot establishes a misleading prompt. It does not establish successful unauthorised creation.
+
+Both observations await a scope decision. The [review register](review/2026-12-06-decision-log.md) keeps the other 17 original findings pending. No new rights were granted. Full regression, production build and deployment were outside this acceptance. The [M8 release hold](m8-acceptance.md) continues.
