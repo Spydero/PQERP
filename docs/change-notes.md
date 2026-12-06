@@ -230,3 +230,7 @@ The owner accepted revision `4218cfc` after checking role history, restoring the
 ## 6 December 2026 · M10 planning
 
 Recorded the restricted Inventory display and ADR-02 lock contention against merged revision `4d370bc`. The [M10 plan](m10-inventory-and-webhooks.md) separates the permission display fix from webhook admission and defines regression, rollback and acceptance checks. Planning only. M9 remains closed and production remains on hold.
+
+## 7 December 2026 · M10.1 inventory visibility
+
+Stock screens now use a minimal organisation-scoped SKU list under inventory viewing. Inventory report selectors use the same list for inventory viewers. Catalogue, draft and posting controls respect their separate grants. The original browser test exposed Create SKU to a restricted viewer. After the fix, 17 focused browser cases passed, including retry, zero stock, cross-organisation denial, revocation and delegated return navigation. No migration or stock calculation changed. Combined verification and owner checks remain in the [M10 record](m10-inventory-and-webhooks.md#acceptance-record).

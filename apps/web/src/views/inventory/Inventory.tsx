@@ -2,7 +2,7 @@ import { useState } from "react";
 import { EntryForm, EntryHistory, allEntryNames, entryNames } from "./StockControls";
 import { issueReasons, useRead, type Stock, type Org, type Sku } from "../../lib/api";
 export function Inventory({
-  org, manage, initialEntry,
+  org, manage, initialEntry, canCreateSku, canDraft,
   items,
   sku,
   select,
@@ -19,6 +19,8 @@ export function Inventory({
   setCutoff,
 }: {
   org: Org; manage: boolean; initialEntry?:string;
+  canCreateSku: boolean;
+  canDraft: boolean;
   items: Sku[];
   sku: string;
   select: (id: string) => void;
@@ -49,17 +51,17 @@ export function Inventory({
       <div className="heading">
         <h1>Inventory</h1>
         <div className="actions">
-          {(!sku || warehouse.active) && <button onClick={sku ? receive : create}>
+          {(sku ? canDraft && warehouse.active : canCreateSku) && <button onClick={sku ? receive : create}>
             {sku ? "Receive stock" : "Create SKU"}
           </button>}
-          {sku && warehouse.active && org.warehouses.filter(w => w.active).length > 1 && <button className="secondary" onClick={transfer}>Transfer stock</button>}
-          {sku && warehouse.active && <button className="secondary" onClick={issue}>Issue stock</button>}
+          {canDraft && sku && warehouse.active && org.warehouses.filter(w => w.active).length > 1 && <button className="secondary" onClick={transfer}>Transfer stock</button>}
+          {canDraft && sku && warehouse.active && <button className="secondary" onClick={issue}>Issue stock</button>}
         </div>
       </div>
       {items.length === 0 ? (
         <section className="panel">
           <h2>No inventory yet</h2>
-          <p>Create your first SKU to receive stock.</p>
+          {canCreateSku ? <p>Create your first SKU to receive stock.</p> : <p>No SKUs have been added to this organisation.</p>}
         </section>
       ) : (
         <>

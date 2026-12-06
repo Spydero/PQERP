@@ -42,7 +42,6 @@ function Workspace({ membership }: { membership: Membership }) {
   const valuationView=rights ? rights.includes("finance.valuationView") || rights.includes("finance.valuationClose") : manage;
   const home: Tab = may("inventory.view") ? "Inventory" : may("finance.view") ? "Billing" :
     may("sales.view") ? "Sales" : may("purchasing.view") ? "Purchasing" : "Catalog";
-  const catalog = useRead<Sku[]>("catalog/skus", org.id, may("catalog.view"));
   const [tab, showTab] = useState<Tab>(home);
   const [reportSelection, selectReport] = useState<Selection>({area:"Operations",report:"",filters:{}});
   const [selected, select] = useState("");
@@ -57,8 +56,18 @@ function Workspace({ membership }: { membership: Membership }) {
   const warehouse = org.warehouses.find((w) => w.id === selectedWarehouse)?.id ?? org.warehouses[0].id;
   const entryWarehouse = entryOrg.warehouses.find(w => w.id === warehouse)?.id ?? entryOrg.warehouses[0].id;
   const [cutoff, setCutoff] = useState("");
-  const items = catalog.data ?? [];
-  const sku = selected || items[0]?.id || "";
+  const inventoryTab = [
+    "Inventory", "Receipts", "Receipt", "Receive", "Issues", "Issue", "New issue",
+    "Transfers", "Transfer", "New transfer", "Warehouses",
+  ].includes(tab);
+  const stockOptions = inventoryTab || (tab === "Reports" && may("inventory.view"));
+  const canList = may(stockOptions ? "inventory.view" : "catalog.view");
+  const options = useRead<Sku[]>(stockOptions ? "inventory/skus" : "catalog/skus", org.id, canList);
+  const items = canList ? options.data ?? [] : [];
+  const sku = items.some(item => item.id === selected) ? selected : items[0]?.id ?? "";
+  const canCreateSku = may("catalog.view") && may("catalog.catalog");
+  const canDraft = may("inventory.draft");
+  const canPost = may("inventory.post");
   const snapshot = { financeId,order, focus, tab, selected, warehouse, cutoff, receipt, transfer, issue };
   const [history, setHistory] = useState<(typeof snapshot)[]>([]);
   function setTab(next: Tab) {
@@ -158,10 +167,17 @@ function Workspace({ membership }: { membership: Membership }) {
       </aside>
       <main>
         {history.length > 0 && <button className="back" onClick={back}><Icon name="Back" />Back</button>}
-        {catalog.error ? (
-          <p role="alert">{catalog.error.message}</p>
-        ) : may("catalog.view") && !catalog.data ? (
-          <p>Loading inventory…</p>
+        {inventoryTab && !canList ? (
+          <p>No inventory access assigned.</p>
+        ) : canList && options.error ? (
+          <section className="panel">
+            <p role="alert">{options.error.message}</p>
+            <button disabled={options.isFetching} onClick={() => void options.refetch()}>
+              {stockOptions ? "Retry inventory" : "Retry catalogue"}
+            </button>
+          </section>
+        ) : canList && !options.data ? (
+          <p role="status">{stockOptions ? "Loading inventory…" : "Loading catalogue…"}</p>
         ) : (
           <>
             {tab === "Inventory" && (
@@ -181,12 +197,13 @@ function Workspace({ membership }: { membership: Membership }) {
                 selectWarehouse={selectWarehouse}
                 cutoff={cutoff}
                 setCutoff={setCutoff}
+                canCreateSku={canCreateSku} canDraft={canDraft}
                 create={() => setTab("Catalog")}
               />
             )}
             {tab === "Catalog" && !may("catalog.view") && <p>No workspace access assigned.</p>}
             {tab === "Catalog" && may("catalog.view") && (
-              <Catalog org={org.id} items={items} open={stock} />
+              <Catalog org={org.id} items={items} canCreate={canCreateSku} open={may("inventory.view") ? stock : undefined} />
             )}
             {tab==="Reports" && <Reports org={org} items={items} may={may} valuation={valuationView} manage={rights?rights.includes("inventory.stockControl"):manage} selection={reportSelection} select={selectReport} open={s=>{
               if(s.kind==="Sale")openSale(s.id);
@@ -205,7 +222,7 @@ function Workspace({ membership }: { membership: Membership }) {
             {tab === "Purchasing" && <Purchasing org={org} items={items} open={openOrder}/>}
             {tab === "Order" && <OrderDetail key={order} id={order} org={org} manage={manage || !!rights?.includes("purchasing.purchaseApproval")} focus={focus} openReceipt={open}/>}
             {tab === "Receipts" && (
-              <Receipts org={org} open={open} create={receive} />
+              <Receipts org={org} open={open} create={canDraft && (items.length || canCreateSku) ? receive : undefined} />
             )}
             {tab === "Receive" && (
               <>
@@ -214,7 +231,7 @@ function Workspace({ membership }: { membership: Membership }) {
               </>
             )}
             {tab === "Receipt" && (
-              <ReceiptDetail returnRights={rights} openFinance={openFinance} openOrder={openOrder}
+              <ReceiptDetail canDraft={canDraft} canPost={canPost} returnRights={rights} openFinance={openFinance} openOrder={openOrder}
                 manage={manage}
                 key={receipt}
                 org={org}
@@ -223,12 +240,12 @@ function Workspace({ membership }: { membership: Membership }) {
                 viewStock={stock}
               />
             )}
-            {tab === "Issues" && <Issues org={org} open={openIssue} create={() => setTab("New issue")} canCreate={items.length > 0} />}
+            {tab === "Issues" && <Issues org={org} open={openIssue} create={() => setTab("New issue")} canCreate={canDraft && items.length > 0} />}
             {tab === "New issue" && <IssueForm org={entryOrg} items={items} skuId={sku} warehouseId={entryWarehouse} open={openIssue} cancel={back} />}
-            {tab === "Issue" && <IssueDetail returnRights={rights} openFinance={openFinance} openSale={openSale} manage={manage} key={issue} org={org} id={issue} items={items} viewStock={stock} />}
-            {tab === "Transfers" && <Transfers org={org} open={openTransfer} create={() => setTab("New transfer")} canCreate={items.length > 0 && entryOrg.warehouses.length > 1} />}
+            {tab === "Issue" && <IssueDetail canDraft={canDraft} canPost={canPost} returnRights={rights} openFinance={openFinance} openSale={openSale} manage={manage} key={issue} org={org} id={issue} items={items} viewStock={stock} />}
+            {tab === "Transfers" && <Transfers org={org} open={openTransfer} create={() => setTab("New transfer")} canCreate={canDraft && items.length > 0 && entryOrg.warehouses.length > 1} />}
             {tab === "New transfer" && <TransferForm org={entryOrg} items={items} skuId={sku} warehouseId={entryWarehouse} open={openTransfer} cancel={back} />}
-            {tab === "Transfer" && <TransferDetail manage={manage} key={transfer} org={org} id={transfer} items={items} viewStock={stock} />}
+            {tab === "Transfer" && <TransferDetail canDraft={canDraft} canPost={canPost} manage={manage} key={transfer} org={org} id={transfer} items={items} viewStock={stock} />}
             {tab === "Warehouses" && <Warehouses org={org} viewStock={(id) => stock(sku, id)} />}
             {tab === "Access history" && membership.role === "Owner" && <AccessHistory org={org} />}
             {tab === "Roles & approvals" && membership.role==="Owner" && <Roles org={org.id}/>}

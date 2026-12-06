@@ -162,6 +162,9 @@ test("reserve five mugs, ship three, trace the issue and cancel two", async ({
     await review.getByLabel("Cancellation reason").fill("Customer retained the mug");
     await action("Cancel authorization").click();
     await expect(review.getByLabel("Cancellation reason")).toHaveCount(0);
+    await action("View stock movements").click();
+    await expect(review.locator(".balance strong")).toContainText("5");
+    await expect(action("Issue stock")).toHaveCount(0);
     expect((await api.put(assignment,{headers,data:{role:"Operator"}})).ok()).toBeTruthy();
     await review.reload();
     await action("Issues").click();

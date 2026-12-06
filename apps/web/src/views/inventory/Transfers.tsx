@@ -107,7 +107,9 @@ export function TransferForm({ org, items, skuId, warehouseId, existing, open, c
   );
 }
 
-export function TransferDetail({ manage, org, id, items, viewStock }: {
+export function TransferDetail({ canDraft, canPost, manage, org, id, items, viewStock }: {
+  canDraft: boolean;
+  canPost: boolean;
   manage: boolean;
   org: Org;
   id: string;
@@ -142,8 +144,8 @@ export function TransferDetail({ manage, org, id, items, viewStock }: {
         </dl>
         <div className="actions">
           {!transfer.cancelledAt && !transfer.postedAt && <>
-            <button disabled={post.isPending} onClick={() => post.mutate({ path: path + "/post", body: { revision: transfer.revision } })}>Post transfer</button>
-            <button className="secondary" disabled={post.isPending} onClick={() => { post.reset(); setEditing(transfer); }}>Edit draft</button>
+            {canPost && <button disabled={post.isPending} onClick={() => post.mutate({ path: path + "/post", body: { revision: transfer.revision } })}>Post transfer</button>}
+            {canDraft && <button className="secondary" disabled={post.isPending} onClick={() => { post.reset(); setEditing(transfer); }}>Edit draft</button>}
           </>}
           <button className="secondary" onClick={() => viewStock(transfer.skuId, transfer.sourceId)}>View source movements</button>
           <button className="secondary" onClick={() => viewStock(transfer.skuId, transfer.destinationId)}>View destination movements</button>

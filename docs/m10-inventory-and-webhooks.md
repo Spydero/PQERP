@@ -89,3 +89,9 @@ At implementation update [database workflows](database-workflows.md), [permissio
 Record each tested revision, environment, commands, before/after failures, final results, skipped cases and remaining release work. Run both TypeScript checks, affected inventory and role browser suites, commerce integration and retry tests. Verify the combined revision after both changes.
 
 Owner walkthrough should be short. Compare one stocked SKU and one zero balance as Owner and reviewer, open the source receipt and confirm unavailable actions stay hidden. Review the automated webhook contention and rotation evidence. No need to recreate transactions or repeat unrelated Finance tests. Record owner acceptance separately from production approval.
+
+### 7 December · Inventory implementation
+
+The baseline browser check failed on the unauthorised Create SKU prompt. The fix uses the narrow stock endpoint consistently for stock screens, including users who also have catalogue rights. This keeps catalogue failures independent and avoids switching data sources when grants change. Inventory viewers use the same projection for report selectors. Other forms retain their catalogue source. No role definition or stock write changed.
+
+Seventeen focused Playwright cases passed after correcting two test assumptions about the create response and selector label. They cover nine units, a zero balance, identical Owner and viewer stock evidence, empty and failed requests, retry, grant removal, tenant isolation and movement navigation after a delegated return.
