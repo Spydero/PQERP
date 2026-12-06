@@ -226,3 +226,7 @@ Corrected malformed and oversized request responses, restored custom assignments
 ## 6 December 2026 · M9 owner acceptance and close
 
 The owner accepted revision `4218cfc` after checking role history, restoring the reviewer grant, authorising and cancelling one supplier return and completing the Finance walkthrough. RB-208 returned to three eligible units without a new stock movement. The [acceptance record](m9-review.md#owner-acceptance) distinguishes manual evidence from the 18 passing automated cases and two type checks. It records two usability follow-ups for later decisions. Reviewed permissions, database workflows, the screenshot walkthrough and standards scope. No valuation or statutory policy changed. The M8 production hold remains in force.
+
+## 6 December 2026 · M10 planning
+
+Recorded the restricted Inventory display and ADR-02 lock contention against merged revision `4d370bc`. The [M10 plan](m10-inventory-and-webhooks.md) separates the permission display fix from webhook admission and defines regression, rollback and acceptance checks. Planning only. M9 remains closed and production remains on hold.

@@ -1,5 +1,7 @@
 # PQERP
 
+**[M10 plan](docs/m10-inventory-and-webhooks.md)** covers restricted inventory visibility and webhook locking. Both findings were reproduced locally. Implementation is pending.
+
 PQERP tracks warehouse stock, purchasing, sales, returns, billing and cash. Finance can compare FIFO and moving-average costs and sign a valuation close. Operations and Finance reports link summary figures to the transactions behind them. [M5 valuation and margin](docs/m5-inventory-valuation.md) · [M6 reports and acceptance](docs/m6-dashboards-and-analysis.md) · [Standards and verification guide](output/pdf/pqerp-inventory-standards.pdf)
 
 ## Project records
