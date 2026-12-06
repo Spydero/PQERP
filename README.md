@@ -4,6 +4,8 @@ PQERP tracks warehouse stock, purchasing, sales, returns, billing and cash. Fina
 
 ## Project records
 
+[M9 planning and test evidence](docs/m9-review.md) records four review findings and pending decisions. Production remains on hold.
+
 Use the [roadmap](docs/plan.md) for milestone decisions, the [development change notes](docs/change-notes.md) for pilot findings and fixes, and the [database workflow map](docs/database-workflows.md) to trace a posting from its source document to stock, cash or valuation records.
 
 M7 imports signed custom storefront, native WooCommerce and Shopify orders into Sales drafts. New connections import known SKUs for first-time buyers using the selected warehouse. Open the [verification and replay guide](docs/m7-acceptance.md), [v1 sender contract](docs/m7-webhook-v1.md) or [M8 pilot plan](docs/m8-pilot-and-release.md).

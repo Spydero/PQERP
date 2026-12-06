@@ -1,0 +1,45 @@
+# PQERP review decisions · 6 December 2026
+
+[PR #4](https://github.com/Spydero/PQERP/pull/4) contains the original evidence and proposals for revision 086e921. The titles below are reviewer claims from static inspection. The initial questions below predate testing. See the [M9 investigation and decision record](../m9-review.md) for current evidence on 05, 07, 09 and 13. No implementation is approved. The review lens is provisional. Record the decision, rationale and date in the last column when agreed.
+
+For ADR-01, the [M8 rehearsal](../m8-acceptance.md) explicitly exercised independent review with sole-owner bypass disabled. Distinguish that configured exception from control over another login. For ADR-05 and ADR-09 consult the [permissions guide](../permissions.md). For ADR-03, ADR-04 and ADR-06 compare the [commerce workflow](../m7-commerce-order-intake.md) and [webhook contract](../m7-webhook-v1.md). Preserving evidence, accepting manual input and attributing actions are separate decisions.
+
+| Source | Reported finding | Lens | Question before deciding | Decision |
+|---|---|---|---|---|
+| [ADR-01](https://github.com/Spydero/PQERP/pull/4/files) | Admin can bypass two-person approval via staff logins | Policy | Who may control a second approver’s login when independent review is required? | Pending |
+| [ADR-02](https://github.com/Spydero/PQERP/pull/4/files) | Webhook row lock is taken before signature check | Verify | Can invalid requests delay valid deliveries under realistic load? | Pending |
+| [ADR-03](https://github.com/Spydero/PQERP/pull/4/files) | Commerce conflicts can never be cleared | Policy | Should conflicts remain permanent evidence? How should staff record resolution separately? | Pending |
+| [ADR-04](https://github.com/Spydero/PQERP/pull/4/files) | Replayed webhook resets imported order to Pending | Verify | Does replay change the order itself or only its displayed intake status? | Pending |
+| [ADR-05](https://github.com/Spydero/PQERP/pull/4/files) | Custom roles can't use granted approval rights | Policy | Should delegated grants suffice, or are some approvals reserved for named roles? | Pending |
+| [ADR-06](https://github.com/Spydero/PQERP/pull/4/files) | Operators can submit unsigned orders attributed to an Admin | Policy | Is manual intake intentional, and whose identity should the audit trail show? | Pending |
+| [ADR-07](https://github.com/Spydero/PQERP/pull/4/files) | Malformed or oversized JSON returns 500 | Verify | Verify the response for invalid and oversized bodies. | Pending |
+| [ADR-08](https://github.com/Spydero/PQERP/pull/4/files) | No rate limiting on sign-in or staff activation | Verify | Check authentication and deployment limits before concluding protection is absent. | Pending |
+| [ADR-09](https://github.com/Spydero/PQERP/pull/4/files) | Staff access history omits custom-role assignments | Policy | Which role changes must appear in access history? | Pending |
+| [ADR-10](https://github.com/Spydero/PQERP/pull/4/files) | Single-page app with no URLs | UX | Do staff need bookmarks, browser history or shareable views? | Pending |
+| [ADR-11](https://github.com/Spydero/PQERP/pull/4/files) | Irreversible postings have no confirmation | UX | Which postings need explicit confirmation beyond existing review steps? | Pending |
+| [ADR-12](https://github.com/Spydero/PQERP/pull/4/files) | Some Finance buttons can be double-submitted | Verify | Can repeated clicks create duplicate postings or only duplicate requests? | Pending |
+| [ADR-13](https://github.com/Spydero/PQERP/pull/4/files) | Finance shows false empty states while loading | Verify | Can staff mistake loading for an empty ledger? | Pending |
+| [ADR-14](https://github.com/Spydero/PQERP/pull/4/files) | Timestamps mix org timezone and browser timezone | Policy | Which timestamps follow the organisation clock and which follow the viewer? | Pending |
+| [ADR-15](https://github.com/Spydero/PQERP/pull/4/files) | Valuation table is unreadable on narrow screens | UX | Which devices must support valuation review? | Pending |
+| [ADR-16](https://github.com/Spydero/PQERP/pull/4/files) | Internal IDs shown instead of names or references | UX | Where do staff need a readable reference alongside the ID? | Pending |
+| [ADR-17](https://github.com/Spydero/PQERP/pull/4/files) | Navigating away silently discards form input | UX | Which unfinished forms should survive navigation? | Pending |
+| [ADR-18](https://github.com/Spydero/PQERP/pull/4/files) | Remount keys reset view state | UX | Which filters and selections should persist when switching views? | Pending |
+| [ADR-19](https://github.com/Spydero/PQERP/pull/4/files) | Monolithic Finance component with a shared mutation | Maintenance | Is there demonstrated interference between actions or only maintenance cost? | Pending |
+| [ADR-20](https://github.com/Spydero/PQERP/pull/4/files) | Jargon-heavy labels on high-stakes actions | UX | Which terms do operators misunderstand during posting? | Pending |
+| [ADR-21](https://github.com/Spydero/PQERP/pull/4/files) | README setup and tests are tied to one machine; no CI | Maintenance | Can another machine run the documented checks, and where is automation configured? | Pending |
+
+## Evidence review · 6 December 2026
+
+All decisions remain pending. This comparison uses the records at 086e921 and selected source paths. No runtime reproduction was performed.
+
+| IDs | Reading of the evidence |
+|---|---|
+| 05, 09 | Strong discrepancies. Compare selectable grants with effective checks and assigned roles with the Owner history. The [permissions guide](../permissions.md#L68) explicitly protects some finance actions. That alone does not explain unrelated purchase and return restrictions. The [history requirement](../plan.md#L126) includes role changes. An event can be stored yet absent from Members. |
+| 07, 13 | Likely narrow defects in error reporting and loading feedback. Verify malformed and oversized requests separately, and observe Finance with a delayed response. |
+| 01 | [Manager provisioning](../plan.md#L113) is deliberate. Independent financial review is also required. Decide whether account separation and audit evidence provide sufficient assurance when a manager controls setup. |
+| 03, 06 | [M7](../m7-commerce-order-intake.md#L30) protects reviewed quantities against stale deliveries. It leaves open how to resume a legitimate changed order. [Manual recovery](../m7-webhook-v1.md#L21) is explicit. Check whether staff can trace the submitting user separately from the connection identity. |
+| 04, 12 | [M7 duplicate testing](../m7-acceptance.md#L73) preserved one draft. Temporary blocking is a separate question. Similarly, repeated Finance requests alone do not establish duplicate postings. Check each endpoint. |
+| 02, 08 | Availability and deployment risks. Assess lock contention and effective limits separately for sign-in and activation. |
+| 14, 17 | Verify whether displayed dates mislead staff at cutoffs and whether ordinary navigation loses work. [M7 testing](../m7-acceptance.md#L82) intentionally cleared stale text when changing orders. That does not settle same-order navigation. |
+| 10, 11, 15, 16, 18, 20 | Usability questions. Establish the affected task, screen and user before accepting any proposed redesign. |
+| 19, 21 | Maintenance and setup concerns. Track separately from transaction correctness. |
