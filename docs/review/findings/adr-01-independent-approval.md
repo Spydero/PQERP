@@ -1,10 +1,14 @@
 # ADR-01 · Independent approval
 
-**Reproduced via API** · Owner decision pending
+## Current disposition · 7 December 2026
 
-7 December 2026 · Merged main `559f9777` · [Review index](README.md)
+**Trust policy**
 
-## Evidence and recommendation
+Approval checks separate accounts. Anyone who controls both logins can act as both people. Require independent credential custody wherever two people must participate.
+
+7 December 2026 · Evidence revision `559f9777` · [Review index](README.md)
+
+## Original evidence and options considered
 
 Local API, synthetic accounts and disposable PostgreSQL on Node 24. No real funds.
 
@@ -13,7 +17,3 @@ One tester acting as Admin provisioned and activated an Operator, prepared a cov
 ## When to recheck
 
 Staff credential control or approval policy changes, or before relying on two independent people.
-
-## Decision history
-
-No fix approved in this review. Record the date, decision, rationale and any later verification here.

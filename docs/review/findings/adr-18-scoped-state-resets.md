@@ -1,10 +1,14 @@
 # ADR-18 · Scoped state resets
 
-**Partial overlap with ADR-17** · Owner decision pending
+## Current disposition · 7 December 2026
 
-7 December 2026 · Merged main `559f9777` · [Review index](README.md)
+**Keep context resets**
 
-## Evidence and recommendation
+Preserve resets when access or stock context changes. Track any unsaved edit protection under ADR-17.
+
+7 December 2026 · Evidence revision `559f9777` · [Review index](README.md)
+
+## Original evidence and options considered
 
 Source and documentation review only. No runtime claim beyond the evidence below.
 
@@ -13,7 +17,3 @@ SKU, warehouse, cutoff and role changes can reset scoped state intentionally. Gu
 ## When to recheck
 
 Loading dependencies or context switching change. Reuse the dirty form check from ADR-17.
-
-## Decision history
-
-No fix approved in this review. Record the date, decision, rationale and any later verification here.

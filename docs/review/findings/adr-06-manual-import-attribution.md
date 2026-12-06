@@ -1,10 +1,14 @@
 # ADR-06 · Manual import attribution
 
-**Audit discrepancy reproduced** · Owner decision pending
+## Current disposition · 7 December 2026
 
-7 December 2026 · Merged main `559f9777` · [Review index](README.md)
+**Audit interpretation**
 
-## Evidence and recommendation
+Keep manual recovery. Use the commerce event to identify the submitter and interpret the import audit as connection attribution. Consider showing both identities together.
+
+7 December 2026 · Evidence revision `559f9777` · [Review index](README.md)
+
+## Original evidence and options considered
 
 Local Node 24 commerce fixture with disposable PostgreSQL, injected operator identity and simulated provider data. Persistence and worker paths were real. Live stores and public authentication were outside this probe.
 
@@ -13,7 +17,3 @@ Authenticated manual recovery is deliberate under the [webhook contract](../../m
 ## When to recheck
 
 Recovery permissions or audit identities change. Check the public authentication boundary separately.
-
-## Decision history
-
-No fix approved in this review. Record the date, decision, rationale and any later verification here.

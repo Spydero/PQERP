@@ -1,10 +1,14 @@
 # ADR-20 · Terminology consistency
 
-**Editorial preference** · Owner decision pending
+## Current disposition · 7 December 2026
 
-7 December 2026 · Merged main `559f9777` · [Review index](README.md)
+**Editorial preference**
 
-## Evidence and recommendation
+Keep current terminology. Revisit during copy review if users report confusion.
+
+7 December 2026 · Evidence revision `559f9777` · [Review index](README.md)
+
+## Original evidence and options considered
 
 Source and documentation review only. No runtime claim beyond the evidence below.
 
@@ -13,7 +17,3 @@ Valuation navigation and the inventory-at-cost heading could align. Preserve pre
 ## When to recheck
 
 A terminology review is scheduled or a label causes a documented misunderstanding.
-
-## Decision history
-
-No fix approved in this review. Record the date, decision, rationale and any later verification here.

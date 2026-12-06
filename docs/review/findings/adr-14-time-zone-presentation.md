@@ -1,10 +1,14 @@
 # ADR-14 · Time zone presentation
 
-**Browser display verified** · Owner decision pending
+## Current disposition · 7 December 2026
 
-7 December 2026 · Merged main `559f9777` · [Review index](README.md)
+**Optional wording improvement**
 
-## Evidence and recommendation
+Preserve business dates and stored instants. Label ambiguous display times when revising those screens.
+
+7 December 2026 · Evidence revision `559f9777` · [Review index](README.md)
+
+## Original evidence and options considered
 
 Local Chromium with synthetic data and a disposable PostgreSQL database. Other browsers were outside this check.
 
@@ -13,7 +17,3 @@ New York browser showed local-time evidence input and EST output. Valuation conv
 ## When to recheck
 
 Date conversion changes or a concrete boundary discrepancy appears.
-
-## Decision history
-
-No fix approved in this review. Record the date, decision, rationale and any later verification here.
