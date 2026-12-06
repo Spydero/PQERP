@@ -1,6 +1,7 @@
 import { scoped, label } from "../../../http";
 import * as m from "../models/receipts";
-import { scope, stock as readStock } from "../models/stock";
+import { stockSkus, scope, stock as readStock } from "../models/stock";
+export const skus = scoped("view", stockSkus);
 export const list = scoped("view", m.list);
 export const detail = scoped("view", (ctx, req) =>
   m.one(ctx, label.parse(req.params.id)),

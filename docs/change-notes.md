@@ -226,3 +226,19 @@ Corrected malformed and oversized request responses, restored custom assignments
 ## 6 December 2026 · M9 owner acceptance and close
 
 The owner accepted revision `4218cfc` after checking role history, restoring the reviewer grant, authorising and cancelling one supplier return and completing the Finance walkthrough. RB-208 returned to three eligible units without a new stock movement. The [acceptance record](m9-review.md#owner-acceptance) distinguishes manual evidence from the 18 passing automated cases and two type checks. It records two usability follow-ups for later decisions. Reviewed permissions, database workflows, the screenshot walkthrough and standards scope. No valuation or statutory policy changed. The M8 production hold remains in force.
+
+## 6 December 2026 · M10 planning
+
+Recorded the restricted Inventory display and ADR-02 lock contention against merged revision `4d370bc`. The [M10 plan](m10-inventory-and-webhooks.md) separates the permission display fix from webhook admission and defines regression, rollback and acceptance checks. Planning only. M9 remains closed and production remains on hold.
+
+## 7 December 2026 · M10.1 inventory visibility
+
+Stock screens now use a minimal organisation-scoped SKU list under inventory viewing. Inventory report selectors use the same list for inventory viewers. Catalogue, draft and posting controls respect their separate grants. The original browser test exposed Create SKU to a restricted viewer. After the fix, 17 focused browser cases passed, including retry, zero stock, cross-organisation denial, revocation and delegated return navigation. No migration or stock calculation changed. Combined verification and owner checks remain in the [M10 record](m10-inventory-and-webhooks.md#acceptance-record).
+
+## 7 December 2026 · M10.2 webhook locking and combined checks
+
+Invalid deliveries now fail before the connection write lock. Signed writes recheck the locked sender and current credentials. The WooCommerce handshake remains read-only. Corrected nested commerce test execution and verified actual fixture results. All 28 Playwright cases, 16 top-level integration cases, both type checks and the web production build passed. The [M10 evidence and remaining checks](m10-inventory-and-webhooks.md#acceptance-record) include before/after timings and the owner walkthrough. Live deployment remains on hold.
+
+## 7 December 2026 · M10 owner acceptance and close
+
+The owner confirmed the Returns reviewer sees nine blue mugs at Main with movement history and no unauthorised creation or stock action buttons. Receipts of six and four less one dispatched return reconcile to nine. The earlier empty display was reproduced on M9. The [M10 acceptance record](m10-inventory-and-webhooks.md#owner-acceptance) records the final screenshot observations, independent role comparisons, lock timings, 28 browser cases, 16 integration cases, type checks, build and limitations on revision `0159261`. Both fixes are accepted. Production approval remains under M8.

@@ -4,6 +4,7 @@ import * as issues from "../controllers/issues";
 import * as transfers from "../controllers/transfers";
 import * as control from "../controllers/controls";
 export default Router()
+  .get("/skus", c.skus)
   .get("/entries", control.list)
   .get("/entries/preview", control.preview)
   .post("/entries", control.post)

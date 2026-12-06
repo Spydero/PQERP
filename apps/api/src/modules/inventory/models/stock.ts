@@ -1,6 +1,15 @@
 import { z } from "zod";
 import { type Context, label, localDate, Problem } from "../../../http";
 
+// Include zero-stock SKUs without exposing the full catalogue record.
+export function stockSkus({ tx, orgId }: Context) {
+  return tx.sku.findMany({
+    where: { orgId },
+    select: { id: true, code: true, unit: true, product: { select: { name: true } } },
+    orderBy: { code: "asc" },
+  });
+}
+
 export const scope = z.object({
   skuId: label,
   warehouseId: label,

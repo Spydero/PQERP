@@ -1,5 +1,7 @@
 # PQERP
 
+**M10 closed on 7 December 2026.** The owner accepted restricted inventory visibility and webhook locking after local verification. [Owner walkthrough and test results](docs/m10-inventory-and-webhooks.md#owner-acceptance). The M8 production hold continues.
+
 PQERP tracks warehouse stock, purchasing, sales, returns, billing and cash. Finance can compare FIFO and moving-average costs and sign a valuation close. Operations and Finance reports link summary figures to the transactions behind them. [M5 valuation and margin](docs/m5-inventory-valuation.md) · [M6 reports and acceptance](docs/m6-dashboards-and-analysis.md) · [Standards and verification guide](output/pdf/pqerp-inventory-standards.pdf)
 
 ## Project records

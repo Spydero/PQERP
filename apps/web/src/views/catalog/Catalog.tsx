@@ -3,16 +3,18 @@ export function Catalog({
   org,
   items,
   open,
+  canCreate,
 }: {
   org: string;
   items: Sku[];
-  open: (id: string) => void;
+  canCreate: boolean;
+  open?: (id: string) => void;
 }) {
-  const save = useWrite<Sku>(org, (v) => open(v.id));
+  const save = useWrite<Sku>(org, (v) => open?.(v.id));
   return (
     <>
       <h1>Catalog</h1>
-      <section className="panel">
+      {canCreate && <section className="panel">
         <h2>Create SKU</h2>
         <form
           onSubmit={(e) => {
@@ -40,16 +42,16 @@ export function Catalog({
           <button disabled={save.isPending}>Create SKU</button>
         </form>
         <p role="alert">{save.error?.message}</p>
-      </section>
+      </section>}
       <section className="panel">
         <h2>Products</h2>
         {items.length ? (
           items.map((s) => (
             <div className="row" key={s.id}>
               <span>{s.product.name}</span>
-              <button className="link" onClick={() => open(s.id)}>
+              {open ? <button className="link" onClick={() => open(s.id)}>
                 {s.code}
-              </button>
+              </button> : <span>{s.code}</span>}
             </div>
           ))
         ) : (

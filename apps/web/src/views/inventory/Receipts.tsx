@@ -124,14 +124,14 @@ export function Receipts({
 }: {
   org: Org;
   open: (id: string) => void;
-  create: () => void;
+  create?: () => void;
 }) {
   const list = useRead<Receipt[]>("inventory/receipts", org.id);
   return (
     <>
       <div className="heading">
         <h1>Receipts</h1>
-        <button onClick={create}>Receive stock</button>
+        {create && <button onClick={create}>Receive stock</button>}
       </div>
       <section className="panel">
         {list.isPending && <p>Loading receipts…</p>}
@@ -152,13 +152,15 @@ export function Receipts({
     </>
   );
 }
-export function ReceiptDetail({ openFinance,manage,returnRights, openOrder,
+export function ReceiptDetail({ canDraft, canPost, openFinance,manage,returnRights, openOrder,
   org,
   id,
   items,
   viewStock,
 }: {
   openFinance:(id:string)=>void;
+  canDraft: boolean;
+  canPost: boolean;
   manage: boolean;
   returnRights?: string[];
   openOrder:(id:string,line:string,delivery:string)=>void;
@@ -216,7 +218,7 @@ export function ReceiptDetail({ openFinance,manage,returnRights, openOrder,
           </button>
         ) : (
           <div className="actions">
-            <button
+            {canPost && <button
               disabled={post.isPending}
               onClick={() =>
                 post.mutate({
@@ -226,10 +228,10 @@ export function ReceiptDetail({ openFinance,manage,returnRights, openOrder,
               }
             >
               Post receipt
-            </button>
-            <button className="secondary" onClick={() => setEditing(r)}>
+            </button>}
+            {canDraft && <button className="secondary" onClick={() => setEditing(r)}>
               Edit draft
-            </button>
+            </button>}
           </div>
         )}
         {manage && !r.postedAt && !r.cancelledAt && <CancelDraft orgId={org.id} path={path} revision={r.revision} />}

@@ -113,9 +113,11 @@ export function IssueForm({ org, items, skuId, warehouseId, existing, open, canc
   );
 }
 
-export function IssueDetail({ openFinance,manage,returnRights, org, id, items, viewStock, openSale }: {
+export function IssueDetail({ canDraft, canPost, openFinance,manage,returnRights, org, id, items, viewStock, openSale }: {
   openSale:(id:string)=>void;
   openFinance:(id:string)=>void;
+  canDraft: boolean;
+  canPost: boolean;
   manage: boolean;
   returnRights?: string[];
   org: Org;
@@ -153,8 +155,8 @@ export function IssueDetail({ openFinance,manage,returnRights, org, id, items, v
         </dl>
         <div className="actions">
           {!issue.cancelledAt && !issue.postedAt && <>
-            <button disabled={post.isPending} onClick={() => post.mutate({ path: path + "/post", body: { revision: issue.revision } })}>Post issue</button>
-            <button className="secondary" disabled={post.isPending} onClick={() => { post.reset(); setEditing(issue); }}>Edit draft</button>
+            {canPost && <button disabled={post.isPending} onClick={() => post.mutate({ path: path + "/post", body: { revision: issue.revision } })}>Post issue</button>}
+            {canDraft && <button className="secondary" disabled={post.isPending} onClick={() => { post.reset(); setEditing(issue); }}>Edit draft</button>}
           </>}
           <button className="secondary" onClick={() => viewStock(issue.skuId, issue.warehouseId)}>View stock movements</button>
           {manage && !issue.postedAt && !issue.cancelledAt && <CancelDraft orgId={org.id} path={path} revision={issue.revision} />}
