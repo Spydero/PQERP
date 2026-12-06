@@ -1,10 +1,14 @@
 # ADR-21 · Setup and continuous integration
 
-**Tooling gap, fresh install unverified** · Owner decision pending
+## Current disposition · 7 December 2026
 
-7 December 2026 · Merged main `559f9777` · [Review index](README.md)
+**Release preparation**
 
-## Evidence and recommendation
+Verify setup in a clean environment during release preparation. Consider automation separately.
+
+7 December 2026 · Evidence revision `559f9777` · [Review index](README.md)
+
+## Original evidence and options considered
 
 Source and documentation review only. No runtime claim beyond the evidence below.
 
@@ -13,7 +17,3 @@ README gives general Node 24, PostgreSQL, install, generation and migration inst
 ## When to recheck
 
 A clean environment is provisioned or build automation changes.
-
-## Decision history
-
-No fix approved in this review. Record the date, decision, rationale and any later verification here.

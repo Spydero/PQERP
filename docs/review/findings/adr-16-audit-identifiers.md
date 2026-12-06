@@ -1,10 +1,14 @@
 # ADR-16 · Audit identifiers
 
-**Readability improvement** · Owner decision pending
+## Current disposition · 7 December 2026
 
-7 December 2026 · Merged main `559f9777` · [Review index](README.md)
+**Keep audit identifiers**
 
-## Evidence and recommendation
+Preserve stable identifiers as evidence. Names or links may supplement them where access permits.
+
+7 December 2026 · Evidence revision `559f9777` · [Review index](README.md)
+
+## Original evidence and options considered
 
 Source and documentation review only. No runtime claim beyond the evidence below.
 
@@ -13,7 +17,3 @@ Stock controls and valuation expose actor or source IDs. Add names and document 
 ## When to recheck
 
 Audit presentation or identity visibility rules change.
-
-## Decision history
-
-No fix approved in this review. Record the date, decision, rationale and any later verification here.

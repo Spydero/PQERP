@@ -1,10 +1,14 @@
 # ADR-10 · Document navigation
 
-**Browser limitation confirmed** · Owner decision pending
+## Current disposition · 7 December 2026
 
-7 December 2026 · Merged main `559f9777` · [Review index](README.md)
+**Optional navigation improvement**
 
-## Evidence and recommendation
+Keep in-app navigation. Consider stable links if sharing or restoring document locations becomes necessary.
+
+7 December 2026 · Evidence revision `559f9777` · [Review index](README.md)
+
+## Original evidence and options considered
 
 Local Chromium with synthetic data and a disposable PostgreSQL database. Other browsers were outside this check.
 
@@ -13,7 +17,3 @@ Browser stayed at the root URL and reload returned home. Consider stable documen
 ## When to recheck
 
 Deep links become a requirement or routing changes.
-
-## Decision history
-
-No fix approved in this review. Record the date, decision, rationale and any later verification here.

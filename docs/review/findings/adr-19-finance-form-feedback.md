@@ -1,10 +1,14 @@
 # ADR-19 · Finance form feedback
 
-**Maintenance concern** · Owner decision pending
+## Current disposition · 7 December 2026
 
-7 December 2026 · Merged main `559f9777` · [Review index](README.md)
+**Maintenance only**
 
-## Evidence and recommendation
+Review feedback placement during related Finance work. No standalone refactor is scheduled.
+
+7 December 2026 · Evidence revision `559f9777` · [Review index](README.md)
+
+## Original evidence and options considered
 
 Source and documentation review only. No runtime claim beyond the evidence below.
 
@@ -13,7 +17,3 @@ Finance shares mutation state in a large component. A common inline error can be
 ## When to recheck
 
 Finance forms are split or a specific misplaced error is reported.
-
-## Decision history
-
-No fix approved in this review. Record the date, decision, rationale and any later verification here.

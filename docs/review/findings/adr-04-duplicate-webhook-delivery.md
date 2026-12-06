@@ -1,10 +1,14 @@
 # ADR-04 · Duplicate webhook delivery
 
-**Temporary block reproduced** · Owner decision pending
+## Current disposition · 7 December 2026
 
-7 December 2026 · Merged main `559f9777` · [Review index](README.md)
+**Processing trade-off**
 
-## Evidence and recommendation
+An identical delivery can temporarily block the draft until the worker catches up. Revisit if uninterrupted processing becomes a requirement.
+
+7 December 2026 · Evidence revision `559f9777` · [Review index](README.md)
+
+## Original evidence and options considered
 
 Local Node 24 commerce fixture with disposable PostgreSQL, injected operator identity and simulated provider data. Persistence and worker paths were real. Live stores and public authentication were outside this probe.
 
@@ -13,7 +17,3 @@ Repeating an identical signed custom delivery moved an imported order to Pending
 ## When to recheck
 
 Intake, deduplication or worker retry logic changes. Test each provider separately.
-
-## Decision history
-
-No fix approved in this review. Record the date, decision, rationale and any later verification here.
