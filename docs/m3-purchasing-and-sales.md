@@ -1,5 +1,7 @@
 # M3 plan — purchasing and sales
 
+**M11 local implementation.** Buyers can also prepare native drafts through Replenishment. Each group has one supplier, destination and manual reference, with at most 50 lines. Manual creation, confirmation and cancellation coordinate with planning submissions. Confirmation, receipt, count review and approval rules are unchanged. [M11 verification](m11-replenishment-and-procurement-planning.md#verification-and-release-record)
+
 Named roles can authorise and cancel unused returns from source documents under the existing return approval grant. Disposal and count override restrictions remain unchanged. [M9 verification](m9-review.md#local-verification)
 
 **Status** — The purchasing slice is implemented and verified locally. See the [purchasing verification log](plan.md#m3-purchasing-verification). Sales orders, reservation, shipping and cancellation are implemented locally. Customer and supplier returns link to posted fulfillment lines. Each warehouse tracks uninspected customer goods in Returns Hold. Each subsequent slice has its own acceptance scenario. M1/M2 are the compatibility baseline. The existing permissions matrix describes shipped behavior. [Roadmap](plan.md#3-roadmap-and-acceptance-criteria) · [Current permissions](permissions.md) · [Baseline walkthrough](../screenshots/README.md)

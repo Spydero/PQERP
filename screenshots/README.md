@@ -50,7 +50,9 @@ Seven blue mugs received at Main for INR 125 each.
 
 The delivery is saved and ready to post.
 
-![Save the receipt draft](07-receipt-draft.png)
+Cancel draft sits below the posting and editing actions with a separate gap. See the [320-pixel layout](07-draft-actions-320.png) and the [historical layout](07-receipt-draft.png).
+
+![Current receipt actions in a separate synthetic fixture](07-draft-actions-1280.png)
 
 ### 08. Post the receipt
 
@@ -454,3 +456,19 @@ Five views from the synthetic Fieldstone organisation show the cutover, Finance 
 - [Paid test invoice opened from the Finance commerce report](m8-fieldstone/report-invoice.png)
 - [Page-two connector alert visible to Operations](m8-fieldstone/connector-alert.png)
 - [Order 2000 recovered from the source list and delivered late](m8-fieldstone/recovery.png)
+
+## M11 Replenishment
+
+These local implementation screens use an isolated Northstar fixture with four SKUs, including a blue mug. Owner acceptance is pending. The separate two-warehouse review fixture has different balances. See [M11 decisions and checks](../docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record).
+
+[Search by code or product name](86-sku-picker.png). Typing only changes suggestions. Select a result to apply it. **Showing** identifies the current selection across Overview, Planning and Policies. Matching codes and names appear once. Choose **All SKUs** to clear the highlighted selection.
+
+1. [Enable a policy](84-policies.png). All pairs start disabled. Choose Reorder to target, enter 20 and 50, then save. The screenshot shows the form before saving.
+2. [Overview](81-replenishment.png) counts each SKU separately at each warehouse. This example has one buying requirement at Main. Select a count or warehouse bar to inspect its rows. Expand [How counts work](81a-count-guide.png) for the counting rules.
+3. [Planning at 390 pixels](82-planning-mobile.png) and [320 pixels](82a-planning-narrow.png) show the current quantities. Expand a row with its arrow. Disabled policies omit the required quantity. With no supply or demand the requirement is 50.
+4. [Procurement](83-procurement.png) and [mobile review](83a-procurement-mobile.png) show 50 units at INR 125 each. Enter a reference and create the native draft.
+5. [History](85-planning-history.png) preserves the selection and opens the resulting purchase. Confirmation remains a separate Purchasing action.
+
+6. [Awaiting delivery](87-awaiting-delivery.png) counts one SKU at Main after 20 of 50 units arrive. No further purchase is needed. [Open the count](88-awaiting-mobile.png) to see the remaining 30 units. Receiving them clears the count.
+
+Refresh these images from an isolated running app with `PQERP_WALKTHROUGH=1 PQERP_TEST_URL=http://localhost:31791 npx playwright test tests/replenishment.spec.ts tests/receipt.spec.ts`, substituting the actual verification URL.

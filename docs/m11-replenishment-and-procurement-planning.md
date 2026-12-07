@@ -1,6 +1,8 @@
 # M11 · Replenishment and procurement planning
 
-[Current owner decisions and rationale](#approved-buying-rules) · [Remaining questions](#owner-decisions-still-open) · [Verification](#verification-and-release-record)
+[Current owner decisions and rationale](#approved-buying-rules) · [Owner walkthrough](#owner-walkthrough) · [Verification](#verification-and-release-record)
+
+**Current status · 7 December 2026.** Implemented locally on `codex/m11`. Automated checks passed. Owner acceptance, commit, push and merge remain pending. Earlier entries below retain the decisions at their respective stages.
 
 ## Decision record
 
@@ -25,11 +27,11 @@ The owner wanted the business to choose its trigger while retaining a standard a
 | Selection | Approved behaviour before supplier constraints |
 |---|---|
 | Reorder to target (default) | When planning balance is strictly below the business's reorder level, suggest the positive gap to target. Equality does not trigger. |
-| Fixed quantity | When below the configured reorder level, suggest the configured quantity. Handling a shortage larger than one batch remains open. |
+| Fixed quantity | When below the configured reorder level, suggest the configured quantity. Suggest one batch and show any remaining uncovered demand. |
 | Demand only | Suggest only the uncovered confirmed requirement, equal to the positive deficit in planning balance. No buffer target. |
 | Disabled | Generate no buying suggestion for this pair. Existing operational reports remain available. |
 
-The default describes the standard choice. Activation for previously unconfigured items still requires a decision. Keep the existing M6 minimum and its warning independent. All policies share the same evidence, permissions and Purchasing handoff.
+The default describes the standard choice. Every pair starts disabled until explicitly enabled. Keep the existing M6 minimum and its warning independent. All policies share the same evidence, permissions and Purchasing handoff.
 
 ### 2B · Show immediate shortage alongside planning balance
 
@@ -47,6 +49,16 @@ For example, 20 available, 40 unreserved demand and 50 incoming mean an immediat
 The owner valued buyer flexibility when a draft already exists. A buyer may still need another supplier or additional units. A blanket block would prevent legitimate purchases, while ignoring earlier drafts risks buying twice. Keep intentions separate from commitments and let the buyer review the evidence.
 
 Show the original requirement, linked open draft quantities across suppliers for this SKU and destination, remaining gap if those drafts proceed and editable buyer quantity. For a requirement of 50 and drafts of 30, show 20 remaining. If drafts total 60, show zero remaining and 10 excess. These figures explain coverage without deciding the final order. Allow skipping or choosing another quantity. Require explicit review before submitting an overlap. Recheck for concurrent changes and preserve the reviewed decision in history. Never silently merge, amend, confirm or cancel drafts. Use existing Purchasing drafts and approvals. Finance is unchanged.
+
+### Implementation decisions · 7 December 2026
+
+The owner chose disabled initial settings to keep activation explicit. For fixed quantity, show the shortage left after one batch. For reorder to target, prefill the remaining gap even if existing drafts would clear the trigger. A zero gap stays zero before buyer review. For positive gaps, apply the supplier minimum first and round up to the next valid multiple. A buyer departing from either constraint must record a reason.
+
+The owner accepted the recommended supplier scope. Store the preference per SKU and destination. Share constraints for a supplier and SKU across the organisation's warehouses. Show other active warehouses' available stock and unreserved demand. Leave transferable surplus to buyer judgement.
+
+Buyers enter prices and references. Reduce groups exceeding 50 lines manually. Create every reviewed group together or none. The owner selected existing source and action permissions as detailed in the [permissions guide](permissions.md).
+
+Implementation choices for review include allowing zero thresholds and equal target and trigger, rejecting targets below trigger, a positive fixed batch, and unconstrained defaults of zero minimum and multiple one. One worksheet selects a pair once. A different supplier can be used in a later reviewed submission. Worksheet entries are temporary browser state. Save a purchase draft to persist the decision.
 
 ## Approved scope
 
@@ -83,7 +95,7 @@ Baseline GitHub main `82d44ea`. [M6](m6-dashboards-and-analysis.md) reports curr
 
 Preserve all these definitions, count and arrival reviews, immediate transfer rules, explicit sales allocation, commerce draft and replay rules, M9 delegated grants, M10 restricted selectors and all Finance approvals. No new stock ledger, external order transmission, payment, reservation, receipt, tax, COGS, valuation or signed-close effect from planning. Existing PO confirmation, receipt and downstream evidence continue unchanged.
 
-## Proposed presentation within the approved scope
+## Workspace presentation
 
 Use the existing workspace shell, organisation selector, source links and back navigation. Filter by warehouse and SKU. Show the calculation time. Keep missing inputs distinct from zero. Present one row per SKU and destination with units, availability, demand, incoming, related open drafts, applicable policy and explanation. Keep unallocated sales demand distinct from a physical shortage.
 
@@ -93,7 +105,7 @@ Use the existing workspace shell, organisation selector, source links and back n
 2. **Product supply and demand breakdown.** Explain one location and SKU in base units. Show current available stock, eligible demand, outstanding supply, policy gap and order adjustments. No timeline or future availability promise.
 3. **Estimated procurement expenditure by supplier.** Use reviewed quantities and entered prices in organisation currency. Identify incomplete totals. No assumed valuation price or financial posting.
 
-Chart series and calculations await rule approval. Keep filters, permissions and calculation time consistent with source rows. Provide text equivalents and keyboard access. Avoid colour-only status. Stack filters on mobile and expand evidence vertically. Check 320, 390 and desktop widths, long identifiers, zoom, touch spacing, contained scrolling, empty, loading, denied, stale, error and retry states.
+Keep filters, permissions and calculation time consistent with source rows. Provide text equivalents and keyboard access. Avoid colour-only status. Stack filters on mobile and expand evidence vertically. Check 320, 390 and desktop widths, long identifiers, zoom, touch spacing, contained scrolling, empty, loading, denied, stale, error and retry states.
 
 ## Worked example for reorder to target
 
@@ -115,27 +127,20 @@ For the default policy, use the following evidence. Derive remaining confirmed d
 1. A buyer opens current exceptions. A below-minimum row already covered by incoming can still warn in M6. Show why another purchase may be unnecessary. If stock can already cover waiting demand, link to Sales for explicit allocation.
 2. Inspect partial receipts, cancellations, returns, newly released reservations, draft overlaps and possible internal alternatives. Avoid promising the same donor surplus twice. Keep transfers advisory in the first release. Recalculate after real transfers.
 3. Follow [native Purchasing](../apps/api/src/modules/purchasing/models/orders.ts). Group by supplier and destination in organisation currency. Respect the 50-line limit, required references, quantities and prices. Resolve oversized groups before submission. Select lines, review supplier choices, edit quantities and inspect differences. Missing supplier, price or reference leads to a clear correction path. Never infer a current price from valuation. Keep incompatible groups separate. Prevent invalid quantities and archived destinations.
-4. Recheck evidence before creating drafts. Show changes and request renewed review where material. Prefer an atomic submission for a bounded selection. On failure return actionable line errors with no partial success. If separate submissions are chosen, identify each committed group and retry only unresolved groups.
-5. Reopen the linked drafts in Purchasing. Existing approvers decide confirmation independently. Subsequent edits, cancellation, confirmation and partial delivery update current planning on refresh. Keep the original decision intact.
+4. Recheck evidence before creating drafts. Show changes and request renewed review where material. Each submission is atomic. Correct failed selections and retry. After uncertain delivery, check History before submitting a changed request.
+5. Reopen the linked drafts in Purchasing. Existing approvers decide confirmation independently. Subsequent cancellation, confirmation and partial delivery update current planning on refresh. Keep the original decision intact.
 
 ## Permissions, data and technical design
 
-Follow [permissions](permissions.md), [database workflows](database-workflows.md) and repository AGENTS.md. Keep the Next.js, Express and Prisma/PostgreSQL structure. No new service required.
+See [permissions](permissions.md), [database workflows](database-workflows.md#m11-local-implementation) and [deployment grants](../README.md#m11-replenishment-on-the-implementation-branch). The Express routes use the existing authenticated organisation context. Under `/api/inventory/reports/replenishment`, GET returns active pairs, supplier choices and snapshot time. GET `/history` returns recorded events. PUT `/policy` changes a revisioned policy. PUT `/supplier` changes preferences or constraints. POST `/drafts` validates evidence versions and creates native drafts with retry protection. No public connector changes.
 
-- Check current membership and organisation on every read and write. Scope every join and linked ID. Proposed full calculation requires inventory, sales and purchasing visibility. Derived totals can leak hidden inputs. Withhold combined results when required evidence is restricted. Existing single-module reports remain usable. Decide dedicated grants and preset mapping before implementation. No implicit catalogue, cost or Finance access.
-- Keep minimum edits under inventory.stockControl. Decide who manages targets, supplier defaults, overrides and shared history. Require existing draft preparation authority for conversion. Never grant confirmation through planning. Restrict historic snapshots by current rights.
-- Read existing StockMinimum, inventory evidence, SalesOrder/SalesLine and PurchaseOrder/PurchaseLine consistently. Reuse report semantics and native draft validation. Propose additive organisation-scoped policy extensions only for approved inputs. Preserve unset versus explicit zero. No automatic targets, supplier assignment or historical backfill.
-- Persist an immutable decision and line evidence on conversion, including actor, time, filters, inputs, source IDs, policy version, proposed and accepted quantities, override reason where applicable, request identity and links to created lines. Link to audit history in the same transaction. Capture policy changes. Avoid storing every page refresh. Decide retention and treatment of cancelled draft lines.
-- Proposed internal API operations cover filtered summary/list, evidence detail, policy read/update, preview, convert, history. Define request contracts, pagination, errors and grants after decisions. Use consistent read snapshots or refresh on version mismatch. No public webhook changes, supplier messages or storefront writes.
-- Revalidate membership, policy revisions, quantities, overlapping drafts and document constraints server-side. Coordinate concurrent planning conversions on the same organisation/location/SKU in stable order. Verify the concurrency design against ordinary PO edits and stock writers too. Re-read or retry transaction conflicts. Distinct buyers with stale previews must see the conflict even with different request IDs. Existing manual Purchasing stays available.
-- Bind retries to organisation, action and payload. Identical authorised replay returns original draft links. Reject changed payload reuse. After a timeout recover the previous result before retrying. Roll back audit and draft writes together. Validate existing draft service transaction support before selecting a batch strategy.
-- Examine query plans on realistic SKU/location volumes. Avoid per-row queries. Validate additive migrations, indexes, constraints, runtime grants, backup/restore, schema readiness and mixed-version compatibility. Disable new entry points on rollback and preserve created drafts and evidence. Review M8 table counts as historical rehearsal facts.
+History retains submitted source and buyer evidence. Unsaved previews and display filters are transient. Refresh after external changes. Remove stale selections and review again. An unchanged retry in the same worksheet reuses its request ID. Reloading the page loses unsaved inputs. Check History after uncertain submission before starting again.
 
 ## Exclusions
 
 No supplier lead times, expected delivery schedules, future stock projections, order-by dates, forecasting, automatic ordering or transfers, manufacturing or advanced MRP. Preserve inventory, approval and accounting rules. No extra features such as simulations, postponement, alerts, new exports, supplier messaging, automatic order changes, packaging conversions or additional charts. Existing reports and exports continue unchanged. Any expansion requires a separate owner decision.
 
-## Implementation sequence after approval
+## Original implementation sequence
 
 | Stage | Dependency and exit evidence |
 |---|---|
@@ -150,25 +155,52 @@ No supplier lead times, expected delivery schedules, future stock projections, o
 
 **Stage 1 partial verification · 7 December 2026.** Local Node 24, uncommitted implementation on planning baseline `09aad72`. After decisions 1A and 2A, seven synthetic tests passed with `node --test tests/replenishment.test.ts`. Focused strict TypeScript checking passed. These checks cover arithmetic and source line separation only. Database scoping, authorisation, integration, UI, regression, owner acceptance and release checks remain pending. Use isolated synthetic organisations. Record commit, environment, commands, actual results, screenshots and gaps here separately for automated and owner checks.
 
-Test all four policy selections, independent policies for the same SKU at two locations, immediate shortage despite incoming coverage, and partial, full and excess draft coverage. Automate arithmetic boundaries, equality, unset and zero, no stock, held stock, unallocated demand, partial receipt/shipment, cancellation, reversal, changed policy, archived records, draft cancellation, organisation currency and invalid prices. Test cross-tenant IDs, custom grants, revocation, hidden aggregate leakage, audit rollback, duplicate clicks, lost responses, concurrent buyers and ordinary PO changes. Run both type checks, web build, relevant API, PostgreSQL and Playwright suites. Reconcile all three charts, detail and filters. Check unaffected M6 reports, Sales allocation, PO confirmation, counts, valuation and Finance balances.
+Test all four policy selections, independent policies for the same SKU at two locations, immediate shortage despite incoming coverage, and partial, full and excess draft coverage. ### Local implementation verification · 7 December 2026
 
-For owner testing start isolated services and supply actual URLs, ports, accounts and fixture instructions. Proposed walkthrough, to be revised against approved rules:
+Tested the uncommitted implementation based on `e9b1d71`, Node 24.22.2, isolated socket-only PostgreSQL, synthetic organisations and Chromium against the production Next.js build. No production credentials or existing development data were used.
 
-1. Open Main as a buyer. Reconcile the example row and chart to source lines. Switch warehouse and return with filters preserved.
-2. Compare existing incoming and an overlapping draft. Change the proposed quantity and inspect the preview. Verify no stock or cash change.
-3. Create drafts, retry and follow links. Verify one intended result, original decision evidence and unchanged confirmation authority.
-4. Change supply in another session. Verify stale review recovery. Confirm and partially receive through Purchasing. Verify only posted receipts affect stock and the remainder is explained.
-5. Repeat restricted viewing and denied direct requests. Check mobile actions and long references. Record owner acceptance separately.
+| Check | Result |
+|---|---|
+| `node --test tests/replenishment.test.ts` | 13 passed, including negative balances, equality, draft gaps, immediate shortages and rounding |
+| `npx tsx --test tests/replenishment.integration.ts tests/reports.integration.ts tests/posting.integration.ts` | 15 passed, including tenant boundaries, simultaneous submissions, replay, stale policies, atomic rollback and 50 versus 51 lines |
+| `npm run check` and `npm run build` | Both TypeScript projects and production build passed |
+| `npx playwright test` with isolated PQERP_TEST_URL | All 30 passed, including native draft creation, restricted direct requests and revocation |
+| Migration and visual checks | Both additive migrations applied. Prisma comparison reported only pre-existing StockMinimum foreign-key delete action differences. No M6 schema change. Captured and inspected [current walkthrough](../screenshots/README.md#m11-replenishment), including 320, 390 and 1280 pixel widths. |
 
-Before shipping, synchronise README, roadmap opening and table, M3/M6 guides, permissions, database workflow rows, API/setup/deployment and test instructions, relevant architecture and standards material, limitations, change notes and walkthrough. Capture current screens from the application. Preserve dated evidence and link superseding decisions. Check links, terminology and milestone status. Follow separate authorisations for planning commit/push, implementation, delivery and merge. Verify merged GitHub revision. M8 production requirements remain independent.
+The initial browser locator did not match a labelled select. Using its accessible combobox role resolved the test. Mobile filter layout and reference spacing were adjusted before the final capture.
 
-## Owner decisions still open
+**7 December · Wording follow-up.** Cards, chart bars and the Planning filter share “Below minimum stock” and “Items requiring replenishment”. The latter counts requirements before draft coverage. No threshold or calculation changed. The production build, type checks and both focused browser cases passed after this edit. The full suite result above predates the wording change.
 
-Feature selection is settled. Resolve these details with the owner before the affected implementation stages.
+**7 December · SKU selection.** Overview, Planning and Policies share one selected SKU ID. Typing narrows suggestions from the existing organisation-scoped inventory selector. Case-insensitive matches rank exact codes, prefixes, other code matches and product names in that order. Click or press Enter to apply. Escape dismisses suggestions. All SKUs clears the selection. Warehouse comparisons still show the same item elsewhere. The worksheet keeps its own selected lines. No catalogue grant or new API is needed. [Selector screenshot](../screenshots/86-sku-picker.png).
 
-1. How should missing settings, activation, zero and invalid target combinations be handled? If a fixed batch leaves demand uncovered, suggest one batch or enough batches to cover it?
-2. If drafts clear the reorder level but leave a gap to target, what quantity should the worksheet prefill? Confirm supplier rounding and review details.
-3. What protects another warehouse's own demand and stock when displaying alternatives?
-4. At what scope do supplier preferences and constraints apply? How should minimums, multiples, rounding, exceptions and buyer overrides interact?
-5. Decide price entry, required references, handling groups above 50 lines and incomplete estimates.
-6. Agree permissions, history detail and retention, override reasons, chart definitions and worked acceptance examples. Preserve existing confirmation authority.
+**7 December · Owner requested Awaiting delivery.** The fourth Overview card and warehouse bars count each SKU and warehouse once when confirmed incoming is positive, independent of buying policy. Select the count or use the Planning filter to see quantities and source orders. A partially received order remains visible until all remaining units are received or cancelled. Drafts are excluded. No buying calculation or posting rule changed. Type checks, production build and both focused Chromium cases passed. The updated walkthrough checks draft exclusion, confirmation, partial receipt, drill-down and final clearance. The full regression result above predates this addition.
+
+### Owner walkthrough
+
+Use the isolated synthetic two-warehouse fixture supplied in chat. Keep PostgreSQL, API and web running. Credentials are intentionally excluded from source control.
+
+1. In Replenishment → Planning select Main. BOOK is disabled. CHAIR has demand only and needs four. PEN needs twenty, suggests one batch of twelve and shows eight still uncovered.
+2. Expand MUG. Main has ten available. East shows thirty available for the buyer to assess. The target is fifty. OPEN-15 covers fifteen of the forty required. The remaining gap is twenty-five even though that draft would clear the trigger.
+3. Add MUG to Procurement. Riverbend's minimum of 31 and multiple of six give 36. Enter 100 per unit and a fresh reference. The estimate is INR 3,600. Try 25 and verify the reason requirement. Restore 36, acknowledge the overlap and create drafts.
+4. Open the resulting Purchasing draft. Leave it unconfirmed. Refresh Planning. Main still has ten available, no confirmed incoming and 51 in drafts, eleven above the original requirement. Inspect History for the original evidence and draft link.
+5. Check Policies and the supplier chart at mobile width. Record any discrepancies and the exact revision accepted.
+
+**Owner acceptance pending.** Remaining release work includes owner review, final revision identification, authorised commit, push and PR, and merged revision verification. Recheck deployment grants, populated upgrade and restore, large catalogue performance and mixed-version rollout before live use. The workspace reads all active pairs and history currently returns all planning events. No production load, live provider or full external integration exercise was performed. The historical standards guide remains scoped through M6. M8 production approval remains separate.
+
+### 7 December 2026 review update
+
+On the uncommitted M11 worktree based on e9b1d71, both TypeScript checks, 13 replenishment unit tests, 15 selected PostgreSQL integration tests (replenishment, reports and posting) and all 30 local browser tests passed on rerun.
+
+The owner demonstrated partial receipt and confirmed outstanding delivery visibility. Read-only checks in the synthetic review organisation found both table references in conversion history. East had 66 available and 37 incoming. Main had 51 available and 49 incoming. Neither required another order. Main BOOK was disabled, CHAIR required four and PEN suggested twelve with eight uncovered.
+
+Main MUG still had only fifteen in drafts against forty required. Manual confirmation of steps 3–5 above and final owner acceptance remain pending.
+
+### 7 December 2026 UI follow-up
+
+The [five UI findings](other_ui_issues.md) are addressed locally. Overview labels the counting unit. Matching SKU codes and names appear once and the active filter is highlighted. Expandable rows have direction indicators. Disabled planning omits the requirement while enabled zero requirements remain visible. Receipt cancellation has separate spacing. No permission, posting or planning calculation changed.
+
+The production web build, both type checks and three focused browser tests and the full 30-test browser rerun passed against the updated local implementation based on e9b1d71. The [walkthrough](../screenshots/README.md) includes refreshed desktop and narrow browser captures. Physical device testing and owner acceptance remain pending.
+
+Overview keeps the chart instruction visible. The optional **How counts work** section explains warehouse counts, draft coverage and outstanding confirmed deliveries. It starts collapsed.
+
+All 30 browser tests passed again after the overview guidance change on 7 December 2026. Owner acceptance and merge remain pending.

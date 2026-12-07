@@ -254,3 +254,33 @@ Implemented the [approved trigger and quantity calculation](m11-replenishment-an
 ## 7 December 2026 · M11 owner decisions after comparison
 
 The [approved buying rules and rationale](m11-replenishment-and-procurement-planning.md#approved-buying-rules) retain reorder to target as the default, add policy choices per SKU and warehouse, distinguish immediate shortages from buying needs and settle the earlier draft overlap question through guided reconciliation. Remaining details are listed in the milestone. Documentation only. Checked local links and whitespace. No application tests rerun or new behaviour released.
+
+## 7 December 2026 · M11 local implementation ready for owner review
+
+Implemented the five-tab Replenishment workspace, disabled initial policies, immediate shortages, supplier rules, warehouse comparisons and reviewed grouped native drafts. History preserves decisions and links. Manual PO creation, confirmation and cancellation coordinate with planning submissions. No automatic confirmation, stock posting or Finance draft creation. Added two additive migrations and updated grants, workflow maps and walkthrough screens.
+
+Both type checks, production build, 13 calculation tests, 15 selected PostgreSQL tests and all 30 Chromium cases passed. [Verification, decisions and open release work](m11-replenishment-and-procurement-planning.md#verification-and-release-record). Owner acceptance, deployment checks and merge remain pending.
+
+## 7 December 2026 · Replenishment labels
+
+Removed the development milestone from the shared low-stock label and clarified draft coverage in Overview. Cards, bars and the Planning dropdown use the same business terms. Refreshed walkthrough screenshots. Build, type checks and both focused Chromium cases passed. [Verification and remaining acceptance](m11-replenishment-and-procurement-planning.md#verification-and-release-record).
+
+## 7 December 2026 · Explicit SKU selection
+
+Replenishment now shows the active SKU and product name. Typing searches without changing counts. Selecting one result filters by ID across Overview, Planning and Policies. All SKUs resets the selection. Updated walkthrough images and browser coverage for ranking, keyboard selection, empty results and reset. Both focused browser cases, type checks and build passed. Full regression predates this change. [M11 verification and remaining checks](m11-replenishment-and-procurement-planning.md#verification-and-release-record)
+
+## 7 December 2026 · Awaiting delivery
+
+Added a separate Overview count, warehouse bars and Planning filter for outstanding confirmed supply. Planning summaries show units due. A covered requirement can now show zero to buy alongside an outstanding delivery. Updated screenshots and verified both focused browser cases, type checks and production build. [M11 verification and remaining acceptance](m11-replenishment-and-procurement-planning.md#verification-and-release-record)
+
+### 7 December 2026 — M11 verification rerun
+
+Both type checks and 13 unit, 15 selected integration and 30 browser tests passed. See the [M11 review update](m11-replenishment-and-procurement-planning.md#7-december-2026-review-update) for partial receipt evidence and outstanding manual checks. Owner acceptance remains pending.
+
+### 7 December 2026 — Receipt and replenishment usability
+
+Separated receipt cancellation from posting and editing. Clarified warehouse counts, active SKU selection, duplicate labels, expandable rows and disabled planning. Updated the [issue log](other_ui_issues.md) and walkthrough. The production build, type checks and three focused browser tests and the full 30-test browser rerun passed, including receipt spacing at 320 and 1280 pixels. See [M11 verification](m11-replenishment-and-procurement-planning.md#7-december-2026-ui-follow-up) for remaining acceptance work.
+
+### 7 December 2026 — Shorter warehouse chart guidance
+
+[Replenishment Overview](m11-replenishment-and-procurement-planning.md) now keeps the bar instruction visible and places counting rules under How counts work. Calculations are unchanged. Updated the walkthrough. The web build, both type checks and both replenishment browser tests passed, including keyboard expansion and collapse at 320 pixels. All 30 browser tests passed on the subsequent full rerun. Owner review remains pending.

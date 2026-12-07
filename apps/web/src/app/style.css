@@ -288,3 +288,51 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; min-width
 .sales-history li { display: grid; gap: 4px; padding: 12px 0; overflow-wrap: anywhere; }
 .sales-history li + li { border-top: 1px solid var(--line); }
 .sales-history-meta { color: var(--muted); font-size: .875rem; }
+
+.rp { min-width:0; overflow-wrap:anywhere }
+.rp .panel,.rp .report-toolbar,.rp .report-filters { margin-block:12px }
+.rp summary { cursor:pointer; line-height:1.6 }
+.rp fieldset { border:0; min-width:0; margin:0; padding:0 }
+.rp fieldset form,.rp-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); align-items:end; gap:12px; margin-block:18px }
+.rp label,.rp input,.rp select { min-width:0; max-width:100% }
+.rp button { max-width:100%; white-space:normal; height:auto; overflow-wrap:anywhere }
+.rp .panel > button { margin:4px 6px 4px 0 }
+.rp .rp-check { display:flex; align-items:center; gap:10px }
+.rp .rp-check input { width:20px; height:20px; flex:none }
+.rp pre { white-space:pre-wrap; overflow-wrap:anywhere }
+.rp-bars { display:grid; gap:10px; margin-block:14px }
+.rp-bars > * { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; text-align:left; color:inherit; background:transparent; border:0; padding:6px }
+.rp-bars .rp-track { grid-column:1/-1; background:#e5ecea; border-radius:5px; height:9px }
+.rp-track i { display:block; background:#16705e; height:100%; border-radius:5px }
+.rp .panel h2,.rp .panel h3 { margin-block:20px 10px }
+.rp .panel > h3:first-child,.rp .report-toolbar h3 { margin-top:0 }
+.rp .panel > label { margin-block:12px }
+.rp details.panel > summary { display:list-item; line-height:1.65 }
+.rp details.panel > summary strong { display:block }
+.rp .panel { max-width:none }
+.rp .rp-bars button:hover { color:var(--ink); background:var(--active) }
+@media(max-width:640px) {
+  .rp .report-filters { display:grid; grid-template-columns:minmax(0,1fr); gap:12px }
+  .rp .report-heading .access-sections { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100% }
+}
+
+.rp .report-filters:has(.rp-picker) { align-items:start }
+.rp-picker { position:relative; flex:1; min-width:min(15rem,100%) }
+.rp-picker input { width:100%; margin-top:6px }
+.rp-options { position:absolute; z-index:5; inset-inline:0; max-height:min(18rem,45vh); overflow:auto; background:white; border:1px solid var(--line); border-radius:9px; box-shadow:0 6px 20px #173b3324 }
+.rp-options [role=option],.rp-options p { padding:12px; overflow-wrap:anywhere }
+.rp-options [role=option] { cursor:pointer }
+.rp-options [aria-selected=true] { font-weight:650 }
+.rp-options [role=option]:hover,.rp-options [data-active=true] { background:var(--active); color:#155748 }
+.rp-applied { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; font-size:14px }
+.rp-applied button { padding:5px 10px }
+
+.receipt-cancellation { margin-block-start: 16px }
+.rp-selected strong { display:inline-block; padding:3px 8px; border-radius:6px; background:#e1f3ed; color:#155748; overflow-wrap:anywhere }
+.rp details.panel > summary { position:relative; padding-inline-start:24px; overflow-wrap:anywhere }
+.rp details.panel > summary::before { content:""; position:absolute; left:4px; top:.48em; width:.45em; height:.45em; border:solid #155748; border-width:0 2px 2px 0; transform:rotate(-45deg) }
+.rp details.panel[open] > summary::before { transform:rotate(45deg) }
+.rp-count-guide { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 16px; margin-block:12px }
+.rp-count-guide details[open] { flex-basis:100% }
+.rp-count-guide summary { color:#155748; font-size:14px; text-decoration:underline; text-underline-offset:3px }
+.rp-count-guide ul { margin:6px 0; padding-inline-start:22px; line-height:1.6 }

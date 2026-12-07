@@ -1,6 +1,6 @@
 # PQERP
 
-**7 December 2026 · [M11 replenishment and procurement planning](docs/m11-replenishment-and-procurement-planning.md#approved-buying-rules).** The owner approved quantity-based planning in a separate Replenishment section, with three charts and grouped drafts in existing Purchasing. The owner approved a choice of policies per SKU and warehouse, separate immediate shortage visibility and buyer review of overlapping drafts. Internal quantity calculations are in development. No M11 workflow is available yet. M10 remains closed and the M8 production hold continues.
+**7 December 2026 · [M11 replenishment and procurement planning](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record)** is available on the local implementation branch for owner review. Policies start disabled. Buyers can compare demand, supply and drafts, prepare grouped native purchase drafts and track outstanding confirmed quantities under Awaiting delivery. Automated checks passed. Owner acceptance and merge remain pending. M10 is closed and the M8 production hold continues.
 
 PQERP tracks an order from purchase and warehouse reservation through shipment, returns and billing. A warehouse can ship part of an order and keep the remaining units reserved. Finance can trace inventory costs back to the transactions behind each figure.
 
@@ -158,6 +158,18 @@ After applying the M6 migration, grant the application login access to the wareh
 ```sql
 GRANT SELECT, INSERT, UPDATE, DELETE ON "StockMinimum" TO pqerp_app;
 ```
+
+### M11 Replenishment on the implementation branch
+
+Apply both 7 December migrations and grant the restricted API login access before startup. No existing SKU is automatically enabled. The startup schema probe includes all four new tables.
+
+```sql
+GRANT SELECT, INSERT, UPDATE ON "ReplenishmentPolicy", "SupplierConstraint" TO pqerp_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON "SupplierPreference" TO pqerp_app;
+GRANT SELECT, INSERT ON "PlanningSubmission" TO pqerp_app;
+```
+
+Open Replenishment → Policies to enable a SKU at a warehouse. The worksheet creates ordinary Purchasing drafts. Existing confirmation and Finance controls continue unchanged. See the [walkthrough](screenshots/README.md#m11-replenishment), [access rules](docs/permissions.md) and [focused verification](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record).
 
 ### Commerce runtime grants
 

@@ -1,5 +1,7 @@
 # M6 · Dashboards and analysis
 
+**M11 local implementation.** Replenishment reuses Stock position. Its independent reorder policies, immediate shortage and draft coverage do not change Below minimum, Needs stock or Incoming stock. Existing exports retain their definitions. [M11 verification](m11-replenishment-and-procurement-planning.md#verification-and-release-record)
+
 **Current status.** M6 is implemented on main. All five acceptance groups passed. The approved plan was recorded at `45ec083`; the final application revision is `212f52e`. [Acceptance results](#implementation-and-acceptance--29-november-2026) · [Illustrated walkthrough](../screenshots/README.md#m6-dashboards-and-analysis)
 
 <a id="planned-reports-and-filters"></a>

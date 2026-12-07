@@ -1,5 +1,7 @@
 # Organization roles and permissions
 
+**M11 local implementation.** Replenishment, including combined evidence, supplier settings visibility and History, requires all three of `inventory.view`, `sales.view` and `purchasing.view`. A named role also needs `inventory.stockControl` to change policies, preferences or supplier rules, and `purchasing.draft` to submit a worksheet. Preset Owner and Admin can do both. Preset Operator can prepare drafts and cannot change policies. Each request checks current membership. History can include unit prices and buyer notes. No extra catalogue, Finance or confirmation authority is granted. Existing single-module routes remain independently scoped. [M11 verification](m11-replenishment-and-procurement-planning.md#verification-and-release-record)
+
 **Inventory access · M10.** Inventory viewing includes the stock selector and movement history. The selector exposes only the SKU ID, code, unit and product name. Catalogue access remains separate. Creating SKUs, preparing stock documents and posting them each require their corresponding grants. [M10 checks](m10-inventory-and-webhooks.md#acceptance-record)
 
 The matrix describes presets. A named role with inventory and returns viewing can use `returns.returnApproval` to authorise or cancel unused returns from a receipt or issue. Physical posting requires `returns.post`. Held-stock disposal and reviewed count overrides remain restricted to Owner/Admin. Only the Owner sees Members access history, including named role assignments. [M9 verification](m9-review.md#local-verification)
