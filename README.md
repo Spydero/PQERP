@@ -4,7 +4,7 @@
 
 PQERP tracks an order from purchase and warehouse reservation through shipment, returns and billing. A warehouse can ship part of an order and keep the remaining units reserved. Finance can trace inventory costs back to the transactions behind each figure.
 
-[Product walkthrough](screenshots/README.md) · [Run locally](#run-locally) · [Verification](#verification) · [Release criteria](docs/m8-acceptance.md)
+[Current walkthrough](screenshots/current/README.md) · [Earlier walkthrough](screenshots/README.md) · [Run locally](#run-locally) · [Verification](#verification) · [Release criteria](docs/m8-acceptance.md)
 
 **Project status.** The examples use local data. Production release is on hold. WooCommerce has been exercised locally and Shopify has simulator coverage.
 
@@ -173,7 +173,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON "SupplierPreference" TO pqerp_app;
 GRANT SELECT, INSERT ON "PlanningSubmission" TO pqerp_app;
 ```
 
-Open Replenishment → Policies to enable a SKU at a warehouse. The worksheet creates ordinary Purchasing drafts. Existing confirmation and Finance controls continue unchanged. See the [walkthrough](screenshots/README.md#m11-replenishment), [access rules](docs/permissions.md) and [focused verification](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record).
+Open Replenishment → Policies to enable a SKU at a warehouse. The worksheet creates ordinary Purchasing drafts. Existing confirmation and Finance controls continue unchanged. See the [purchase walkthrough](screenshots/current/replenishment/README.md) and [draft review](screenshots/current/replenishment-review/README.md), [access rules](docs/permissions.md) and [focused verification](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record).
 
 ### Commerce runtime grants
 
@@ -203,7 +203,7 @@ The isolated M8 Fieldstone WooCommerce rehearsal at Main is complete. It met the
 
 ### Screenshots
 
-The [illustrated walkthrough](screenshots/README.md) covers setup, stock, orders, staffing and Finance. For reporting examples, open [M5 valuation and margin](screenshots/README.md#m5-valuation-and-margin) or [M6 dashboards and analysis](screenshots/README.md#m6-dashboards-and-analysis).
+The [illustrated walkthrough](screenshots/current/README.md) covers setup, stock, orders, staffing and Finance. For reporting examples, open [M5 valuation and margin](screenshots/README.md#m5-valuation-and-margin) or [M6 dashboards and analysis](screenshots/README.md#m6-dashboards-and-analysis).
 
 ## License
 
