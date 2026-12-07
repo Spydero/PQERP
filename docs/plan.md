@@ -1,5 +1,7 @@
 # PQERP central project plan
 
+**7 December 2026 · [M11 replenishment and procurement planning](m11-replenishment-and-procurement-planning.md).** The owner approved quantity-based planning in a separate Replenishment section, with three charts and grouped drafts in existing Purchasing. Business rules await owner decisions. Implementation has not started. M10 remains closed and the M8 production hold continues.
+
 **7 December 2026 · [M10 closed](m10-inventory-and-webhooks.md#acceptance-record).** Inventory viewers can select stock without catalogue access. Invalid signatures are rejected before locking. Combined checks passed and the owner accepted both fixes. The M8 production hold continues.
 
 **6 December 2026 · [M9 investigation and decisions](m9-review.md)** covers API errors, staff history, Finance loading and delegated permissions. **Closed after local verification and [owner acceptance](m9-review.md#owner-acceptance).** The M8 release hold continues.
@@ -51,6 +53,7 @@ Build a unified ERP around a business workflow that starts with a product and en
 | **[M8 · Pilot and release](m8-pilot-and-release.md)** | Fieldstone WooCommerce rehearsal complete. All 95 load orders reached Sales within 1.020 seconds. Restore and replay reconciled in 36.324 seconds. The live pilot still requires a merchant, verified deployment and operator handover. [Rehearsal results and release decisions](m8-acceptance.md). | The pilot owner signs off reconciled opening and closing figures, tested access, timed recovery, connector recovery and support cover against agreed targets. |
 | **[M9 · Review findings](m9-review.md)** | Closed on 6 December. [Acceptance and follow-ups](m9-review.md#owner-acceptance). | All 18 focused tests and both type checks passed. The owner verified staff history, delegated returns and Finance. Protected approvals remain unchanged. |
 | **[M10 · Inventory visibility and webhook locking](m10-inventory-and-webhooks.md)** | Closed on 7 December 2026. [Owner acceptance and verification](m10-inventory-and-webhooks.md#owner-acceptance). | Entitled staff can select stock without extra catalogue grants. Invalid deliveries finish while the connection is locked. Valid writes honour current credentials and serialise safely. |
+| **[M11 · Replenishment and procurement planning](m11-replenishment-and-procurement-planning.md)** | Scope approved. Overview, Planning, Procurement, Policies and History cover quantity recommendations, warehouse alternatives, supplier preferences, order constraints and grouped Purchasing drafts. | Agree business rules and acceptance examples before coding. Preserve existing approvals, stock and Finance workflows. No implementation or verification yet. |
 
 ### Finance controls milestone map
 
