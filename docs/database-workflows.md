@@ -1,5 +1,16 @@
 # Database workflows
 
+## M11 replenishment
+
+| Workflow | Stored evidence and transaction rules |
+|---|---|
+| Planning read | Within the selected organisation, reuse M6 position by warehouse and SKU, including zero positions. Match confirmed SalesLine through SalesOrder, and PurchaseLine through PurchaseOrder by organisation, destination and SKU. Subtract shipped or received and cancelled quantities. Separate outstanding drafts from confirmed incoming. Count reservations once. GET uses a repeatable read snapshot. No movement, reservation, valuation or Finance write. |
+| Policies | ReplenishmentPolicy uses (orgId, warehouseId, skuId), kind, reorderLevel, target, quantity and revision. Missing means disabled. StockMinimum stays independent. Policy writes lock the stock pair and audit changes. Same values are a no-op and conflicting stale revisions fail. SupplierPreference uses the same pair key and supplierId. SupplierConstraint uses (orgId, skuId, supplierId), minimum and multiple across warehouses. Supplier changes compare previous values. |
+| Purchase review | The request transaction serialises draft creation, confirmation, cancellation and supplier setting changes by organisation using an advisory lock. Conversion also locks selected stock pairs in stable order, recomputes evidence, checks each version, overlap acknowledgement and constraint exception reason, then calls native Purchasing creation per group. All drafts, lines, audit events and retry evidence commit together. A failed group rolls back the batch. Manual Purchasing remains independently available. |
+| History and replay | Audit stores policy, preference, constraint and purchase events with actor and time. The purchase event targets the request ID and records reviewed rows, source order and line IDs, quantities, rules, buyer inputs and generated IDs. PlanningSubmission is keyed by orgId and requestId. The same authorised actor and payload hash recover stored draft links. A different actor or payload conflicts. After an uncertain response, check History before changing the selection or starting a new request. |
+
+Use the [runtime grants](../README.md#m11-replenishment). Preserve tables and historical evidence on rollback. The M8 restore count below describes its earlier backup. [M11 verification](m11-replenishment-and-procurement-planning.md#verification-and-release-record)
+
 Use this map to trace a screen or report to its stored evidence. Scope joins by organisation. In particular, interpret a Finance portion's source according to its document kind. The [Prisma schema](../apps/api/prisma/schema.prisma) defines the models and relations. The [SQL migrations](../apps/api/prisma/migrations) also define defaults, triggers, views and protections that Prisma types alone cannot show.
 
 The [M8 restore comparison](m8-acceptance.md#timed-load-and-recovery) verified all 45 public tables at the backup point. Replay recreated 31 later draft IDs. Use the store and external order ID to reconcile those drafts to the source manifest.

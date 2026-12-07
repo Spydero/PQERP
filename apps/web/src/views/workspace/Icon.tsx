@@ -1,4 +1,5 @@
 const paths = {
+  Replenishment: "M3 7h16l-4-4m6 14H5l4 4M4 11v2m5-2v2m5-2v2m5-2v2",
   Inventory: "m12 3 9 5-9 5-9-5 9-5Zm-9 5v9l9 5 9-5V8m-9 5v9",
   Sales: "M3 7h18v13H3z M8 7V4h8v3 M3 12h18",
   Purchasing: "M4 4h3l2 11h10l2-8H8M10 19h1m6 0h1",

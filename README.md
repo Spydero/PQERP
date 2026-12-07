@@ -1,5 +1,7 @@
 # PQERP
 
+**7 December 2026 · [M11 replenishment and procurement planning](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record)** adds warehouse policies, supply and demand review, grouped purchase drafts and outstanding delivery tracking. The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) for merge. Automated checks passed. The verification record distinguishes outstanding manual checks. The M8 production hold continues.
+
 PQERP tracks an order from purchase and warehouse reservation through shipment, returns and billing. A warehouse can ship part of an order and keep the remaining units reserved. Finance can trace inventory costs back to the transactions behind each figure.
 
 [Product walkthrough](screenshots/README.md) · [Run locally](#run-locally) · [Verification](#verification) · [Release criteria](docs/m8-acceptance.md)
@@ -87,13 +89,15 @@ Run `npm run check` and `npm run build` from the repository root. For browser an
    PQERP_API_PORT=4110 npm run dev -w @pq/web -- -p 3010 -H 127.0.0.1
    ```
 
-3. Install the Python test dependencies once and run the inventory API tests:
+3. Install the Python test dependencies once and run the API tests, including replenishment:
 
    ```sh
    python3 -m venv .local/pytest-env
    .local/pytest-env/bin/pip install -r tests/requirements.txt
    PQERP_TEST_URL=http://localhost:3010 .local/pytest-env/bin/python -m pytest -q tests
    ```
+
+   For M11 alone, replace the final `tests` argument with [`tests/test_replenishment.py`](tests/test_replenishment.py). These tests create synthetic organisations and post transactions. Use only the isolated test server.
 
    The M10 webhook lock test skips unless you enable it and point psql at the isolated API database. See the [M10 pytest instructions](docs/m10-inventory-and-webhooks.md#pytest-follow-up--7-december-2026).
 
@@ -158,6 +162,18 @@ After applying the M6 migration, grant the application login access to the wareh
 ```sql
 GRANT SELECT, INSERT, UPDATE, DELETE ON "StockMinimum" TO pqerp_app;
 ```
+
+### M11 Replenishment
+
+Apply both 7 December migrations and grant the restricted API login access before startup. No existing SKU is automatically enabled. The startup schema probe includes all four new tables.
+
+```sql
+GRANT SELECT, INSERT, UPDATE ON "ReplenishmentPolicy", "SupplierConstraint" TO pqerp_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON "SupplierPreference" TO pqerp_app;
+GRANT SELECT, INSERT ON "PlanningSubmission" TO pqerp_app;
+```
+
+Open Replenishment → Policies to enable a SKU at a warehouse. The worksheet creates ordinary Purchasing drafts. Existing confirmation and Finance controls continue unchanged. See the [walkthrough](screenshots/README.md#m11-replenishment), [access rules](docs/permissions.md) and [focused verification](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record).
 
 ### Commerce runtime grants
 

@@ -132,7 +132,13 @@ export async function one({ tx, orgId }: Context, id: string) {
   });
   return { ...present(order), deliveries: order.deliveries, events };
 }
+// Manual drafts and planning submissions must see each other's committed drafts.
+export async function lockDraftCreation({tx, orgId}: Context) {
+  await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended(${"purchase-drafts:" + orgId}, 0))`;
+}
+
 export async function create(ctx: Context, input: z.infer<typeof draft>) {
+  await lockDraftCreation(ctx);
   const { tx, orgId } = ctx;
   await requireActive(ctx, [input.warehouseId]);
   await tx.supplier.findUniqueOrThrow({
@@ -166,6 +172,7 @@ export async function lockOrder({ tx, orgId }: Context, id: string) {
   await tx.$queryRaw`SELECT id FROM "PurchaseOrder" WHERE id=${id} AND "orgId"=${orgId} FOR UPDATE`;
 }
 export async function confirm(ctx: Context, id: string) {
+  await lockDraftCreation(ctx);
   await lockOrder(ctx, id);
   const order = await one(ctx, id);
   if (order.confirmedAt) return order;
@@ -183,6 +190,7 @@ export async function cancel(
   id: string,
   input: z.infer<typeof cancellation>,
 ) {
+  await lockDraftCreation(ctx);
   await lockOrder(ctx, id);
   const order = await one(ctx, id);
   if (order.revision !== input.revision || order.status === "Closed")

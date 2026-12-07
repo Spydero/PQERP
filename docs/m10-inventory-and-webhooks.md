@@ -173,3 +173,5 @@ PQERP_TEST_LOCKS=1 python -m pytest -q tests/test_m10.py tests/test_commerce.py
 ```
 
 All four passed locally with Node 24.22.2, PostgreSQL 18.6, pytest 9.2.0 and synthetic records. Both M10 cases passed again separately. Without the opt-in, the reader case passed and the database lock case explicitly skipped. HTTP-only runners need no database credentials. Keep the browser and integration coverage for visible controls and provider races. No full suite, live store or production run was performed for this supplement.
+
+**Merge verification · 7 December 2026.** After integrating M11 main `0f788c1`, all 13 cases across test_m10.py, test_commerce.py and test_replenishment.py passed on the migrated isolated database with the lock probe enabled. Both milestones retain their documentation. This targeted run leaves the existing M11 release conditions unchanged.

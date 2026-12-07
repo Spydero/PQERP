@@ -1,3 +1,4 @@
+import { replenishment } from "./modules/replenishment/routes";
 import { reports } from "./modules/reports/routes";
 import finance from "./modules/finance/routes";
 import { activate, activation } from "./modules/organization/models/staff";
@@ -56,6 +57,7 @@ app.use("/api", express.json(), async (req, res, next) => {
   next();
 });
 app.use("/api",reports);
+app.use("/api/inventory", replenishment);
 app.use("/api/organizations", organizations);
 app.use("/api/catalog", catalog);
 app.use("/api/inventory", inventory);

@@ -65,6 +65,17 @@ test("receive, trace and protect a posted delivery", async ({
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page.locator(".status")).toHaveText("Draft");
   await expect(page.getByText("Draft created", { exact: true })).toBeVisible();
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 880 });
+    const post = await page.getByRole("button", { name: "Post receipt" }).boundingBox();
+    const cancel = await page.getByRole("button", { name: "Cancel draft" }).boundingBox();
+    expect(cancel!.y - post!.y - post!.height).toBeGreaterThanOrEqual(12);
+    if (process.env.PQERP_WALKTHROUGH === "1")
+      await page.screenshot({ path: `screenshots/07-draft-actions-${width}.png`, fullPage: true });
+  }
+  await page.getByRole("button", { name: "Cancel draft" }).click();
+  await page.getByRole("button", { name: "Keep draft" }).click();
+  await page.setViewportSize({ width: 1280, height: 880 });
   for (const [before, after] of [
     ["120", "125"],
     ["125", "125.5"],
