@@ -99,6 +99,8 @@ Run `npm run check` and `npm run build` from the repository root. For browser an
 
    For M11 alone, replace the final `tests` argument with [`tests/test_replenishment.py`](tests/test_replenishment.py). These tests create synthetic organisations and post transactions. Use only the isolated test server.
 
+   The M10 webhook lock test skips unless you enable it and point psql at the isolated API database. See the [M10 pytest instructions](docs/m10-inventory-and-webhooks.md#pytest-follow-up--7-december-2026).
+
 4. Run `npx playwright install chromium`, then `PQERP_TEST_URL=http://localhost:3010 npx playwright test` for the browser workflow. Alternatively, set `CHROMIUM_PATH` to an installed Chromium executable.
 5. Run `node --env-file=.local/verify.env --import tsx --test tests/*.integration.ts` for transaction rollback, the business-date boundary, competing postings and audit grants.
 

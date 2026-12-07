@@ -296,3 +296,7 @@ Added nine [M11 pytest cases](m11-replenishment-and-procurement-planning.md#pyth
 ## 7 December 2026 · M11 authorised for merge
 
 The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) following review of `c3f9aaf`. Fresh migrations and all 22 PostgreSQL integration cases passed. Updated the [verification record](m11-replenishment-and-procurement-planning.md#verification-and-release-record), roadmap and current guides. Outstanding manual evidence and the separate production hold remain documented.
+
+## M10 pytest coverage · 7 December 2026
+
+Added separate regressions for restricted inventory reads and webhook row locking. Both passed twice on an isolated local database. Both existing commerce pytest cases also passed. The lock check requires explicit database access. See the [M10 follow-up](m10-inventory-and-webhooks.md#pytest-follow-up--7-december-2026) for setup, evidence and limits. Application behaviour and milestone acceptance are unchanged.
