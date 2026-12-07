@@ -1,10 +1,52 @@
 # M11 · Replenishment and procurement planning
 
+[Current owner decisions and rationale](#approved-buying-rules) · [Remaining questions](#owner-decisions-still-open) · [Verification](#verification-and-release-record)
+
 ## Decision record
 
 **7 December 2026 · Initial decision.** The owner approved the direction and a separate Replenishment section. The initial proposal explored a wider range of options.
 
 **7 December 2026 · Scope approved.** The owner selected only the nine capabilities and three charts below, with five tabs and quantity-based planning. This decision supersedes broader design suggestions. Vendor examples are research only. The owner will decide business rules. Technical details and acceptance scenarios remain proposals. Implementation requires separate authorisation. Nothing has shipped or been tested for M11. [Roadmap](plan.md) · [M8 release hold](m8-acceptance.md).
+
+**7 December 2026 · Implementation authorised.** The scope decision above records the earlier planning state. Stage 1 has begun with an internal calculation over already scoped lines. Buying rules remain open. No workspace, API, database read or posting path is connected yet.
+
+**7 December 2026 · Owner decisions 1A and 2A.** Keep the M6 minimum warning independent. For configured rows compare available minus unreserved confirmed demand plus outstanding confirmed purchases against the reorder level. Only strictly below triggers replenishment to target. Equality does not trigger. This quantity is before supplier constraints. A draft is never confirmed incoming. At this decision, worksheet overlap handling was still open. See the subsequent decision below.
+
+**7 December 2026 · Guided reconciliation approved (3C, previously F).** Show the original requirement, relevant open Purchasing drafts for the SKU and destination, the remaining quantity if those drafts proceed and an editable buyer selection. Require explicit review before creating overlapping drafts. Keep drafts separate from confirmed incoming. Do not merge or modify existing drafts automatically. Recheck changed evidence on submission. Implementation and acceptance remain pending.
+
+## Approved buying rules
+
+**7 December 2026 · Owner approved 1C, 2B and 3C.** These decisions supersede the earlier single-policy proposal, retain its calculation for the default policy and confirm guided reconciliation. The reasons below summarise the owner's discussion. Earlier entries describe the decisions at the time. These rules are approved for development. Only the underlying quantity calculation and standard trigger have initial unit coverage.
+
+### 1C · One policy per SKU and warehouse
+
+The owner wanted the business to choose its trigger while retaining a standard approach wherever it fits. The same product may be routinely stocked at Main and bought only against demand elsewhere. The owner requested evidence that established systems support both approaches before choosing flexibility. [Dynamics 365 coverage settings](https://learn.microsoft.com/en-us/dynamics365/supply-chain/master-planning/coverage-settings) support defaults and local exceptions. [Business Central planning parameters](https://learn.microsoft.com/dynamics365/business-central/design-details-planning-parameters) distinguish fixed quantities and replenishment to a maximum. PQERP adopts the policy choice without their scheduling machinery.
+
+| Selection | Approved behaviour before supplier constraints |
+|---|---|
+| Reorder to target (default) | When planning balance is strictly below the business's reorder level, suggest the positive gap to target. Equality does not trigger. |
+| Fixed quantity | When below the configured reorder level, suggest the configured quantity. Handling a shortage larger than one batch remains open. |
+| Demand only | Suggest only the uncovered confirmed requirement, equal to the positive deficit in planning balance. No buffer target. |
+| Disabled | Generate no buying suggestion for this pair. Existing operational reports remain available. |
+
+The default describes the standard choice. Activation for previously unconfigured items still requires a decision. Keep the existing M6 minimum and its warning independent. All policies share the same evidence, permissions and Purchasing handoff.
+
+### 2B · Show immediate shortage alongside planning balance
+
+The owner retained quantity-only planning and wanted to avoid the complexity of lead times and forecasts. Incoming purchases can cover demand in total while staff still lack goods to ship today. Show both answers without promising a delivery date.
+
+- Available = on hand less Returns Hold and reservations.
+- Unreserved demand = outstanding confirmed sales quantities less their existing reservations. This avoids subtracting reserved demand twice.
+- Immediate shortage = the greater of zero and unreserved demand less available.
+- Planning balance = available less unreserved demand plus outstanding confirmed purchases. Keep negative balances visible. Drafts and possible transfers do not count as confirmed supply.
+
+For example, 20 available, 40 unreserved demand and 50 incoming mean an immediate shortage of 20 and a planning balance of 30. The shortage alone does not trigger a second purchase. Existing allocation and receipt rules continue to apply.
+
+### 3C · Guided reconciliation of existing drafts
+
+The owner valued buyer flexibility when a draft already exists. A buyer may still need another supplier or additional units. A blanket block would prevent legitimate purchases, while ignoring earlier drafts risks buying twice. Keep intentions separate from commitments and let the buyer review the evidence.
+
+Show the original requirement, linked open draft quantities across suppliers for this SKU and destination, remaining gap if those drafts proceed and editable buyer quantity. For a requirement of 50 and drafts of 30, show 20 remaining. If drafts total 60, show zero remaining and 10 excess. These figures explain coverage without deciding the final order. Allow skipping or choosing another quantity. Require explicit review before submitting an overlap. Recheck for concurrent changes and preserve the reviewed decision in history. Never silently merge, amend, confirm or cancel drafts. Use existing Purchasing drafts and approvals. Finance is unchanged.
 
 ## Approved scope
 
@@ -53,9 +95,9 @@ Use the existing workspace shell, organisation selector, source links and back n
 
 Chart series and calculations await rule approval. Keep filters, permissions and calculation time consistent with source rows. Provide text equivalents and keyboard access. Avoid colour-only status. Stack filters on mobile and expand evidence vertically. Check 320, 390 and desktop widths, long identifiers, zoom, touch spacing, contained scrolling, empty, loading, denied, stale, error and retry states.
 
-## Worked decision for discussion
+## Worked example for reorder to target
 
-Illustrative quantities only. Main has 30 on hand, 5 held and 15 reserved, leaving 10 available. Confirmed sales still require 23 units including the same 15 reserved. Only 8 are additional unreserved demand. All 8 could fit today, subject to explicit allocation. A confirmed PO has 20 outstanding. Assume the buyer wants 50 free after demand and counts all confirmed incoming.
+Illustrative quantities only. Main has 30 on hand, 5 held and 15 reserved, leaving 10 available. Confirmed sales still require 23 units including the same 15 reserved. Only 8 are additional unreserved demand. All 8 could fit today, subject to explicit allocation. A confirmed PO has 20 outstanding. Assume a reorder level of 25 and the buyer wants 50 free after demand and counts all confirmed incoming.
 
 | Step | Units remaining |
 |---|---:|
@@ -64,9 +106,9 @@ Illustrative quantities only. Main has 30 on hand, 5 held and 15 reserved, leavi
 | Include 20 outstanding | 22 |
 | Add an illustrative requirement of 28 | 50 |
 
-Under this illustration a draft for 28 changes neither today's 10 available nor confirmed incoming. If 12 units could safely move from another warehouse, a reviewed alternative could be 12 transferred and 16 purchased. Never subtract a hypothetical transfer silently. If the buyer counts no incoming, the gap becomes 48. If the rule only triggers below a separate floor, the same facts might produce no proposal. Show the trigger and the sizing calculation separately.
+Under this illustration a draft for 28 changes neither today's 10 available nor confirmed incoming. If 12 units could safely move from another warehouse, a reviewed alternative could be 12 transferred and 16 purchased. Never subtract a hypothetical transfer silently. The balance of 22 triggers buying at 25. At a reorder level of 22 there would be no suggestion. Show the trigger and the sizing calculation separately.
 
-Candidate arithmetic, subject to approval. Derive remaining confirmed demand from ordered less shipped and cancelled, then remove still-reserved units once. Distinguish unreserved demand from shortage after free stock. Derive outstanding confirmed supply from ordered less received and cancelled. For an eligible row compare target with available less eligible unreserved demand plus eligible supply. Floor the proposed purchase at zero before any approved order constraints. Show any uncovered quantity. Flag inconsistent evidence. Never silently replace inaccessible inputs with zero. Evaluate demand-only cases even when no floor exists if approved.
+For the default policy, use the following evidence. Derive remaining confirmed demand from ordered less shipped and cancelled, then remove still-reserved units once. Distinguish unreserved demand from shortage after free stock. Derive outstanding confirmed supply from ordered less received and cancelled. For an eligible row compare target with available less eligible unreserved demand plus eligible supply. Floor the proposed purchase at zero before any approved order constraints. Show any uncovered quantity. Flag inconsistent evidence. Never silently replace inaccessible inputs with zero.
 
 ## Daily workflow and exceptions
 
@@ -97,7 +139,7 @@ No supplier lead times, expected delivery schedules, future stock projections, o
 
 | Stage | Dependency and exit evidence |
 |---|---|
-| 0 · Decisions | Owner resolves rules below. Freeze examples, permissions, exclusions and acceptance scenarios. Obtain separate implementation authority. |
+| 0 · Decisions | Owner resolves rules below. Freeze examples, permissions, exclusions and acceptance scenarios. Implementation authorised. Resolve outstanding rules before dependent work. |
 | 1 · Read model | Reconcile synthetic source quantities against M6 and independent calculations. Verify tenant and restricted-role boundaries. |
 | 2 · Policies | Add only approved schema and controls. Verify migrations against populated and empty databases, policy history and unset behaviour. |
 | 3 · Workspace | Deliver all five tabs, including the worksheet, filters, evidence and three charts. Verify mobile, keyboard, permission and source parity before enabling writes. |
@@ -106,9 +148,9 @@ No supplier lead times, expected delivery schedules, future stock projections, o
 
 ## Verification and release record
 
-**Pending.** No M11 application revision, automated results, manual acceptance or release approval exists. Use isolated synthetic organisations. Record commit, environment, commands, actual results, screenshots and gaps here separately for automated and owner checks.
+**Stage 1 partial verification · 7 December 2026.** Local Node 24, uncommitted implementation on planning baseline `09aad72`. After decisions 1A and 2A, seven synthetic tests passed with `node --test tests/replenishment.test.ts`. Focused strict TypeScript checking passed. These checks cover arithmetic and source line separation only. Database scoping, authorisation, integration, UI, regression, owner acceptance and release checks remain pending. Use isolated synthetic organisations. Record commit, environment, commands, actual results, screenshots and gaps here separately for automated and owner checks.
 
-Automate arithmetic boundaries, equality, unset and zero, no stock, held stock, unallocated demand, partial receipt/shipment, cancellation, reversal, changed policy, archived records, draft cancellation, organisation currency and invalid prices. Test cross-tenant IDs, custom grants, revocation, hidden aggregate leakage, audit rollback, duplicate clicks, lost responses, concurrent buyers and ordinary PO changes. Run both type checks, web build, relevant API, PostgreSQL and Playwright suites. Reconcile all three charts, detail and filters. Check unaffected M6 reports, Sales allocation, PO confirmation, counts, valuation and Finance balances.
+Test all four policy selections, independent policies for the same SKU at two locations, immediate shortage despite incoming coverage, and partial, full and excess draft coverage. Automate arithmetic boundaries, equality, unset and zero, no stock, held stock, unallocated demand, partial receipt/shipment, cancellation, reversal, changed policy, archived records, draft cancellation, organisation currency and invalid prices. Test cross-tenant IDs, custom grants, revocation, hidden aggregate leakage, audit rollback, duplicate clicks, lost responses, concurrent buyers and ordinary PO changes. Run both type checks, web build, relevant API, PostgreSQL and Playwright suites. Reconcile all three charts, detail and filters. Check unaffected M6 reports, Sales allocation, PO confirmation, counts, valuation and Finance balances.
 
 For owner testing start isolated services and supply actual URLs, ports, accounts and fixture instructions. Proposed walkthrough, to be revised against approved rules:
 
@@ -122,10 +164,10 @@ Before shipping, synchronise README, roadmap opening and table, M3/M6 guides, pe
 
 ## Owner decisions still open
 
-Feature selection is settled. Resolve these details with the owner before coding.
+Feature selection is settled. Resolve these details with the owner before the affected implementation stages.
 
-1. Define the trigger separately from the quantity to buy. How do the existing minimum, reorder level and target interact at equality, zero or unset values?
-2. Which demand and outstanding supply count? How should unallocated demand and overlapping open purchase drafts affect suggestions and repeat submissions?
+1. How should missing settings, activation, zero and invalid target combinations be handled? If a fixed batch leaves demand uncovered, suggest one batch or enough batches to cover it?
+2. If drafts clear the reorder level but leave a gap to target, what quantity should the worksheet prefill? Confirm supplier rounding and review details.
 3. What protects another warehouse's own demand and stock when displaying alternatives?
 4. At what scope do supplier preferences and constraints apply? How should minimums, multiples, rounding, exceptions and buyer overrides interact?
 5. Decide price entry, required references, handling groups above 50 lines and incomplete estimates.

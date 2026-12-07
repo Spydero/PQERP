@@ -1,6 +1,6 @@
 # PQERP
 
-**7 December 2026 · [M11 replenishment and procurement planning](docs/m11-replenishment-and-procurement-planning.md).** The owner approved quantity-based planning in a separate Replenishment section, with three charts and grouped drafts in existing Purchasing. Business rules await owner decisions. Implementation has not started. M10 remains closed and the M8 production hold continues.
+**7 December 2026 · [M11 replenishment and procurement planning](docs/m11-replenishment-and-procurement-planning.md#approved-buying-rules).** The owner approved quantity-based planning in a separate Replenishment section, with three charts and grouped drafts in existing Purchasing. The owner approved a choice of policies per SKU and warehouse, separate immediate shortage visibility and buyer review of overlapping drafts. Internal quantity calculations are in development. No M11 workflow is available yet. M10 remains closed and the M8 production hold continues.
 
 PQERP tracks an order from purchase and warehouse reservation through shipment, returns and billing. A warehouse can ship part of an order and keep the remaining units reserved. Finance can trace inventory costs back to the transactions behind each figure.
 

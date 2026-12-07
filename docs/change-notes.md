@@ -242,3 +242,15 @@ Invalid deliveries now fail before the connection write lock. Signed writes rech
 ## 7 December 2026 · M10 owner acceptance and close
 
 The owner confirmed the Returns reviewer sees nine blue mugs at Main with movement history and no unauthorised creation or stock action buttons. Receipts of six and four less one dispatched return reconcile to nine. The earlier empty display was reproduced on M9. The [M10 acceptance record](m10-inventory-and-webhooks.md#owner-acceptance) records the final screenshot observations, independent role comparisons, lock timings, 28 browser cases, 16 integration cases, type checks, build and limitations on revision `0159261`. Both fixes are accepted. Production approval remains under M8.
+
+## 7 December 2026 · M11 quantity calculations started
+
+Added an internal calculation for current availability, unreserved confirmed demand and separate confirmed and draft purchase quantities. No live workflow or stored data changed. Five synthetic tests and a focused strict TypeScript check passed. Buying decisions, integration and acceptance remain open. See the [M11 decisions and verification record](m11-replenishment-and-procurement-planning.md#verification-and-release-record).
+
+## 7 December 2026 · M11 reorder decisions
+
+Implemented the [approved trigger and quantity calculation](m11-replenishment-and-procurement-planning.md#decision-record) internally for configured rows. Seven synthetic tests and focused strict TypeScript checking passed. Draft overlap handling remains open. No live workflow changed.
+
+## 7 December 2026 · M11 owner decisions after comparison
+
+The [approved buying rules and rationale](m11-replenishment-and-procurement-planning.md#approved-buying-rules) retain reorder to target as the default, add policy choices per SKU and warehouse, distinguish immediate shortages from buying needs and settle the earlier draft overlap question through guided reconciliation. Remaining details are listed in the milestone. Documentation only. Checked local links and whitespace. No application tests rerun or new behaviour released.
