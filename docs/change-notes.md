@@ -284,3 +284,7 @@ Separated receipt cancellation from posting and editing. Clarified warehouse cou
 ### 7 December 2026 — Shorter warehouse chart guidance
 
 [Replenishment Overview](m11-replenishment-and-procurement-planning.md) now keeps the bar instruction visible and places counting rules under How counts work. Calculations are unchanged. Updated the walkthrough. The web build, both type checks and both replenishment browser tests passed, including keyboard expansion and collapse at 320 pixels. All 30 browser tests passed on the subsequent full rerun. Owner review remains pending.
+
+## 7 December 2026 · M11 implementation pushed
+
+Verified GitHub branch `codex/m11` at `1a6a881`. See the separate [feature change log](m11-changes.md) and [fix log](m11-fixes.md). The [milestone record](m11-replenishment-and-procurement-planning.md#verification-and-release-record) retains earlier evidence and outstanding acceptance work. This documentation follow-up changes no application behaviour.

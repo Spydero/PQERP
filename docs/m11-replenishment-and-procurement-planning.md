@@ -2,7 +2,7 @@
 
 [Current owner decisions and rationale](#approved-buying-rules) · [Owner walkthrough](#owner-walkthrough) · [Verification](#verification-and-release-record)
 
-**Current status · 7 December 2026.** Implemented locally on `codex/m11`. Automated checks passed. Owner acceptance, commit, push and merge remain pending. Earlier entries below retain the decisions at their respective stages.
+**Current status · 7 December 2026.** Implementation `1a6a881` was pushed and verified on `codex/m11`. Automated checks passed. Owner acceptance and merge remain pending. See [changes](m11-changes.md) and [fixes](m11-fixes.md). Earlier entries below retain the decisions at their respective stages.
 
 ## Decision record
 
@@ -153,9 +153,13 @@ No supplier lead times, expected delivery schedules, future stock projections, o
 
 ## Verification and release record
 
+The implementation tested in stages below was committed as `1a6a881` and verified on GitHub. The final browser rerun supersedes earlier regression gaps. Owner acceptance remains pending.
+
 **Stage 1 partial verification · 7 December 2026.** Local Node 24, uncommitted implementation on planning baseline `09aad72`. After decisions 1A and 2A, seven synthetic tests passed with `node --test tests/replenishment.test.ts`. Focused strict TypeScript checking passed. These checks cover arithmetic and source line separation only. Database scoping, authorisation, integration, UI, regression, owner acceptance and release checks remain pending. Use isolated synthetic organisations. Record commit, environment, commands, actual results, screenshots and gaps here separately for automated and owner checks.
 
-Test all four policy selections, independent policies for the same SKU at two locations, immediate shortage despite incoming coverage, and partial, full and excess draft coverage. ### Local implementation verification · 7 December 2026
+Test all four policy selections, independent policies for the same SKU at two locations, immediate shortage despite incoming coverage, and partial, full and excess draft coverage.
+
+### Local implementation verification · 7 December 2026
 
 Tested the uncommitted implementation based on `e9b1d71`, Node 24.22.2, isolated socket-only PostgreSQL, synthetic organisations and Chromium against the production Next.js build. No production credentials or existing development data were used.
 
@@ -185,7 +189,7 @@ Use the isolated synthetic two-warehouse fixture supplied in chat. Keep PostgreS
 4. Open the resulting Purchasing draft. Leave it unconfirmed. Refresh Planning. Main still has ten available, no confirmed incoming and 51 in drafts, eleven above the original requirement. Inspect History for the original evidence and draft link.
 5. Check Policies and the supplier chart at mobile width. Record any discrepancies and the exact revision accepted.
 
-**Owner acceptance pending.** Remaining release work includes owner review, final revision identification, authorised commit, push and PR, and merged revision verification. Recheck deployment grants, populated upgrade and restore, large catalogue performance and mixed-version rollout before live use. The workspace reads all active pairs and history currently returns all planning events. No production load, live provider or full external integration exercise was performed. The historical standards guide remains scoped through M6. M8 production approval remains separate.
+**Owner acceptance pending.** Remaining release work includes owner review, recording the accepted revision, authorised PR and merge, and merged revision verification. Recheck deployment grants, populated upgrade and restore, large catalogue performance and mixed-version rollout before live use. The workspace reads all active pairs and history currently returns all planning events. No production load, live provider or full external integration exercise was performed. The historical standards guide remains scoped through M6. M8 production approval remains separate.
 
 ### 7 December 2026 review update
 

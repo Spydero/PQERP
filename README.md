@@ -1,6 +1,6 @@
 # PQERP
 
-**7 December 2026 · [M11 replenishment and procurement planning](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record)** is available on the local implementation branch for owner review. Policies start disabled. Buyers can compare demand, supply and drafts, prepare grouped native purchase drafts and track outstanding confirmed quantities under Awaiting delivery. Automated checks passed. Owner acceptance and merge remain pending. M10 is closed and the M8 production hold continues.
+**7 December 2026 · [M11 replenishment and procurement planning](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record)** is available on GitHub branch `codex/m11` at `1a6a881` for owner review. Policies start disabled. Buyers can compare demand, supply and drafts, prepare grouped native purchase drafts and track outstanding confirmed quantities under Awaiting delivery. Automated checks passed. Owner acceptance and merge remain pending. M10 is closed and the M8 production hold continues.
 
 PQERP tracks an order from purchase and warehouse reservation through shipment, returns and billing. A warehouse can ship part of an order and keep the remaining units reserved. Finance can trace inventory costs back to the transactions behind each figure.
 
