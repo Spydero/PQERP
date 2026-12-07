@@ -300,3 +300,7 @@ The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) following re
 ## M10 pytest coverage · 7 December 2026
 
 Added separate regressions for restricted inventory reads and webhook row locking. Both passed twice on an isolated local database. Both existing commerce pytest cases also passed. The lock check requires explicit database access. See the [M10 follow-up](m10-inventory-and-webhooks.md#pytest-follow-up--7-december-2026) for setup, evidence and limits. Application behaviour and milestone acceptance are unchanged.
+
+## 7 December 2026 · End-to-end screenshot gallery
+
+Added [149 current application captures](../screenshots/current/README.md) in 14 chapters against application sources matching main revision `413d62f`. Preserved earlier screenshots. All 30 instrumented Chromium scenarios passed locally using synthetic data. Additional captures include [policy to delivery](../screenshots/current/replenishment/README.md) and [two-warehouse draft reconciliation](../screenshots/current/replenishment-review/README.md). The latter stops before submission. Narrow browser captures and simulated failures are identified separately from live use. No application behaviour or formal acceptance status changed.
