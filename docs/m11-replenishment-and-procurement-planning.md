@@ -208,3 +208,26 @@ The production web build, both type checks and three focused browser tests and t
 Overview keeps the chart instruction visible. The optional **How counts work** section explains warehouse counts, draft coverage and outstanding confirmed deliveries. It starts collapsed.
 
 All 30 browser tests passed again after the overview guidance change on 7 December 2026. Owner acceptance and merge remain pending.
+
+### Python API regression coverage
+
+The [pytest suite](../tests/test_replenishment.py) exercises authenticated HTTP routes with the existing receipt, purchasing and sales fixtures. Follow the [README setup](../README.md) and substitute the isolated server origin in this focused command.
+
+```sh
+PQERP_TEST_URL=http://localhost:3010 .local/pytest-env/bin/python -m pytest -q tests/test_replenishment.py
+```
+
+| Scenario | Expected evidence |
+|---|---|
+| Partial delivery, then completion or cancellation (two cases) | Draft coverage becomes confirmed incoming. Only received units enter stock. Cancellation removes outstanding supply. |
+| Guided reconciliation | A draft can clear the trigger and leave a gap. Review and override reasons are enforced. History retains the rounded suggestion and decision. Identical retries return the same drafts and changed retries fail. |
+| Stale evidence | Reject an outdated policy revision and a worksheet prepared before a policy change. |
+| Two warehouse groups | A conflicting reference rolls back both groups and history. Correcting it permits retry. |
+| Reader and revocation | Read access alone cannot change policies or create drafts. Removing required views blocks planning and history. |
+| Demand and fixed quantity | Count reservations once. One batch leaves the remaining shortage visible. |
+| Organisation isolation | Another organisation cannot see the original rows or history, or convert the original selection. |
+| Trigger equality | Confirmed supply exactly at the threshold clears buying without increasing available stock. |
+
+These checks supplement browser and transaction tests. They do not establish owner acceptance.
+
+**7 December 2026 verification.** Tested the follow-up on baseline `a788acf` using pytest 9.2.0, the isolated local application on port 31791 and synthetic PostgreSQL data. All nine focused cases passed. The first full run with all nine exposed an order-dependent sales report assertion (78 passed, one failed). After the [test correction](m11-fixes.md), the focused report test and all 79 Python cases passed. No application code changed.

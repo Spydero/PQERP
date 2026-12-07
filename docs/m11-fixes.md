@@ -23,3 +23,7 @@ Implemented in [1a6a881](https://github.com/Spydero/PQERP/commit/1a6a881fad9a69d
 The browser test for a labelled selector was corrected to use its accessible combobox role. Receipt checks measured spacing at 1280 and 320 pixels and exercised Keep draft. Planning checks covered selection, reset, disabled versus zero, keyboard expansion, delivery clearance and narrow layouts. The final full browser run passed all 30 cases. Build and type checks passed.
 
 See the [current screenshots](../screenshots/README.md#m11-replenishment) and [acceptance record](m11-replenishment-and-procurement-planning.md#verification-and-release-record). Physical device testing and owner sign-off remain open. Earlier dated observations describe their original builds.
+
+## Follow-up test correction · 7 December 2026
+
+During Python regression verification, the existing [sales fulfilment test](../tests/test_reports.py) intermittently inspected the second order line because it selected the first returned row. The report exposes the order line position. The test now checks both positions and their individual outstanding, shipped and cancelled quantities irrespective of display order. The focused rerun passed. No report calculation or sorting changed.

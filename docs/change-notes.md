@@ -288,3 +288,7 @@ Separated receipt cancellation from posting and editing. Clarified warehouse cou
 ## 7 December 2026 · M11 implementation pushed
 
 Verified GitHub branch `codex/m11` at `1a6a881`. See the separate [feature change log](m11-changes.md) and [fix log](m11-fixes.md). The [milestone record](m11-replenishment-and-procurement-planning.md#verification-and-release-record) retains earlier evidence and outstanding acceptance work. This documentation follow-up changes no application behaviour.
+
+### 7 December 2026 — Python API regression coverage
+
+Added nine [M11 pytest cases](m11-replenishment-and-procurement-planning.md#python-api-regression-coverage) and documented the focused command. Corrected an existing fulfilment test that depended on row order. Both lines are now checked by position. All nine focused cases and the final full suite of 79 passed on isolated synthetic data. No application changes. Owner acceptance and release checks remain pending.

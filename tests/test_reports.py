@@ -105,8 +105,11 @@ def test_whole_order_first_dispatch_and_corrections(sales):
     record=call("POST","/returns/sources/"+issue["movement"]["id"],json=authorization(1))
     call("POST","/returns/"+record["id"]+"/post",json=posting("HOLD",1))
     assert result()["totals"]==before["totals"]
-    current=read(call,"/sales/reports/fulfilment",reference=reopened["reference"])["rows"][0]["cells"]
-    assert (current["outstanding"],current["shipped"],current["cancelled"])==(3,6,1)
+    rows=read(call,"/sales/reports/fulfilment",reference=reopened["reference"])["rows"]
+    assert len(rows)==2
+    quantities={c["line"]:(c["outstanding"],c["shipped"],c["cancelled"])
+                for c in (row["cells"] for row in rows)}
+    assert quantities=={a["position"]:(3,6,1), b["position"]:(0,1,0)}
     assert read(call,"/sales/reports/needs-stock",party=order["customer"]["name"])["rows"]
 
 def test_cash_dispatch_payment_transfer_and_match(books):

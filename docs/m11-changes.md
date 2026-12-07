@@ -31,3 +31,7 @@
 The [verification record](m11-replenishment-and-procurement-planning.md#verification-and-release-record) separates owner observations from automated checks. During development 13 calculation tests, 15 selected PostgreSQL tests, both type checks and the production build passed. All 30 browser cases passed after the final UI edit. The [walkthrough](../screenshots/README.md#m11-replenishment) uses synthetic data.
 
 Owner review still includes MUG overlap and override handling, draft history and mobile review. Deployment checks include grants, populated upgrade and restore, scale and mixed versions. The M8 production hold remains separate.
+
+## Follow-up test coverage · 7 December 2026
+
+Added [nine Python API cases](../tests/test_replenishment.py) after the implementation commit. They reuse the existing pytest dependencies and synthetic fixtures. See the [scenario list and run instructions](m11-replenishment-and-procurement-planning.md#python-api-regression-coverage). No runtime or schema change.

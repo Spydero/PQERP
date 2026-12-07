@@ -89,13 +89,15 @@ Run `npm run check` and `npm run build` from the repository root. For browser an
    PQERP_API_PORT=4110 npm run dev -w @pq/web -- -p 3010 -H 127.0.0.1
    ```
 
-3. Install the Python test dependencies once and run the inventory API tests:
+3. Install the Python test dependencies once and run the API tests, including replenishment:
 
    ```sh
    python3 -m venv .local/pytest-env
    .local/pytest-env/bin/pip install -r tests/requirements.txt
    PQERP_TEST_URL=http://localhost:3010 .local/pytest-env/bin/python -m pytest -q tests
    ```
+
+   For M11 alone, replace the final `tests` argument with [`tests/test_replenishment.py`](tests/test_replenishment.py). These tests create synthetic organisations and post transactions. Use only the isolated test server.
 
 4. Run `npx playwright install chromium`, then `PQERP_TEST_URL=http://localhost:3010 npx playwright test` for the browser workflow. Alternatively, set `CHROMIUM_PATH` to an installed Chromium executable.
 5. Run `node --env-file=.local/verify.env --import tsx --test tests/*.integration.ts` for transaction rollback, the business-date boundary, competing postings and audit grants.
