@@ -242,3 +242,7 @@ Invalid deliveries now fail before the connection write lock. Signed writes rech
 ## 7 December 2026 · M10 owner acceptance and close
 
 The owner confirmed the Returns reviewer sees nine blue mugs at Main with movement history and no unauthorised creation or stock action buttons. Receipts of six and four less one dispatched return reconcile to nine. The earlier empty display was reproduced on M9. The [M10 acceptance record](m10-inventory-and-webhooks.md#owner-acceptance) records the final screenshot observations, independent role comparisons, lock timings, 28 browser cases, 16 integration cases, type checks, build and limitations on revision `0159261`. Both fixes are accepted. Production approval remains under M8.
+
+## M10 pytest coverage · 7 December 2026
+
+Added separate regressions for restricted inventory reads and webhook row locking. Both passed twice on an isolated local database. Both existing commerce pytest cases also passed. The lock check requires explicit database access. See the [M10 follow-up](m10-inventory-and-webhooks.md#pytest-follow-up--7-december-2026) for setup, evidence and limits. Application behaviour and milestone acceptance are unchanged.

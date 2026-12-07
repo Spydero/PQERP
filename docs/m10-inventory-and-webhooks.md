@@ -156,3 +156,20 @@ The screenshot showed movement and stock control history. Create SKU, Receive st
 **Final verification.** At closure the recorded results were checked against 28 passing Playwright cases and 16 passing top-level integration cases, including the two commerce fixtures within their wrapper. Both TypeScript checks and the production web build passed during implementation. Git confirmed the application and tests match the tested tree. The suites were not rerun for this documentation-only closure.
 
 No M10 acceptance items remain. The limitations above and [M8 production release conditions](m8-acceptance.md) remain in effect. The separate Members navigation observation and 16 undecided original findings remain outside M10.
+
+## Pytest follow-up · 7 December 2026
+
+The original acceptance run used browser and TypeScript integration checks. Existing commerce pytest cases exercised signatures and delivery, but did not hold the connection row. The original acceptance record above describes that earlier run.
+
+Added [two HTTP regressions](../tests/test_m10.py) against application revision `82d44ea`. No application behaviour changed.
+
+- A restricted reader sees only the organisation's minimal SKU fields and the same nine-unit stock as the owner. Catalogue reads, creation and cross-organisation access return 403. Switching to catalogue-only access removes inventory lookup in the same session.
+- A real PostgreSQL transaction holds the new test connection row. An invalid signature returns 401 with no order recorded. PostgreSQL identifies the test transaction as a blocker while the valid delivery is pending. Releasing the row allows 202 and one recorded order. This checks ordering independently of machine speed.
+
+Use an isolated migrated database and running API. Configure psql through PGHOST, PGPORT, PGDATABASE and PGUSER (or a service) for that same database, with permission to lock the test row. Supply authentication through normal local PostgreSQL configuration. Set PQERP_TEST_URL to the test server origin. From the repository root run the following in the pytest environment.
+
+```sh
+PQERP_TEST_LOCKS=1 python -m pytest -q tests/test_m10.py tests/test_commerce.py
+```
+
+All four passed locally with Node 24.22.2, PostgreSQL 18.6, pytest 9.2.0 and synthetic records. Both M10 cases passed again separately. Without the opt-in, the reader case passed and the database lock case explicitly skipped. HTTP-only runners need no database credentials. Keep the browser and integration coverage for visible controls and provider races. No full suite, live store or production run was performed for this supplement.
