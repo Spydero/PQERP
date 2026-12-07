@@ -234,7 +234,11 @@ export function ReceiptDetail({ canDraft, canPost, openFinance,manage,returnRigh
             </button>}
           </div>
         )}
-        {manage && !r.postedAt && !r.cancelledAt && <CancelDraft orgId={org.id} path={path} revision={r.revision} />}
+        {manage && !r.postedAt && !r.cancelledAt && (
+          <div className="receipt-cancellation">
+            <CancelDraft orgId={org.id} path={path} revision={r.revision} />
+          </div>
+        )}
         {post.error && (
           <p role="alert">
             {post.error.message}{" "}

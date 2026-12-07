@@ -31,7 +31,8 @@ import { Roles } from "../views/organization/Roles";
 import { Finance } from "../views/finance/Finance";
 import { Valuation } from "../views/finance/Valuation";
 import { Reports, type Selection } from "../views/reports/Reports";
-type Tab = "Reports" | "Inventory at cost" | "Roles & approvals" | "Billing" | "Cash & Bank" | "Cash Flow" | "Sales" | "Sales order" | "Purchasing" | "Order" | "Access history" | "Transfers" | "Transfer" | "New transfer" | "Warehouses" |
+import { Replenishment } from "../views/replenishment/Replenishment";
+type Tab = "Replenishment" | "Reports" | "Inventory at cost" | "Roles & approvals" | "Billing" | "Cash & Bank" | "Cash Flow" | "Sales" | "Sales order" | "Purchasing" | "Order" | "Access history" | "Transfers" | "Transfer" | "New transfer" | "Warehouses" |
   "Inventory" | "Catalog" | "Receipts" | "Members" | "Receive" | "Receipt" | "Issues" | "Issue" | "New issue";
 function Workspace({ membership }: { membership: Membership }) {
   const org = membership.organization;
@@ -39,10 +40,12 @@ function Workspace({ membership }: { membership: Membership }) {
   const manage = membership.role !== "Operator";
   const rights = membership.accessRole?.rights;
   const may = (right:string) => !rights || rights.includes(right);
+  const canPlan = ["inventory.view","sales.view","purchasing.view"].every(may);
   const valuationView=rights ? rights.includes("finance.valuationView") || rights.includes("finance.valuationClose") : manage;
   const home: Tab = may("inventory.view") ? "Inventory" : may("finance.view") ? "Billing" :
     may("sales.view") ? "Sales" : may("purchasing.view") ? "Purchasing" : "Catalog";
   const [tab, showTab] = useState<Tab>(home);
+  const [planningVisited,visitPlanning] = useState(false);
   const [reportSelection, selectReport] = useState<Selection>({area:"Operations",report:"",filters:{}});
   const [selected, select] = useState("");
   const [financeId,setFinanceId]=useState("");
@@ -72,6 +75,7 @@ function Workspace({ membership }: { membership: Membership }) {
   const [history, setHistory] = useState<(typeof snapshot)[]>([]);
   function setTab(next: Tab) {
     if (next === tab) return;
+    if (next === "Replenishment") visitPlanning(true);
     const leavingForm = ["Receive", "New transfer", "New issue"].includes(tab);
     if (!leavingForm) setHistory((previous) => [...previous, snapshot]);
     showTab(next);
@@ -153,6 +157,7 @@ function Workspace({ membership }: { membership: Membership }) {
             <Icon name={t} />{t}
           </button>
         ))}
+        {canPlan && <button aria-current={tab==="Replenishment"?"page":undefined} onClick={()=>setTab("Replenishment")}><Icon name="Replenishment"/>Replenishment</button>}
         {(valuationView || ["inventory","sales","purchasing","finance"].some(m=>may(m+".view"))) && <button aria-current={tab==="Reports"?"page":undefined} onClick={()=>setTab("Reports")}><Icon name="Reports"/>Reports</button>}
         {membership.role==="Owner" && <button aria-current={tab==="Roles & approvals"?"page":undefined} onClick={()=>setTab("Roles & approvals")}><Icon name="Access"/>Roles &amp; approvals</button>}
         {may("finance.view") && <strong className="navtitle">Finance</strong>}
@@ -205,6 +210,7 @@ function Workspace({ membership }: { membership: Membership }) {
             {tab === "Catalog" && may("catalog.view") && (
               <Catalog org={org.id} items={items} canCreate={canCreateSku} open={may("inventory.view") ? stock : undefined} />
             )}
+            {planningVisited && canPlan && <div hidden={tab!=="Replenishment"}><Replenishment key={org.id} org={org} manage={rights?rights.includes("inventory.stockControl"):manage} buy={may("purchasing.draft")} order={openOrder} sale={openSale} stock={stock}/></div>}
             {tab==="Reports" && <Reports org={org} items={items} may={may} valuation={valuationView} manage={rights?rights.includes("inventory.stockControl"):manage} selection={reportSelection} select={selectReport} open={s=>{
               if(s.kind==="Sale")openSale(s.id);
               if(s.kind==="Purchase")openOrder(s.id);

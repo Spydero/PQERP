@@ -63,6 +63,7 @@ enum Role {
   Operator
 }
 model Organization {
+  planningSubmissions PlanningSubmission[]
   connections CommerceConnection[]
   valuationCloses ValuationClose[]
   accessRoles AccessRole[]
@@ -94,6 +95,8 @@ model Member {
   @@id([orgId,userId])
 }
 model Warehouse {
+  preferences SupplierPreference[]
+  replenishmentPolicies ReplenishmentPolicy[]
   commerceConnections CommerceConnection[]
   minima StockMinimum[]
   salesOrders SalesOrder[]
@@ -120,6 +123,9 @@ model Product {
   @@unique([orgId,id])
 }
 model Sku {
+  preferences SupplierPreference[]
+  constraints SupplierConstraint[]
+  replenishmentPolicies ReplenishmentPolicy[]
   minima StockMinimum[]
   classification String?
   salesLines SalesLine[]
@@ -290,6 +296,8 @@ model Audit {
 }
 
 model Supplier {
+  preferences SupplierPreference[]
+  constraints SupplierConstraint[]
   id String @id @default(cuid())
   orgId String
   organization Organization @relation(fields:[orgId], references:[id])
@@ -622,6 +630,52 @@ model ValuationAdjustment {
   postedAt DateTime
   difference Decimal? @db.Decimal(38,4)
   @@index([orgId,postedAt],map:"ValuationAdjustment_org_posted")
+}
+
+model ReplenishmentPolicy {
+  orgId String
+  warehouseId String
+  skuId String
+  kind String
+  reorderLevel Int?
+  target Int?
+  quantity Int?
+  revision Int @default(1)
+  sku Sku @relation(fields:[orgId,skuId],references:[orgId,id],onDelete:Restrict)
+  warehouse Warehouse @relation(fields:[orgId,warehouseId],references:[orgId,id],onDelete:Restrict)
+  @@id([orgId,warehouseId,skuId])
+}
+
+model SupplierPreference {
+  orgId String
+  warehouseId String
+  skuId String
+  supplierId String
+  sku Sku @relation(fields:[orgId,skuId],references:[orgId,id],onDelete:Restrict)
+  warehouse Warehouse @relation(fields:[orgId,warehouseId],references:[orgId,id],onDelete:Restrict)
+  supplier Supplier @relation(fields:[orgId,supplierId],references:[orgId,id],onDelete:Restrict)
+  @@id([orgId,warehouseId,skuId])
+}
+
+model SupplierConstraint {
+  orgId String
+  skuId String
+  supplierId String
+  minimum Int
+  multiple Int
+  sku Sku @relation(fields:[orgId,skuId],references:[orgId,id],onDelete:Restrict)
+  supplier Supplier @relation(fields:[orgId,supplierId],references:[orgId,id],onDelete:Restrict)
+  @@id([orgId,skuId,supplierId])
+}
+
+model PlanningSubmission {
+  orgId String
+  requestId String
+  actorId String
+  payloadHash String
+  drafts Json
+  organization Organization @relation(fields:[orgId],references:[id],onDelete:Restrict)
+  @@id([orgId,requestId])
 }
 
 model StockMinimum {
