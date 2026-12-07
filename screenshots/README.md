@@ -459,7 +459,7 @@ Five views from the synthetic Fieldstone organisation show the cutover, Finance 
 
 ## M11 Replenishment
 
-These local implementation screens use an isolated Northstar fixture with four SKUs, including a blue mug. Owner acceptance is pending. The separate two-warehouse review fixture has different balances. See [M11 decisions and checks](../docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record).
+These screens use an isolated Northstar fixture with four SKUs, including a blue mug. The separate two-warehouse review fixture has different balances. See [M11 decisions and checks](../docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record).
 
 [Search by code or product name](86-sku-picker.png). Typing only changes suggestions. Select a result to apply it. **Showing** identifies the current selection across Overview, Planning and Policies. Matching codes and names appear once. Choose **All SKUs** to clear the highlighted selection.
 

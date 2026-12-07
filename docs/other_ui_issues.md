@@ -13,6 +13,6 @@
 - **Expandable Planning rows.** The collapsed cards give little indication that selecting the heading reveals supply, demand and worksheet actions. Consider a visible disclosure indicator that changes when expanded. Preserve keyboard operation.
 - **Overview counts.** One SKU across two warehouses can show a count of two. Make the counting unit visible beside the totals so a buyer can distinguish warehouse counts from quantities to purchase.
 
-The updated UI omits the requirement for disabled policies, highlights the applied selection, collapses matching names, shows rotating disclosure arrows and labels overview counts by SKU and warehouse pair. Browser checks covered keyboard expansion, disabled and zero quantities, matching names, permissions and narrow layouts. See the [updated walkthrough](../screenshots/README.md#m11-replenishment). Owner review remains pending.
+The updated UI omits the requirement for disabled policies, highlights the applied selection, collapses matching names, shows rotating disclosure arrows and labels overview counts by SKU and warehouse pair. Browser checks covered keyboard expansion, disabled and zero quantities, matching names, permissions and narrow layouts. See the [updated walkthrough](../screenshots/README.md#m11-replenishment). See the [M11 verification record](m11-replenishment-and-procurement-planning.md#verification-and-release-record) for review status.
 
 The earlier milestone wording and missing outstanding delivery display have already been addressed.

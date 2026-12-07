@@ -1,6 +1,6 @@
 # M11 changes · 7 December 2026
 
-[Implementation 1a6a881](https://github.com/Spydero/PQERP/commit/1a6a881fad9a69d4914165fac5dcdc3cf9ae3b26) is on `codex/m11`. Owner acceptance and merge remain pending. See the separate [fix log](m11-fixes.md) and [approved decisions](m11-replenishment-and-procurement-planning.md#approved-buying-rules).
+[Implementation 1a6a881](https://github.com/Spydero/PQERP/commit/1a6a881fad9a69d4914165fac5dcdc3cf9ae3b26) is on `codex/m11`. The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) for merge. See the [verification record](m11-replenishment-and-procurement-planning.md#verification-and-release-record) for manual gaps. See the separate [fix log](m11-fixes.md) and [approved decisions](m11-replenishment-and-procurement-planning.md#approved-buying-rules).
 
 ## What buyers can do
 
@@ -22,7 +22,7 @@
 ## Implementation and safeguards
 
 - Organisation-scoped planning requires inventory, sales and purchasing view rights together. Policy and supplier edits also require stock control. Conversion also requires purchase draft rights. See [permissions](permissions.md).
-- Two additive migrations support planning configuration and procurement evidence. The authenticated replenishment report routes provide current rows, history, policy and supplier updates and draft conversion. See the [database map](database-workflows.md#m11-local-implementation) and [deployment grants](../README.md#m11-replenishment-on-the-implementation-branch).
+- Two additive migrations support planning configuration and procurement evidence. The authenticated replenishment report routes provide current rows, history, policy and supplier updates and draft conversion. See the [database map](database-workflows.md#m11-replenishment) and [deployment grants](../README.md#m11-replenishment).
 - Recheck evidence at submission and coordinate with manual Purchasing writes. Buyers reduce groups over 50 lines. All groups succeed together or roll back. Unchanged retries reuse the request ID. After an uncertain response check History before starting again. Reloading loses unsaved worksheet edits.
 - Draft creation leaves inventory, accounting, confirmation and approval rules intact. Transfers remain manual. No lead times, forecasts, automatic ordering or Finance drafts were introduced.
 

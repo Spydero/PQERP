@@ -1,6 +1,6 @@
 # M11 fixes · 7 December 2026
 
-Implemented in [1a6a881](https://github.com/Spydero/PQERP/commit/1a6a881fad9a69d4914165fac5dcdc3cf9ae3b26) on `codex/m11`. Owner acceptance and merge remain pending. See [feature changes](m11-changes.md) for the buying rules and [original UI observations](other_ui_issues.md).
+Implemented in [1a6a881](https://github.com/Spydero/PQERP/commit/1a6a881fad9a69d4914165fac5dcdc3cf9ae3b26) on `codex/m11`. The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) for merge. See the [verification record](m11-replenishment-and-procurement-planning.md#verification-and-release-record) for manual gaps. See [feature changes](m11-changes.md) for the buying rules and [original UI observations](other_ui_issues.md).
 
 ## Problems encountered and resolutions
 

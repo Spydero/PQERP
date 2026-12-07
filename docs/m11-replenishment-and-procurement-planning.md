@@ -2,7 +2,7 @@
 
 [Current owner decisions and rationale](#approved-buying-rules) · [Owner walkthrough](#owner-walkthrough) · [Verification](#verification-and-release-record)
 
-**Current status · 7 December 2026.** Implementation `1a6a881` was pushed and verified on `codex/m11`. Automated checks passed. Owner acceptance and merge remain pending. See [changes](m11-changes.md) and [fixes](m11-fixes.md). Earlier entries below retain the decisions at their respective stages.
+**Current status · 7 December 2026.** Implementation `1a6a881` was pushed and verified on `codex/m11`. The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) for merge at tested revision `c3f9aaf`. See the verification record for outstanding checks. See [changes](m11-changes.md) and [fixes](m11-fixes.md). Earlier entries below retain the decisions at their respective stages.
 
 ## Decision record
 
@@ -132,7 +132,7 @@ For the default policy, use the following evidence. Derive remaining confirmed d
 
 ## Permissions, data and technical design
 
-See [permissions](permissions.md), [database workflows](database-workflows.md#m11-local-implementation) and [deployment grants](../README.md#m11-replenishment-on-the-implementation-branch). The Express routes use the existing authenticated organisation context. Under `/api/inventory/reports/replenishment`, GET returns active pairs, supplier choices and snapshot time. GET `/history` returns recorded events. PUT `/policy` changes a revisioned policy. PUT `/supplier` changes preferences or constraints. POST `/drafts` validates evidence versions and creates native drafts with retry protection. No public connector changes.
+See [permissions](permissions.md), [database workflows](database-workflows.md#m11-replenishment) and [deployment grants](../README.md#m11-replenishment). The Express routes use the existing authenticated organisation context. Under `/api/inventory/reports/replenishment`, GET returns active pairs, supplier choices and snapshot time. GET `/history` returns recorded events. PUT `/policy` changes a revisioned policy. PUT `/supplier` changes preferences or constraints. POST `/drafts` validates evidence versions and creates native drafts with retry protection. No public connector changes.
 
 History retains submitted source and buyer evidence. Unsaved previews and display filters are transient. Refresh after external changes. Remove stale selections and review again. An unchanged retry in the same worksheet reuses its request ID. Reloading the page loses unsaved inputs. Check History after uncertain submission before starting again.
 
@@ -152,6 +152,14 @@ No supplier lead times, expected delivery schedules, future stock projections, o
 | 5 · Acceptance | Run focused regression, owner walkthrough, documentation and deployment review. Record exact revisions and remaining gaps. |
 
 ## Verification and release record
+
+**7 December 2026 · Owner merge approval.** The owner authorised merging tested revision `c3f9aaf` through [PR #7](https://github.com/Spydero/PQERP/pull/7). The subsequent documentation update records this decision. This status supersedes earlier pending merge notes below.
+
+- Local verification covered 79 Python API cases, 30 Chromium cases, 13 calculation cases, both TypeScript projects and the production web build. The merge review also applied migrations to a fresh isolated PostgreSQL database and passed all 22 integration cases. Application code was unchanged after the browser and build checks.
+- Owner evidence covers the two-warehouse Table workflow, partial receipts and outstanding delivery visibility. Separate manual confirmation of the MUG override, overlap, history and mobile walkthrough remains unrecorded. Automated coverage is recorded separately.
+- Production remains on hold under M8. Verify deployment grants, populated upgrades and restore, scale and mixed-version rollout before live use.
+
+### Earlier verification notes
 
 The implementation tested in stages below was committed as `1a6a881` and verified on GitHub. The final browser rerun supersedes earlier regression gaps. Owner acceptance remains pending.
 
@@ -189,7 +197,7 @@ Use the isolated synthetic two-warehouse fixture supplied in chat. Keep PostgreS
 4. Open the resulting Purchasing draft. Leave it unconfirmed. Refresh Planning. Main still has ten available, no confirmed incoming and 51 in drafts, eleven above the original requirement. Inspect History for the original evidence and draft link.
 5. Check Policies and the supplier chart at mobile width. Record any discrepancies and the exact revision accepted.
 
-**Owner acceptance pending.** Remaining release work includes owner review, recording the accepted revision, authorised PR and merge, and merged revision verification. Recheck deployment grants, populated upgrade and restore, large catalogue performance and mixed-version rollout before live use. The workspace reads all active pairs and history currently returns all planning events. No production load, live provider or full external integration exercise was performed. The historical standards guide remains scoped through M6. M8 production approval remains separate.
+**At walkthrough preparation, owner review and merge were pending.** See the current decision above. Recheck deployment grants, populated upgrade and restore, large catalogue performance and mixed-version rollout before live use. The workspace reads all active pairs and history currently returns all planning events. No production load, live provider or full external integration exercise was performed. The historical standards guide remains scoped through M6. M8 production approval remains separate.
 
 ### 7 December 2026 review update
 

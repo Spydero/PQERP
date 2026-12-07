@@ -1,6 +1,6 @@
 # Database workflows
 
-## M11 local implementation
+## M11 replenishment
 
 | Workflow | Stored evidence and transaction rules |
 |---|---|
@@ -9,7 +9,7 @@
 | Purchase review | The request transaction serialises draft creation, confirmation, cancellation and supplier setting changes by organisation using an advisory lock. Conversion also locks selected stock pairs in stable order, recomputes evidence, checks each version, overlap acknowledgement and constraint exception reason, then calls native Purchasing creation per group. All drafts, lines, audit events and retry evidence commit together. A failed group rolls back the batch. Manual Purchasing remains independently available. |
 | History and replay | Audit stores policy, preference, constraint and purchase events with actor and time. The purchase event targets the request ID and records reviewed rows, source order and line IDs, quantities, rules, buyer inputs and generated IDs. PlanningSubmission is keyed by orgId and requestId. The same authorised actor and payload hash recover stored draft links. A different actor or payload conflicts. After an uncertain response, check History before changing the selection or starting a new request. |
 
-Use the [runtime grants](../README.md#m11-replenishment-on-the-implementation-branch). Preserve tables and historical evidence on rollback. The M8 restore count below describes its earlier backup. [M11 verification](m11-replenishment-and-procurement-planning.md#verification-and-release-record)
+Use the [runtime grants](../README.md#m11-replenishment). Preserve tables and historical evidence on rollback. The M8 restore count below describes its earlier backup. [M11 verification](m11-replenishment-and-procurement-planning.md#verification-and-release-record)
 
 Use this map to trace a screen or report to its stored evidence. Scope joins by organisation. In particular, interpret a Finance portion's source according to its document kind. The [Prisma schema](../apps/api/prisma/schema.prisma) defines the models and relations. The [SQL migrations](../apps/api/prisma/migrations) also define defaults, triggers, views and protections that Prisma types alone cannot show.
 

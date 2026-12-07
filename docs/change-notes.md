@@ -292,3 +292,7 @@ Verified GitHub branch `codex/m11` at `1a6a881`. See the separate [feature chang
 ### 7 December 2026 — Python API regression coverage
 
 Added nine [M11 pytest cases](m11-replenishment-and-procurement-planning.md#python-api-regression-coverage) and documented the focused command. Corrected an existing fulfilment test that depended on row order. Both lines are now checked by position. All nine focused cases and the final full suite of 79 passed on isolated synthetic data. No application changes. Owner acceptance and release checks remain pending.
+
+## 7 December 2026 · M11 authorised for merge
+
+The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) following review of `c3f9aaf`. Fresh migrations and all 22 PostgreSQL integration cases passed. Updated the [verification record](m11-replenishment-and-procurement-planning.md#verification-and-release-record), roadmap and current guides. Outstanding manual evidence and the separate production hold remain documented.

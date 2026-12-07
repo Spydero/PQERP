@@ -1,6 +1,6 @@
 # M3 plan — purchasing and sales
 
-**M11 local implementation.** Buyers can also prepare native drafts through Replenishment. Each group has one supplier, destination and manual reference, with at most 50 lines. Manual creation, confirmation and cancellation coordinate with planning submissions. Confirmation, receipt, count review and approval rules are unchanged. [M11 verification](m11-replenishment-and-procurement-planning.md#verification-and-release-record)
+**M11 replenishment.** Buyers can also prepare native drafts through Replenishment. Each group has one supplier, destination and manual reference, with at most 50 lines. Manual creation, confirmation and cancellation coordinate with planning submissions. Confirmation, receipt, count review and approval rules are unchanged. [M11 verification](m11-replenishment-and-procurement-planning.md#verification-and-release-record)
 
 Named roles can authorise and cancel unused returns from source documents under the existing return approval grant. Disposal and count override restrictions remain unchanged. [M9 verification](m9-review.md#local-verification)
 
