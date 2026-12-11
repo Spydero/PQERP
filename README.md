@@ -77,6 +77,8 @@ Open **Valuation & margin** to compare FIFO and moving average through a busines
 
 ## Verification
 
+GitHub Actions runs the production build and the TypeScript, PostgreSQL, HTTP and Chromium suites on pull requests targeting main and pushes to main. The API uses a restricted login on a disposable PostgreSQL service. [CI workflow](.github/workflows/ci.yml)
+
 On startup the API checks every mapped table and column using its configured runtime login. If a workspace returns HTTP 503 with database guidance, identify the database used by **that API process**, run pending migrations with its migration owner and apply the runtime grants below. The API retries every five seconds and starts its commerce worker after the check succeeds. The PostgreSQL suite exercises startup against an incomplete schema and recovery after repair.
 
 Run `npm run check` and `npm run build` from the repository root. For browser and database tests, use a separate PostgreSQL database. The tests create isolated organizations and inventory documents.
@@ -116,25 +118,7 @@ As Owner or Admin, open **Warehouses** and add Showroom. With seven mugs in Main
 
 Local development may use a database owner. In a deployment with audit protection, apply migrations as a separate owner and run the API with a dedicated non-owner PostgreSQL login. That login must have no elevated role memberships or ownership of the schema or audit table. The following example assumes a dedicated PQERP database with the default schema and a precreated login named `pqerp_app`. Run these grants after migrations as the database owner.
 
-```sql
-BEGIN;
-GRANT USAGE ON SCHEMA public TO pqerp_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
-  public."User", public."Session", public."Account", public."Verification",
-  public."Organization", public."Member", public."Warehouse", public."Product",
-  public."Sku", public."Receipt", public."Issue", public."Movement" TO pqerp_app;
-GRANT SELECT, INSERT ON TABLE public."GoodsReturn" TO pqerp_app;
-GRANT UPDATE (status) ON TABLE public."GoodsReturn" TO pqerp_app;
-GRANT SELECT, INSERT ON TABLE public."Customer", public."Shipment", public."ShipmentLine" TO pqerp_app;
-GRANT SELECT, INSERT, UPDATE ON TABLE public."SalesOrder", public."SalesLine" TO pqerp_app;
-GRANT SELECT, INSERT, UPDATE ON TABLE public."Transfer", public."PurchaseOrder", public."PurchaseLine" TO pqerp_app;
-GRANT SELECT, INSERT ON TABLE public."ArrivalReview" TO pqerp_app;
-GRANT UPDATE (decision, reason, "deliveryId") ON TABLE public."ArrivalReview" TO pqerp_app;
-GRANT SELECT, INSERT ON TABLE public."Supplier", public."Delivery", public."PurchaseReceipt" TO pqerp_app;
-REVOKE ALL PRIVILEGES ON TABLE public."Audit" FROM PUBLIC, pqerp_app;
-GRANT SELECT, INSERT ON TABLE public."Audit", public."StockEntry" TO pqerp_app;
-COMMIT;
-```
+[SQL grants for this step](ops/runtime-grants.sql#L1)
 
 Point the API’s `DATABASE_URL` at the restricted login. For local setup, place the migration owner’s `DATABASE_URL` in the ignored `.local/migrate.env` file with owner-only file permissions. `npm run migrate` reads that file when present. In deployed environments, provide the owner credentials to the migration process only. Repeat the audit-permission check after changing role grants or ownership. The commerce worker-interruption test creates, migrates and removes its own temporary database and needs CREATEDB on the isolated verification login. The PostgreSQL integration test creates a temporary role to verify the audit grants and requires role-creation privileges on the isolated verification database.
 
@@ -142,14 +126,7 @@ Point the API’s `DATABASE_URL` at the restricted login. For local setup, place
 
 Apply these additional grants after the Finance migrations when using the restricted API login.
 
-```sql
-GRANT SELECT, INSERT, UPDATE ON "FinanceProfile", "FinanceDocument" TO pqerp_app;
-GRANT SELECT, INSERT, UPDATE ON "AccessRole", "CashMatch" TO pqerp_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON "FinanceReview" TO pqerp_app;
-GRANT SELECT ON "ValuationAdjustment" TO pqerp_app;
-GRANT SELECT, INSERT ON "ValuationClose" TO pqerp_app;
-GRANT SELECT, INSERT ON "FinancePortion", "CashEntry", "TaxCode" TO pqerp_app;
-```
+[SQL grants for this step](ops/runtime-grants.sql#L18)
 
 Invoicing setup creates local verification invoices. For an authorised Clear sandbox test only, configure the server variables `PQERP_IRP_SANDBOX_ORG`, `PQERP_IRP_SANDBOX_GSTIN` and `PQERP_IRP_SANDBOX_TOKEN` for the onboarded test seller. Submission sends the issued B2B payload to the sandbox. After an uncertain response, retrieve the existing IRN from the provider and use Reconcile sandbox registration. Live onboarding and pilot decisions are tracked in the [Finance decision log](docs/m4-finance.md).
 
@@ -159,19 +136,13 @@ The separate Live GST profile requires the deployment's `PQERP_LIVE_INVOICE_ORG`
 
 After applying the M6 migration, grant the application login access to the warehouse reporting settings.
 
-```sql
-GRANT SELECT, INSERT, UPDATE, DELETE ON "StockMinimum" TO pqerp_app;
-```
+[SQL grants for this step](ops/runtime-grants.sql#L26)
 
 ### M11 Replenishment
 
 Apply both 7 December migrations and grant the restricted API login access before startup. No existing SKU is automatically enabled. The startup schema probe includes all four new tables.
 
-```sql
-GRANT SELECT, INSERT, UPDATE ON "ReplenishmentPolicy", "SupplierConstraint" TO pqerp_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON "SupplierPreference" TO pqerp_app;
-GRANT SELECT, INSERT ON "PlanningSubmission" TO pqerp_app;
-```
+[SQL grants for this step](ops/runtime-grants.sql#L29)
 
 Open Replenishment → Policies to enable a SKU at a warehouse. The worksheet creates ordinary Purchasing drafts. Existing confirmation and Finance controls continue unchanged. See the [purchase walkthrough](screenshots/current/replenishment/README.md) and [draft review](screenshots/current/replenishment-review/README.md), [access rules](docs/permissions.md) and [focused verification](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record).
 
@@ -179,11 +150,7 @@ Open Replenishment → Policies to enable a SKU at a warehouse. The worksheet cr
 
 Apply after migration `202611300001_commerce_comparison` as the migration owner.
 
-```sql
-GRANT SELECT, INSERT, UPDATE ON "CommerceConnection", "CommerceMapping", "CommerceOrder" TO pqerp_app;
-GRANT SELECT, INSERT, UPDATE ON "CommerceScan" TO pqerp_app;
-GRANT SELECT, INSERT ON "CommerceObservation", "CommerceEvent" TO pqerp_app;
-```
+[SQL grants for this step](ops/runtime-grants.sql#L34)
 
 ## Project records
 

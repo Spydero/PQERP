@@ -1,6 +1,10 @@
 # ADR-21 · Setup and continuous integration
 
-## Current disposition · 7 December 2026
+## CI verification · 11 December 2026
+
+GitHub Actions verified revision `1b519ec` on an Ubuntu 24.04 runner with Node 24, Python 3.13 and a fresh PostgreSQL 18 database. Dependency installation, the production build, both TypeScript checks, migrations and the restricted runtime grants passed. The runner passed 35 Node unit and database tests, 81 HTTP tests and 30 Chromium workflows. Staging deployment awaits host selection. [Hosted run](https://github.com/Spydero/PQERP/actions/runs/48727891260) · [M8 production release gates](../../m8-acceptance.md)
+
+## Disposition · 7 December 2026
 
 **Release preparation**
 
