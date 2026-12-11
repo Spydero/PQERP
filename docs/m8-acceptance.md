@@ -84,3 +84,9 @@ The lead restored into an empty database in the isolated cluster and restarted t
 | Deployment lead and owner | Verify migration-owner/runtime separation in the deployment, secret recovery on a fresh host, backup retention and recovery cadence, monitoring and shift handover. Repeat target measurements at representative data size and infrastructure. Obtain explicit permission for live data and production work, then record the owner’s separate go-live or hold decision. |
 
 An unexplained stock, invoice or cash difference, an unaccounted source order, or an unmet recovery target keeps the affected workflow on hold.
+
+## Vercel staging preview · 11 December 2026
+
+Source revision `905da64` packages the merged CI revision `95b870c` for review in the separate pqerp-staging project. Its free Neon database received all 27 migrations and the documented runtime grants. Preview uses the restricted application login. The container waits for API database readiness before opening its public port.
+
+Verified the root page, anonymous session, synthetic email signup, authenticated session, organization creation and organization readback against the hosted preview. CI also passed on the merged main revision. Idle-container worker continuity, live integrations, merchant data and production cutover remain outside this staging check. The existing production release hold still applies. [Review deployment](https://vercel.com/jojo-5be4/pqerp-staging/E9ug2Z6TLPzmM1E9kR3rmkdnQupB) · [Main CI run](https://github.com/Spydero/PQERP/actions/runs/48729281707)

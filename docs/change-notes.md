@@ -308,3 +308,7 @@ Added [149 current application captures](../screenshots/current/README.md) in 14
 ## 11 December 2026 · GitHub Actions CI
 
 Pull requests targeting main and pushes to main run the build and regression suites with isolated PostgreSQL. CI applies the documented grants from a shared SQL file and runs the API as the restricted login. The first hosted run passed. Staging host selection and deployment remain open. [ADR-21 verification and test counts](review/findings/adr-21-setup-and-continuous-integration.md) · [M8 release gates](m8-acceptance.md)
+
+## 11 December 2026 · Vercel staging review
+
+The container serves the web app and API against isolated PostgreSQL and waits for database readiness on cold starts. Hosted signup, session and organization creation and readback passed. The staging workflow uses manual preview deployment. [Tested revision and remaining release work](m8-acceptance.md#vercel-staging-preview--11-december-2026)

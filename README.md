@@ -49,6 +49,12 @@ In the prepared local workspace the development database is already configured. 
 pg_ctl -D .local/postgres -l .local/postgres.log -o '-p 55439 -h 127.0.0.1 -k /tmp' start
 ```
 
+## Vercel staging preview
+
+The staging project uses the Container framework preset. The [container build](Dockerfile.vercel) packages Next.js and the API together so the existing loopback API proxy works. Set Preview's `DATABASE_URL` to the restricted staging login and `BETTER_AUTH_SECRET` to a staging-only secret. Apply Prisma migrations and [runtime grants](ops/runtime-grants.sql) with separate owner credentials before deploying. Run `vercel deploy --environment preview` from the linked repository root and review the unique deployment URL. The startup script uses that hostname for authentication.
+
+Vercel can suspend preview containers between visits. Commerce intake and reconciliation workers can pause during idle periods. Continuous worker coverage and the [M8 production release gates](docs/m8-acceptance.md) require separate verification. [Vercel container scale-in](https://vercel.com/docs/functions/runtimes/container#scale-in-behavior)
+
 ## Inventory walkthrough
 
 Create an account and organization. Choose a currency, business time zone, and warehouse. Create a product and SKU, choose **Receive stock**, save a draft, and review its quantity, cost, date and reference. **Post receipt** records stock and audit history. Open **View stock movements** and select the source receipt to trace the balance. A date filter shows the closing balance based on received dates.
