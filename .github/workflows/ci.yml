@@ -1,0 +1,73 @@
+name: PQERP CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: pqerp_ci
+          POSTGRES_PASSWORD: ci-owner
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGDATABASE: pqerp_ci
+      PGPASSWORD: ci-owner
+      DATABASE_URL: postgresql://postgres:ci-owner@127.0.0.1:5432/pqerp_ci
+      BETTER_AUTH_URL: http://localhost:3000
+      PQERP_TEST_URL: http://localhost:3000
+      PQERP_TEST_LOCKS: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install dependencies and generate Prisma client
+        run: |
+          npm ci
+          npm run generate
+          python -m pip install -r tests/requirements.txt
+          npx playwright install --with-deps chromium
+          echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - name: Build and type-check
+        run: |
+          npm run build
+          npm run check
+      - name: Migrate the test database and apply runtime grants
+        run: |
+          npx prisma migrate deploy --schema apps/api/prisma/schema.prisma
+          psql -v ON_ERROR_STOP=1 -c "CREATE ROLE pqerp_app LOGIN PASSWORD 'ci-runtime'"
+          psql -v ON_ERROR_STOP=1 --single-transaction -f ops/runtime-grants.sql
+      - name: Unit and database tests
+        run: node --import tsx --test --test-concurrency=1 tests/*.test.ts tests/*.integration.ts
+      - name: HTTP and browser tests against the production build
+        run: |
+          env -u PGPASSWORD DATABASE_URL=postgresql://pqerp_app:ci-runtime@127.0.0.1:5432/pqerp_ci node --import tsx apps/api/src/server.ts &
+          api_pid=$!
+          (cd apps/web && exec ../../node_modules/.bin/next start -H 127.0.0.1 -p 3000) &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+          curl --fail --retry 30 --retry-all-errors --retry-delay 1 "$PQERP_TEST_URL/api/auth/get-session"
+          python -m pytest -q tests
+          npx playwright test '\.spec\.ts$'
