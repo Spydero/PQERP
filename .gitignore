@@ -17,3 +17,4 @@ __pycache__/
 
 # Standalone merchant test installation stays on this machine.
 /commerce-store/
+.vercel
