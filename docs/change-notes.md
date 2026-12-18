@@ -308,3 +308,7 @@ Added [149 current application captures](../screenshots/current/README.md) in 14
 ## 11 December 2026 · GitHub Actions CI
 
 Pull requests targeting main and pushes to main run the build and regression suites with isolated PostgreSQL. CI applies the documented grants from a shared SQL file and runs the API as the restricted login. The first hosted run passed. Staging host selection and deployment remain open. [ADR-21 verification and test counts](review/findings/adr-21-setup-and-continuous-integration.md) · [M8 release gates](m8-acceptance.md)
+
+## 18 December 2026 · Replenishment after a count and supplier edits
+
+Planning keeps negative availability visible when a count falls below reservations. Supplier preferences and constraints return 404 for missing or out-of-scope SKUs and suppliers before any change. No schema, stock posting or permission changes. Local build, type checks, 36 Node cases, 84 API cases and 30 Chromium cases passed. Production and manual checks remain open. [M11 evidence and release limits](m11-replenishment-and-procurement-planning.md#verification-and-release-record)

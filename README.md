@@ -1,6 +1,6 @@
 # PQERP
 
-**7 December 2026 · [M11 replenishment and procurement planning](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record)** adds warehouse policies, supply and demand review, grouped purchase drafts and outstanding delivery tracking. The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) for merge. Automated checks passed. The verification record distinguishes outstanding manual checks. The M8 production hold continues.
+**18 December 2026 · [M11 replenishment and procurement planning](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record)** adds warehouse policies, supply and demand review, grouped purchase drafts and outstanding delivery tracking. The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) for merge. Planning now shows shortages after counts below reservations. Supplier settings reject missing or out-of-scope references. See the [local checks and remaining manual work](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record). The M8 production hold continues.
 
 PQERP tracks an order from purchase and warehouse reservation through shipment, returns and billing. A warehouse can ship part of an order and keep the remaining units reserved. Finance can trace inventory costs back to the transactions behind each figure.
 

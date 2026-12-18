@@ -1,6 +1,6 @@
 # M11 · Missing suppliers cause server errors in two settings forms
 
-**Open · Medium priority suggested** · 16 December 2026 · [Review and test environment](../2026-12-16-replenishment.md)
+**Fixed locally 18 December 2026 · Medium priority suggested** · 16 December 2026 · [Review and test environment](../2026-12-16-replenishment.md)
 
 ## Reproduction on `95b870c`
 
@@ -22,6 +22,8 @@ Both requests returned HTTP 500 with “Request failed.” PostgreSQL rejected t
 
 ## Checks for the fix
 
-- [ ] Return a clear client error such as HTTP 404 for a missing supplier in either form. Give the same response for a supplier outside the organisation.
-- [ ] Check missing and out-of-scope SKU references too. Verify rejected requests leave settings and audit history unchanged.
-- [ ] Verify valid edits, clearing a preference, stale edit conflicts and permission checks still work.
+- [x] Return a clear client error such as HTTP 404 for a missing supplier in either form. Give the same response for a supplier outside the organisation.
+- [x] Check missing and out-of-scope SKU references too. Verify rejected requests leave settings and audit history unchanged.
+- [x] Verify valid edits, clearing a preference, stale edit conflicts and permission checks still work.
+
+Reproduced on `5c2c549` and verified on `a199b17`. [Verification and release limits](../../m11-replenishment-and-procurement-planning.md#verification-and-release-record)
