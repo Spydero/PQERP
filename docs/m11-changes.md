@@ -14,7 +14,7 @@
 
 ## Quantity and review rules
 
-- Available stock excludes held and reserved units. Immediate shortage measures uncovered demand today. Planning adds outstanding confirmed supply after subtracting unreserved demand. Reservations are counted once. The existing inventory warning minimum remains independent.
+- Available stock excludes held and reserved units. A count below reservations leaves negative availability visible. See the [18 December checks](m11-replenishment-and-procurement-planning.md#verification-and-release-record). Immediate shortage measures uncovered demand today. Planning adds outstanding confirmed supply after subtracting unreserved demand. Reservations are counted once. The existing inventory warning minimum remains independent.
 - The reorder trigger is strictly below the configured level. Target buying fills the gap. Fixed buying suggests one batch and shows any uncovered shortage.
 - Open drafts remain separate from confirmed incoming. Review overlap explicitly. For target buying, prefill the remaining gap even if drafts would clear the trigger. Show excess coverage. Raise a positive gap to the supplier minimum, then round up to the order multiple. Record a reason for deviations.
 - **Awaiting delivery** was added during review. Count a location while confirmed units remain due, including partial deliveries. Received or cancelled units leave incoming. In the owner example East had 66 available and 37 due, Main had 51 available and 49 due. Both required zero additional purchases.

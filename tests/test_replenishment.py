@@ -144,6 +144,8 @@ def test_reader_cannot_write_and_loses_access_on_revocation(planning, purchase):
         assert client.get(url + "/history", timeout=10).status_code == 200
         policy = dict(pair, revision=1, policy=dict(kind="disabled"))
         assert client.put(url + "/policy", json=policy, timeout=10).status_code == 403
+        preference = dict(pair, supplierId=supplier, previous=None)
+        assert client.put(url + "/supplier", json=preference, timeout=10).status_code == 403
         line = dict(selection(position(call, pair), supplier, 20), reviewed=True)
         payload = dict(requestId=str(uuid4()), lines=[line])
         assert client.post(url + "/drafts", json=payload, timeout=10).status_code == 403
@@ -187,6 +189,22 @@ def test_another_organisation_cannot_reuse_planning_evidence(planning):
         line = dict(selection(row, supplier, 20), reviewed=True)
         payload = dict(requestId=str(uuid4()), lines=[line])
         assert other.post(url + "/drafts", json=payload, timeout=10).status_code == 409
+
+        def create(path, **data):
+            response = other.post(base + path, json=data, timeout=10)
+            response.raise_for_status()
+            return response.json()["id"]
+
+        foreign_sku = create("/catalog/skus", name="Other mug", code="MUG")
+        foreign_supplier = create("/purchasing/suppliers", name="Other supplier")
+        for sku_id, supplier_id in [(foreign_sku, supplier), (pair["skuId"], foreign_supplier)]:
+            key = dict(skuId=sku_id, supplierId=supplier_id)
+            preference = dict(key, warehouseId=pair["warehouseId"], previous=None)
+            rules = dict(key, minimum=0, multiple=1, previous=dict(minimum=0, multiple=1))
+            for body in (preference, rules):
+                error = call("PUT", PLAN + "/supplier", json=body, expected=404)
+                expected = "SKU not found." if sku_id == foreign_sku else "Supplier not found."
+                assert error["message"] == expected
         assert other.get(url + "/history", timeout=10).json() == []
     assert position(call, pair)["version"] == row["version"]
 
@@ -202,3 +220,51 @@ def test_confirmed_supply_at_trigger_stops_buying_without_creating_stock(plannin
     assert row["available"] == 0
     assert row["incoming"] == row["balance"] == 10
     assert row["coverage"]["required"] == 0
+
+
+def test_count_below_reservations_keeps_planning_available(sales, workspace):
+    call, pair, create, balance = sales
+    call("POST", create(7) + "/confirm", json={"revision": 1})
+    call("PUT", PLAN + "/policy", json=dict(pair, revision=0, policy=dict(kind="demand")))
+    other = position(call, workspace[2])
+    assert position(call, pair)["available"] == 0
+    selection = dict(pair, effective="2020-04-03")
+    version = call("GET", "/inventory/entries/preview", params=selection)["version"]
+    call("POST", "/inventory/entries", json=dict(
+        selection, kind="COUNT", version=version, quantity=6,
+        requestId=str(uuid4()), reason="Shelf count"))
+    assert balance() == [6, 7, -1]
+    try:
+        row = position(call, pair)
+        assert (row["available"], row["balance"], row["unreservedDemand"]) == (-1, -1, 0)
+        assert row["immediateShortage"] == row["coverage"]["required"] == 1
+        assert position(call, workspace[2]) == other
+        assert balance() == [6, 7, -1]
+    finally:
+        call("POST", "/inventory/entries", json=dict(
+            pair, effective="2020-04-04", kind="ADJUSTMENT", quantity=1,
+            requestId=str(uuid4()), reason="Recovered unit"))
+    assert position(call, pair)["available"] == 0
+
+
+@pytest.mark.parametrize("preference", [True, False], ids=["preference", "rules"])
+def test_supplier_settings_validate_references(planning, preference):
+    call, pair, supplier = planning
+    endpoint = PLAN + "/supplier"
+    body = (dict(pair, supplierId=supplier, previous=None) if preference else
+            dict(skuId=pair["skuId"], supplierId=supplier, minimum=3, multiple=2,
+                 previous=dict(minimum=0, multiple=1)))
+    before = position(call, pair)
+    history = call("GET", PLAN + "/history")
+    for field, message in [("supplierId", "Supplier not found."), ("skuId", "SKU not found.")]:
+        error = call("PUT", endpoint, json={**body, field: "missing"}, expected=404)
+        assert error["message"] == message
+    assert position(call, pair) == before
+    assert call("GET", PLAN + "/history") == history
+    assert call("PUT", endpoint, json=body)["changed"]
+    assert not call("PUT", endpoint, json=body)["changed"]
+    stale = dict(body, supplierId=None) if preference else dict(body, minimum=4)
+    call("PUT", endpoint, json=stale, expected=409)
+    if preference:
+        assert call("PUT", endpoint, json=dict(stale, previous=supplier))["changed"]
+        assert position(call, pair)["preferred"] is None

@@ -60,7 +60,8 @@ export function currentPosition(
       outstanding,
     });
   }
-  const available = units(units(onHand) - units(held) - reserved);
+  // A physical count can leave fewer usable units than existing reservations.
+  const available = units(units(onHand) - units(held)) - reserved;
   const balance = available - unreservedDemand + incoming;
   if (!Number.isSafeInteger(balance))
     throw new RangeError("Inconsistent replenishment quantities");

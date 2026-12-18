@@ -27,3 +27,7 @@ See the [current screenshots](../screenshots/README.md#m11-replenishment) and [a
 ## Follow-up test correction · 7 December 2026
 
 During Python regression verification, the existing [sales fulfilment test](../tests/test_reports.py) intermittently inspected the second order line because it selected the first returned row. The report exposes the order line position. The test now checks both positions and their individual outstanding, shipped and cancelled quantities irrespective of display order. The focused rerun passed. No report calculation or sorting changed.
+
+## 18 December 2026 · Replenishment review
+
+[Both reported failures](review/2026-12-16-replenishment.md) were reproduced on `5c2c549`. Revision `a199b17` keeps a count deficit visible across Planning and Procurement and checks supplier and SKU ownership before accepting edits or retries. [Tests and release limits](m11-replenishment-and-procurement-planning.md#verification-and-release-record)

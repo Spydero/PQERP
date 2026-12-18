@@ -2,7 +2,9 @@
 
 [Current owner decisions and rationale](#approved-buying-rules) · [Owner walkthrough](#owner-walkthrough) · [Verification](#verification-and-release-record)
 
-**Current status · 7 December 2026.** Implementation `1a6a881` was pushed and verified on `codex/m11`. The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) for merge at tested revision `c3f9aaf`. See the verification record for outstanding checks. See [changes](m11-changes.md) and [fixes](m11-fixes.md). Earlier entries below retain the decisions at their respective stages.
+**Current status · 18 December 2026.** Both [replenishment review findings](review/2026-12-16-replenishment.md) are fixed and verified locally on `a199b17`.
+
+**7 December 2026.** Implementation `1a6a881` was pushed and verified on `codex/m11`. The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) for merge at tested revision `c3f9aaf`. See the verification record for outstanding checks. See [changes](m11-changes.md) and [fixes](m11-fixes.md). Earlier entries below retain the decisions at their respective stages.
 
 ## Decision record
 
@@ -152,6 +154,13 @@ No supplier lead times, expected delivery schedules, future stock projections, o
 | 5 · Acceptance | Run focused regression, owner walkthrough, documentation and deployment review. Record exact revisions and remaining gaps. |
 
 ## Verification and release record
+
+**18 December 2026 · Local follow-up on `a199b17`.** On `5c2c549`, the count shortage and both invalid supplier edits independently returned HTTP 500. Tested the fixes on macOS with Node 24.22.2, PostgreSQL 18.6, fresh migrations, synthetic data, the restricted API login and a production web build.
+
+- Ran the count, supplier forms and organisation isolation tests separately. With six on hand and seven reserved, the report retained the unrelated SKU. A separate Chromium check showed −1 available, one required and one prefilled in Procurement. Confirmed incoming supply can cover the planning gap while the immediate shortage remains visible.
+- Both supplier forms returned 404 for missing or foreign suppliers and SKUs. Checked unchanged settings and history after rejection, authorised saves, retries, stale conflicts, preference clearing and access restrictions.
+- Production build and TypeScript checks passed. The full run passed 36 Node unit and database cases, 84 pytest API cases and 30 Chromium cases. Focused reruns are excluded from those counts.
+- No deployment or live data testing. The earlier manual walkthrough gaps and M8 production hold below still apply.
 
 **7 December 2026 · Owner merge approval.** The owner authorised merging tested revision `c3f9aaf` through [PR #7](https://github.com/Spydero/PQERP/pull/7). The subsequent documentation update records this decision. This status supersedes earlier pending merge notes below.
 

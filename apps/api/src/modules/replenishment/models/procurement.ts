@@ -30,6 +30,18 @@ export async function settings(ctx: Context, body: unknown) {
   await orders.lockDraftCreation(ctx);
   const data = z.union([preference, constraint]).parse(body);
   const { skuId, supplierId } = data;
+  const sku = await tx.sku.findUnique({
+    where: { orgId_id: { orgId, id: skuId } },
+    select: { id: true },
+  });
+  if (!sku) throw new Problem(404, "SKU not found.");
+  if (supplierId !== null) {
+    const supplier = await tx.supplier.findUnique({
+      where: { orgId_id: { orgId, id: supplierId } },
+      select: { id: true },
+    });
+    if (!supplier) throw new Problem(404, "Supplier not found.");
+  }
   if ("warehouseId" in data) {
     const { warehouseId } = data;
     await requireActive(ctx, [warehouseId]);

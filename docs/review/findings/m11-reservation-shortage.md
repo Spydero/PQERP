@@ -1,6 +1,6 @@
 # M11 · A count below reservations blocks the entire planning report
 
-**Open · High priority suggested** · 16 December 2026 · [Review and test environment](../2026-12-16-replenishment.md)
+**Fixed locally 18 December 2026 · High priority suggested** · 16 December 2026 · [Review and test environment](../2026-12-16-replenishment.md)
 
 ## Reproduction on `95b870c`
 
@@ -16,6 +16,8 @@
 
 ## Checks for the fix
 
-- [ ] Keep validation of source quantities. Allow a signed available balance and retain the existing reservations.
-- [ ] With no other demand or incoming supply, return HTTP 200, −1 available, a planning balance of −1 and an immediate shortage of one. Under a demand policy, suggest one unit.
-- [ ] Verify unrelated SKUs remain visible and zero and positive availability still work. Keep existing stock posting protections.
+- [x] Keep validation of source quantities. Allow a signed available balance and retain the existing reservations.
+- [x] With no other demand or incoming supply, return HTTP 200, −1 available, a planning balance of −1 and an immediate shortage of one. Under a demand policy, suggest one unit.
+- [x] Verify unrelated SKUs remain visible and zero and positive availability still work. Keep existing stock posting protections.
+
+Reproduced on `5c2c549` and verified on `a199b17`. [Verification and release limits](../../m11-replenishment-and-procurement-planning.md#verification-and-release-record)

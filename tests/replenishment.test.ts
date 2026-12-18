@@ -253,3 +253,17 @@ test("draft gap survives threshold crossing and positive gaps round after minimu
   assert.equal(worksheetQuantity(24, 12, 6), 24);
   assert.throws(() => worksheetQuantity(1, 0, 0));
 });
+
+test("a count shortage stays visible even when incoming supply covers it", () => {
+  const counted = { ...stock, onHand: 19 }; // 14 usable against 15 reserved
+  const row = currentPosition(counted, [sale], [{ ...purchase, received: 19 }]);
+  assert.equal(row.available, -1);
+  assert.equal(row.unreservedDemand, 8);
+  assert.equal(row.immediateShortage, 9);
+  assert.equal(row.incoming, 9);
+  assert.equal(row.balance, 0);
+  assert.equal(row.belowMinimum, true);
+  assert.equal(purchaseRequirement(row, { kind: "demand" }), 0);
+  assert.throws(() => currentPosition({ ...stock, onHand: 4 }, [], []), RangeError);
+  assert.throws(() => currentPosition(stock, [{ ...sale, reserved: 24 }], []), RangeError);
+});
