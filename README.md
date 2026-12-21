@@ -1,5 +1,7 @@
 # PQERP
 
+**21 December 2026 · [Frontend fixes verified locally](docs/review/findings/2026-12-21-frontend-issues.md#resolution-history)**. Low-stock results refresh after a minimum changes. Inventory, Reports, Billing, Cash & Bank, Sales and Purchasing offer recovery from incomplete responses. A failed refresh no longer confirms an empty order list, balance or reconciliation queue. Invoice series are checked before submission.
+
 **18 December 2026 · [M11 replenishment and procurement planning](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record)** adds warehouse policies, supply and demand review, grouped purchase drafts and outstanding delivery tracking. The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) for merge. Planning now shows shortages after counts below reservations. Supplier settings reject missing or out-of-scope references. See the [local checks and remaining manual work](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record). The M8 production hold continues.
 
 PQERP tracks an order from purchase and warehouse reservation through shipment, returns and billing. A warehouse can ship part of an order and keep the remaining units reserved. Finance can trace inventory costs back to the transactions behind each figure.
@@ -30,7 +32,7 @@ The valuation reports compare FIFO and moving-average costs. Follow a figure bac
 
 ## Run locally
 
-Use Node.js 24, npm and PostgreSQL. The prepared workspace uses a restricted login for the API and separate owner credentials for migrations. From the repository root:
+Use Node.js 24.24.0 LTS (pinned in [`.nvmrc`](.nvmrc)), npm and PostgreSQL. With nvm, run `nvm install` and `nvm use` from the repository root. Check `node -v` in both server terminals after switching. CI reads the same file. See the [upgrade log](docs/node24-upgrade-log.md) for verification and rollback. The prepared workspace uses a restricted login for the API and separate owner credentials for migrations. From the repository root:
 
 1. Copy `.env.example` to `.env`, enter the database connection URL, and set `BETTER_AUTH_SECRET` to a random value generated with `openssl rand -hex 32`. Keep the browser origin at `http://localhost:3000` for local development.
 2. Install dependencies and apply the migration.

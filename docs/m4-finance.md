@@ -1,5 +1,7 @@
 # M4 · Finance
 
+Billing and Cash & Bank offer retry for incomplete document lists. Only a successful refresh confirms an empty balance or a zero reconciliation count. Invoice series must contain 1–10 uppercase letters, digits or hyphens. The browser now checks this before submission. [21 December local verification](review/findings/2026-12-21-frontend-issues.md#resolution-history)
+
 Billing and Cash & Bank wait for document results before reporting empty balances or reconciliation counts. Failed requests offer retry. The ledger calculations are unchanged. [M9 verification](m9-review.md#local-verification)
 
 **Current status.** Billing, payment approvals and cash reconciliation are implemented. M5 consumes posted supplier evidence for cost and margin. M6 reads M4 payment and allocation records for cash, outstanding balances and the reconciliation queue. [Finance verification](plan.md#m4-finance-verification) · [M5 valuation](m5-inventory-valuation.md) · [M6 reports](m6-dashboards-and-analysis.md)

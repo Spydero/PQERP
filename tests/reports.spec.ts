@@ -149,6 +149,8 @@ test("Reports preserves the low-stock selection across sources, charts, keyboard
   await btn("Edit minimum").click();
   await page.getByLabel("Minimum for CUP at Main").fill("3");
   await btn("Save minimum").click();
+  // The editor closes after the write and report refresh complete.
+  await expect(btn("Save minimum")).toBeHidden();
   await page
     .getByRole("combobox", { name: "Report", exact: true })
     .selectOption("below-minimum");

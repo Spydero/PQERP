@@ -312,3 +312,21 @@ Pull requests targeting main and pushes to main run the build and regression sui
 ## 18 December 2026 · Replenishment after a count and supplier edits
 
 Planning keeps negative availability visible when a count falls below reservations. Supplier preferences and constraints return 404 for missing or out-of-scope SKUs and suppliers before any change. No schema, stock posting or permission changes. Local build, type checks, 36 Node cases, 84 API cases and 30 Chromium cases passed. Production and manual checks remain open. [M11 evidence and release limits](m11-replenishment-and-procurement-planning.md#verification-and-release-record)
+
+## 21 December 2026 · Node.js 24.24.0 development and CI
+
+Pinned the development and CI runtime via `.nvmrc`. The Reports browser test now waits for the stock minimum editor to close before switching reports. The Mac and Linux comparisons passed the build, type checks and all 150 tests per configuration. Local TLS and rollback checks passed. See the [verification record](node24-upgrade-log.md#verification-results) for the initial intermittent failure, unchanged audit findings and pending hosted checks. The [M8 production hold](m8-acceptance.md) continues.
+
+## 21 December 2026 · Report refresh, panel recovery and invoice validation
+
+[Inventory](plan.md), [Purchasing and Sales](m3-purchasing-and-sales.md), [Finance](m4-finance.md) and [Reports](m6-dashboards-and-analysis.md) now reject incomplete reads on the affected screens. Purchase orders gained a retry button. Stock reports discard stale reads when a minimum saves. Invoice setup checks the series before submission.
+
+[Local acceptance](review/findings/2026-12-21-frontend-issues.md#resolution-history) records the tested revisions, production build, type checks, 36 Node tests, 84 HTTP tests, 37 browser tests and 21 repeated checks. Hosted CI and other browser engines remain unverified. Permissions, stored evidence and posting rules are unchanged.
+
+## 21 December 2026 · Recovery after a previously successful read
+
+[Sales](m3-purchasing-and-sales.md) labels cached orders when refresh fails. [Billing and Cash & Bank](m4-finance.md) withhold empty summaries until a successful read. Incomplete finance dates now trigger a recoverable error. The [UI-02 follow-up](review/findings/2026-12-21-frontend-issues.md#resolution-history) records the build, type checks, 164 passing local tests, narrow viewport checks and remaining hosted verification.
+
+## 21 December 2026 · Hosted Node and frontend checks
+
+[GitHub Actions verified the pinned Node runtime](node24-upgrade-log.md#hosted-verification) and all 164 tests on `d580fc7`. The M8 production hold continues.

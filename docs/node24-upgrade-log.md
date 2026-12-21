@@ -1,6 +1,10 @@
 # Node.js 24 upgrade plan and change log
 
-**20 December 2026 · Open · Planning only**
+**21 December 2026 · Project runtime verified locally and in GitHub Actions**
+
+[Local results and outstanding release checks](#verification-results)
+
+### 20 December 2026 · Original plan
 
 **Decision** Keep PQERP on Node 24 LTS. Test 24.24.0 first in isolation. Change the default runtime only after the checks below pass. The [original finding](https://github.com/Spydero/PQERP/blob/ad187ff0b5a94346f1c238f941afb2a1d44ca4f7/docs/review/findings/node24-security.md) stays open. The [M8 production hold](m8-acceptance.md) remains in force.
 
@@ -88,3 +92,49 @@ For each failure record the first failing step, expected and observed result, ba
 | 2026-12-20 | Local `086e921`, remote `ad187ff` | Reviewed releases, Homebrew metadata, CI logs, source paths and workflow. Compared lockfile hashes and ran npm audit. Created this plan. | **Hold switch.** No runtime, dependency, CI, database or deployment changes. Candidate regression, Homebrew comparison, debugging and rollback rehearsal remain pending. |
 
 Append one row per change or test run. Include exact Node, npm and OpenSSL versions, OS, SHA, affected files or processes, before and after values, command, results and skips, evidence link, rollback outcome, unresolved defects and decision.
+
+### 21 December 2026 · Implementation register
+
+Base `490eb26` in a separate checkout. Before switching, test the existing runtime and the 24.24.0 official distribution with isolated dependencies and disposable databases. Add `.nvmrc` as the shared project and CI selector, change `.github/workflows/ci.yml` to consume it and verify the running version, and document activation, evidence and limitations in README, this log, change notes and the original finding. Install the official distribution under ignored `.local/` for development. Undo by restoring the previous PATH and reverting the selector and workflow together. No dependency or schema edits planned.
+
+The refreshed Homebrew preview includes libnghttp2 1.71.0, ca-certificates 2026-12-03, OpenSSL 4.1.1, simdjson 5.4.1, SQLite 3.55.0 and xz 5.8.5. Keep these shared libraries unchanged during comparison. Check the bottle in isolation. Use temporary test scripts, private PostgreSQL clusters and disposable Linux containers only for verification.
+
+**Test edit registered before rerun.** The first official Mac candidate passed 36 Node and 84 HTTP tests but the browser suite passed 29/30. The low-stock summary showed one pair while the table was empty. The baseline passed 30/30. Both passed the unchanged report test 10/10 in isolation. The test can navigate while the minimum write and query refresh are still pending. In `tests/reports.spec.ts`, wait for the editor to close on success before selecting the report. Preserve all result assertions. A runtime-specific cause is unproven. Revert this single wait independently if necessary.
+
+**Local activation.** Create an ignored `.local/activate-node` in the isolated checkout to select the verified Mac binary in the current shell. Keep sanitised test totals under `.local/`. Neither local helper nor machine-specific evidence is distributed. Restore the generated `apps/web/next-env.d.ts` to its original tracked contents after the build, which changed only the Next.js output paths.
+
+### Verification results
+
+**21 December 2026 · Use Node 24.24.0 for development.** Tested the application at `490eb2677caa5192b1b03a6cc3347d5e3d7f5fa9` plus the report test wait (Git blob `666943c`), `.nvmrc` (`2d13ceb`) and workflow (`fa90b6f`). All five clean installations used the lockfile hash above, Python 3.13, Chromium and PostgreSQL 18 with separate test databases. Mac ran 26.5.2 on arm64. Linux ran Debian Bookworm arm64 in Docker. Counts below are passed tests. No skips were reported.
+
+| Environment | Node / npm / OpenSSL | Node tests | HTTP | Browser |
+|---|---|---:|---:|---:|
+| Mac installed baseline | 24.22.2 / 11.19.1 / 4.1.0 | 36 | 84 | 30 |
+| Mac official distribution | 24.24.0 / 11.21.3 / 3.5.10 | 36 | 84 | 30 |
+| Mac isolated Homebrew bottle | 24.24.0 / 11.21.3 / 4.1.1 | 36 | 84 | 30 |
+| Linux baseline | 24.22.3 / 11.19.1 / 3.5.9 | 36 | 84 | 30 |
+| Linux candidate | 24.24.0 / 11.21.3 / 3.5.10 | 36 | 84 | 30 |
+
+- Ran the install, generation, build, type checks, migration, grants and suite commands in steps 3–5. Linux used a local equivalent of the CI services. The workflow runtime check accepted 24.24.0 and rejected 24.22.2 locally. The pinned [CI workflow](../.github/workflows/ci.yml) still needs a hosted run.
+- The Mac bottle initially failed to load libraries outside Homebrew. Relocating its temporary library references resolved the ICU and OpenSSL loader errors. No system libraries were replaced. The official candidate is installed under the prepared checkout's ignored `.local/` directory. Run `source .local/activate-node` from that checkout root in each development shell. The Mac default remains 24.22.2.
+- The corrected report test passed five more runs with a simulated 500 ms save delay. The original intermittent failure was never reproduced in isolation. The wait covers normal save completion. Rapid navigation during a pending write remains a separate, unverified case.
+- All three Mac binaries read a synthetic WooCommerce credential sealed on 24.22.2. Each accepted ten trusted HTTPS requests and rejected a mismatched certificate on loopback. No live stores or finance providers were contacted.
+- Restarted both services against the same disposable data on 24.22.2 → 24.24.0 → 24.22.2 → 24.24.0. The same session and organisation remained accessible. Ordered row checksums matched for 282 movements, 83 finance documents and 76 sales orders. An interrupted static asset request followed by ten session requests passed on each start. Readiness polling recovered from startup connection refusals and one transient 500 before the first baseline session check.
+- Both npm audit modes still report four high entries in the Prisma chain and no critical entries. No package versions changed. Retain the [M8 hold](m8-acceptance.md). Hosted CI, actual deployment and proxy topology, HTTP/2 ingress, live-provider behaviour and sustained load remain unverified. No production changes.
+
+### 21 December 2026 · Independent backend and browser review
+
+The [verification report](review/2026-12-21-node24-verification.md) supersedes the earlier uncertainty about rapid navigation. All 150 standard tests passed. A controlled delay reproduced a stale low-stock table twice on each runtime. The server returned the correct row on a fresh read. The review also identified an invalid invoice-series pattern and five missing-response handling gaps under simulated HTTP 200 responses. These findings also occurred on 24.22.2. A temporary frontend prototype passed the build, type checks, 30 browser tests and targeted checks. The prototype remains separate from the upgrade. No backend, database or deployment changes were made to address these findings.
+
+### 21 December 2026 · Frontend fixes verified locally
+
+The three [independent review findings](review/findings/2026-12-21-frontend-issues.md#resolution-history) now have application fixes and permanent regression tests. The complete local suite passed on Node 24.24.0. See the hosted result below.
+
+### 21 December 2026 · Repeat debugging
+
+The original 157 tests passed. Additional checks found stale empty messages after a failed refresh in Sales, Billing and Cash & Bank. The revised frontend passed 164 tests locally, plus narrow viewport and populated order checks. See the [UI-02 follow-up](review/findings/2026-12-21-frontend-issues.md#resolution-history). See the hosted result below.
+
+
+### Hosted verification
+
+On 21 December 2026, [GitHub Actions](https://github.com/Spydero/PQERP/actions/runs/50788444930) verified commit `d580fc7` in PR #16 on Ubuntu 24.04 with PostgreSQL 18. The runtime check confirmed Node 24.24.0, npm 11.21.3 and OpenSSL 3.5.10. The build, type checks, 36 Node tests, 84 HTTP tests and 44 Chromium tests passed. Deployment inventory, proxy behaviour and the M8 production decision remain open.

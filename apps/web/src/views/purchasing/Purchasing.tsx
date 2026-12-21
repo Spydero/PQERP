@@ -74,7 +74,6 @@ export function Purchasing({
   const save = useWrite<Order>(org.id, (o) => open(o.id));
   const error =
     suppliers.error ||
-    list.error ||
     (mode === "supplier" ? supplier.error : save.error);
   return (
     <>
@@ -135,7 +134,16 @@ export function Purchasing({
         <div className="warehouse-layout">
           <section className="panel">
             <h2>Purchase orders</h2>
-            {list.data?.map((o) => (
+            {list.isPending && <p>Loading purchase orders…</p>}
+            {list.error && (
+              <div role="alert">
+                <p>Couldn’t load purchase orders. {list.error.message}</p>
+                <button className="secondary" disabled={list.isFetching} onClick={() => list.refetch()}>
+                  Retry purchase orders
+                </button>
+              </div>
+            )}
+            {!list.error && list.data?.map((o) => (
               <div className="row document-row" key={o.id}>
                 <button className="link" onClick={() => open(o.id)}>
                   {o.reference}
@@ -144,7 +152,7 @@ export function Purchasing({
                 <span>{o.status}</span>
               </div>
             ))}
-            {list.data?.length === 0 && <p>{!items.length ? "Create a SKU in Catalog to use on a purchase order." : "No purchase orders yet."}</p>}
+            {!list.error && list.data?.length === 0 && <p>{!items.length ? "Create a SKU in Catalog to use on a purchase order." : "No purchase orders yet."}</p>}
           </section>
           <section className="panel">
             <h2>Suppliers</h2>

@@ -109,10 +109,54 @@ export async function api<T>(
   }
   return response.json();
 }
+// Check the fields these panels need before caching a successful response.
+// A missing list must never be treated as an empty one.
+function validateRead(path: string, data: unknown) {
+  const endpoint = path.split("?")[0];
+  switch (endpoint) {
+    case "finance/documents":
+      if (!Array.isArray(data) || !data.every(doc =>
+        doc?.id && typeof doc.effective === "string" && Array.isArray(doc.entries) &&
+        (doc.outstanding === null || (typeof doc.outstanding === "string" &&
+          /^-?\d+\.\d{2}$/.test(doc.outstanding)))
+      )) throw new Error("The server returned an incomplete document list.");
+      break;
+    case "sales/orders":
+      if (!Array.isArray(data) || !data.every(order =>
+        order?.id && order.customer?.name && (!order.source || order.source.connection?.name)
+      )) throw new Error("The server returned an incomplete sales order list.");
+      break;
+    case "purchasing/orders":
+      if (!Array.isArray(data) || !data.every(order => order?.id && order.supplier?.name))
+        throw new Error("The server returned an incomplete purchase order list.");
+      break;
+    case "inventory/stock": {
+      const stock = data as Partial<Stock> | null;
+      if (!Number.isFinite(stock?.onHand) || !Array.isArray(stock?.movements) ||
+          !stock.movements.every(m => m?.id && (!m.entryId || m.entry?.kind)) ||
+          (stock.reserved !== undefined && !Number.isFinite(stock.available)))
+        throw new Error("The server returned incomplete stock details.");
+      break;
+    }
+    case "inventory/reports/position":
+    case "inventory/reports/below-minimum": {
+      const report = data as { rows?: unknown; totals?: { count?: number } } | null;
+      if (!Array.isArray(report?.rows) || !Number.isFinite(report.totals?.count) ||
+          !report.rows.every(row => row?.cells && Array.isArray(row.sources) && row.sources[0]?.skuId))
+        throw new Error("The server returned an incomplete stock report.");
+      break;
+    }
+  }
+}
+
 export function useRead<T>(path: string, org = "", enabled = true, refetchInterval: number | false = false) {
   return useQuery({
     queryKey: [org, path],
-    queryFn: () => api<T>(path, org),
+    queryFn: async () => {
+      const value = await api<T>(path, org);
+      validateRead(path, value);
+      return value;
+    },
     enabled,
     refetchInterval,
     retry: false,
@@ -124,7 +168,17 @@ export function useWrite<T = unknown>(org = "", done?: (value: T) => void) {
   return useMutation({
     mutationFn: ({ path, method = "POST", body }: Write) =>
       api<T>(path, org, method, body),
-    onSuccess: async (value) => {
+    onSuccess: async (value, write) => {
+      // An initial read started before the write can still resolve with stale rows.
+      if (write.path === "inventory/reports/minimum") {
+        await cache.cancelQueries({
+          queryKey: [org],
+          fetchStatus: "fetching",
+          predicate: ({ queryKey }) =>
+            typeof queryKey[1] === "string" &&
+            /^inventory\/reports\/(position|below-minimum)(?:[/?]|$)/.test(queryKey[1]),
+        });
+      }
       await cache.invalidateQueries({ queryKey: [org] });
       done?.(value);
     },
