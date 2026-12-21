@@ -4,9 +4,9 @@
 
 | ID | Suggested priority | Issue | Status |
 |---|---|---|---|
-| UI-01 | High | [Low-stock table omits a shortage](#ui-01-low-stock-table-omits-a-shortage) | Fixed locally |
-| UI-02 | Medium | [Incomplete responses break five screens](#ui-02-incomplete-responses-break-five-screens) | Fixed locally |
-| UI-03 | Low | [Invoice series accepts invalid input](#ui-03-invoice-series-accepts-invalid-input) | Fixed locally |
+| UI-01 | High | [Low-stock table omits a shortage](#ui-01-low-stock-table-omits-a-shortage) | Verified locally and in CI |
+| UI-02 | Medium | [Incomplete responses break five screens](#ui-02-incomplete-responses-break-five-screens) | Verified locally and in CI |
+| UI-03 | Low | [Invoice series accepts invalid input](#ui-03-invoice-series-accepts-invalid-input) | Verified locally and in CI |
 
 ## UI-01 Low-stock table omits a shortage
 
@@ -77,3 +77,7 @@ After an initial empty result, returning to Sales, Billing or Cash & Bank during
 Verified on `fac0f62` plus local changes. Tested Git file revisions were `4e5df5d` for query checks, `05f2193` for Finance, `edf88c2` for Sales and `55483f0` for the [14 browser cases](../../../tests/frontend-recovery.spec.ts). The seven additional cases cover refresh failure and retry on six screens plus initial failure recovery on Cash & Bank.
 
 The clean macOS arm64 run used Node 24.24.0, npm 11.21.3, PostgreSQL 18, Python 3.13 and Chromium. Production build, type checks, 36 Node tests, 84 HTTP tests and 44 browser tests passed. The 14 targeted cases also passed at 390 × 844. A separate populated Sales check retained the first order with a warning and retrieved a second order on retry. Hosted CI, other browsers and production remain unverified.
+
+### Hosted acceptance
+
+On 21 December 2026, [PR #16 verification](../../node24-upgrade-log.md#hosted-verification) passed on `d580fc7`, including all 14 frontend regression cases. Other browser engines and production remain unverified.

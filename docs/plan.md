@@ -1,6 +1,6 @@
 # PQERP central project plan
 
-**21 December 2026 · [Local frontend verification](review/findings/2026-12-21-frontend-issues.md#resolution-history)** covers report refresh after a minimum change, recovery from incomplete data and invoice-series validation. The refresh follow-up passed 164 local tests. Hosted CI is pending. The M8 production hold continues.
+**21 December 2026 · [Local frontend verification](review/findings/2026-12-21-frontend-issues.md#resolution-history)** covers report refresh after a minimum change, recovery from incomplete data and invoice-series validation. All 164 tests passed locally and in [hosted CI](node24-upgrade-log.md#hosted-verification). The M8 production hold continues.
 
 **18 December 2026 · [M11 replenishment and procurement planning](m11-replenishment-and-procurement-planning.md#verification-and-release-record)** adds warehouse policies, supply and demand review, grouped purchase drafts and outstanding delivery tracking. The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) for merge. Planning now shows shortages after counts below reservations. Supplier settings reject missing or out-of-scope references. See the [local checks and remaining manual work](m11-replenishment-and-procurement-planning.md#verification-and-release-record). The M8 production hold continues.
 

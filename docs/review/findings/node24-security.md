@@ -11,3 +11,7 @@ Review the [Node.js 24.24.0 security release](https://nodejs.org/en/blog/release
 ## 21 December 2026 · Local verification passed
 
 The [upgrade log](../../node24-upgrade-log.md#verification-results) records the 24.24.0 project pin, Mac and Linux comparison, rollback and remaining checks. Keep this finding open until the hosted workflow confirms the pin and deployed environments are accounted for.
+
+## 21 December 2026 · Hosted verification passed
+
+[PR #16 verification](../../node24-upgrade-log.md#hosted-verification) confirmed the runtime pin. The deployed runtime inventory remains outstanding.

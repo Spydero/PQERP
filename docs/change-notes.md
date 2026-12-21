@@ -326,3 +326,7 @@ Pinned the development and CI runtime via `.nvmrc`. The Reports browser test now
 ## 21 December 2026 · Recovery after a previously successful read
 
 [Sales](m3-purchasing-and-sales.md) labels cached orders when refresh fails. [Billing and Cash & Bank](m4-finance.md) withhold empty summaries until a successful read. Incomplete finance dates now trigger a recoverable error. The [UI-02 follow-up](review/findings/2026-12-21-frontend-issues.md#resolution-history) records the build, type checks, 164 passing local tests, narrow viewport checks and remaining hosted verification.
+
+## 21 December 2026 · Hosted Node and frontend checks
+
+[GitHub Actions verified the pinned Node runtime](node24-upgrade-log.md#hosted-verification) and all 164 tests on `d580fc7`. The M8 production hold continues.

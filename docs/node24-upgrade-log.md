@@ -1,6 +1,6 @@
 # Node.js 24 upgrade plan and change log
 
-**21 December 2026 · Project runtime verified locally · Hosted CI pending**
+**21 December 2026 · Project runtime verified locally and in GitHub Actions**
 
 [Local results and outstanding release checks](#verification-results)
 
@@ -128,8 +128,13 @@ The [verification report](review/2026-12-21-node24-verification.md) supersedes t
 
 ### 21 December 2026 · Frontend fixes verified locally
 
-The three [independent review findings](review/findings/2026-12-21-frontend-issues.md#resolution-history) now have application fixes and permanent regression tests. The complete local suite passed on Node 24.24.0. Hosted verification is pending.
+The three [independent review findings](review/findings/2026-12-21-frontend-issues.md#resolution-history) now have application fixes and permanent regression tests. The complete local suite passed on Node 24.24.0. See the hosted result below.
 
 ### 21 December 2026 · Repeat debugging
 
-The original 157 tests passed. Additional checks found stale empty messages after a failed refresh in Sales, Billing and Cash & Bank. The revised frontend passed 164 tests locally, plus narrow viewport and populated order checks. See the [UI-02 follow-up](review/findings/2026-12-21-frontend-issues.md#resolution-history). Hosted CI is pending.
+The original 157 tests passed. Additional checks found stale empty messages after a failed refresh in Sales, Billing and Cash & Bank. The revised frontend passed 164 tests locally, plus narrow viewport and populated order checks. See the [UI-02 follow-up](review/findings/2026-12-21-frontend-issues.md#resolution-history). See the hosted result below.
+
+
+### Hosted verification
+
+On 21 December 2026, [GitHub Actions](https://github.com/Spydero/PQERP/actions/runs/50788444930) verified commit `d580fc7` in PR #16 on Ubuntu 24.04 with PostgreSQL 18. The runtime check confirmed Node 24.24.0, npm 11.21.3 and OpenSSL 3.5.10. The build, type checks, 36 Node tests, 84 HTTP tests and 44 Chromium tests passed. Deployment inventory, proxy behaviour and the M8 production decision remain open.
