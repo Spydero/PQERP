@@ -106,10 +106,10 @@ export function Sales({
             <h2>Sales orders</h2>
             {orders.isPending && <p>Loading sales orders…</p>}
             {orders.error && <div role="alert">
-              <p>Couldn’t load sales orders. {orders.error.message}</p>
+              <p>Couldn’t load sales orders. {orders.error.message} {orders.data?.length ? "Showing the last available orders." : null}</p>
               <button className="secondary" disabled={orders.isFetching} onClick={() => orders.refetch()}>Retry sales orders</button>
             </div>}
-            {orders.data?.length === 0 && <p>No sales orders yet.</p>}
+            {orders.isSuccess && !orders.isFetching && orders.data.length === 0 && <p>No sales orders yet.</p>}
             {orders.data?.map((o) => (
               <div key={o.id} className="row document-row">
                 <button className="link" onClick={() => open(o.id)}>

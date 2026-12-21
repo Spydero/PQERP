@@ -1,8 +1,10 @@
 # PQERP backend and browser verification · 21 December 2026
 
+**Follow-up · 21 December 2026.** All three findings were later fixed and [verified locally](findings/2026-12-21-frontend-issues.md#resolution-history). The investigation below records the original behaviour.
+
 **Result.** No Node-specific regression was observed. One reproducible stale report needs a product fix. Two further issues concern browser validation and handling unexpected response shapes. The proposed changes were exercised only in a disposable copy.
 
-[Open frontend issue log](findings/2026-12-21-frontend-issues.md) · Track priorities, closure checks and resolution history separately.
+[Frontend issue log](findings/2026-12-21-frontend-issues.md) · Track priorities, closure checks and resolution history separately.
 
 ## Reproducible findings
 

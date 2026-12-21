@@ -10,7 +10,7 @@ function QueryStatus({ label, query }: {
   query: { data: unknown; error: Error | null; isFetching: boolean; refetch: () => Promise<unknown> };
 }) {
   if (query.error) return <p role="alert">
-    {label} could not be loaded. <span>{query.error.message}</span> {query.data !== undefined && "Showing the last available data."}{" "}
+    {label} could not be loaded. <span>{query.error.message}</span> {query.data !== undefined && (!Array.isArray(query.data) || query.data.length > 0) && "Showing the last available data."}{" "}
     <button className="secondary" disabled={query.isFetching} onClick={() => void query.refetch()}>Retry</button>
   </p>;
   if (query.data === undefined || query.isFetching)
@@ -68,6 +68,11 @@ export function Finance({
     area !== "Billing",
   );
   const list = docs.data ?? [];
+  // Keep last-known rows during refresh, but only a completed read can confirm zero.
+  const documentsCurrent = docs.isSuccess && !docs.isFetching;
+  const awaiting = list.filter(d =>
+    d.postedAt && d.entries.length && !d.reconciliation && d.kind !== "Opening"
+  );
   const doc = list.find((d) => d.id === selected);
   const show = (id: string) => {
     setMode("");
@@ -159,13 +164,14 @@ export function Finance({
               ))}
             </div>
           )}
-          {docs.data && area === "Cash & Bank" && (manage || rights?.includes("finance.reconcile")) && (
-            <details className="panel"><summary>Awaiting reconciliation ({list.filter(d=>d.postedAt && d.entries.length && !d.reconciliation && d.kind!=="Opening").length})</summary>
-              {list.filter(d=>d.postedAt && d.entries.length && !d.reconciliation && d.kind!=="Opening").map(d=>
+          {area === "Cash & Bank" && (documentsCurrent || awaiting.length > 0)
+            && (manage || rights?.includes("finance.reconcile")) && (
+            <details className="panel"><summary>Awaiting reconciliation ({awaiting.length})</summary>
+              {awaiting.map(d=>
                 <p key={d.id}><button className="link" onClick={()=>show(d.id)}>Review {d.reference}</button> · {d.kind} · {d.currency} {d.amount}</p>)}
             </details>
           )}
-          {billing && docs.data && (
+          {billing && (documentsCurrent || balances.size > 0) && (
             <section className="panel">
               <h2>Outstanding balances</h2>
               {!balances.size && <p>No outstanding balances.</p>}

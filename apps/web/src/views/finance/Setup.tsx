@@ -188,7 +188,7 @@ export function InvoicingSetup({
               Invoice series
               <input
                 required
-                pattern="[A-Z0-9-]{1,10}"
+                pattern="[A-Z0-9\-]{1,10}"
                 name="series"
                 readOnly={!owner && saved?.mode==="Live GST"}
                 defaultValue={saved?.series}

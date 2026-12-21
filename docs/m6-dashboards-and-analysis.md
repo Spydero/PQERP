@@ -1,5 +1,7 @@
 # M6 · Dashboards and analysis
 
+Changing a stock minimum refreshes the affected stock reports even if the user switches views during the save. Incomplete stock data triggers an error with a retry option. [21 December local verification](review/findings/2026-12-21-frontend-issues.md#resolution-history)
+
 **M11 replenishment.** Replenishment reuses Stock position. Its independent reorder policies, immediate shortage and draft coverage do not change Below minimum, Needs stock or Incoming stock. Existing exports retain their definitions. [M11 verification](m11-replenishment-and-procurement-planning.md#verification-and-release-record)
 
 **Current status.** M6 is implemented on main. All five acceptance groups passed. The approved plan was recorded at `45ec083`; the final application revision is `212f52e`. [Acceptance results](#implementation-and-acceptance--29-november-2026) · [Illustrated walkthrough](../screenshots/README.md#m6-dashboards-and-analysis)

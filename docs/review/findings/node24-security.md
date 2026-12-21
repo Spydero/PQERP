@@ -7,3 +7,7 @@ Review the [Node.js 24.24.0 security release](https://nodejs.org/en/blog/release
 - Test the selected 24.x release with the existing lockfile.
 - Run type checks, the production build, integration tests and browser tests.
 - Record the tested revision, Node.js version and results before closing.
+
+## 21 December 2026 · Local verification passed
+
+The [upgrade log](../../node24-upgrade-log.md#verification-results) records the 24.24.0 project pin, Mac and Linux comparison, rollback and remaining checks. Keep this finding open until the hosted workflow confirms the pin and deployed environments are accounted for.
