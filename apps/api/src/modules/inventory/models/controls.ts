@@ -2,7 +2,7 @@ import { lockOrder } from "../../purchasing/models/orders";
 import { createHash } from "node:crypto";
 import { type Prisma } from "@prisma/client";
 import { z } from "zod";
-import { type Context, label, localDate, Problem } from "../../../http";
+import { type Context, label, localDate, Problem } from "../../../domain";
 import { draft as receiptDraft, revision } from "./receipts";
 import { businessDate, checkAvailable, checkCutoff, lockStock, movementDate, movements, stock, requireActive } from "./stock";
 

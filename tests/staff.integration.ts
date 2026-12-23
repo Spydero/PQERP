@@ -2,7 +2,7 @@ import { removeMember } from "../apps/api/src/modules/organization/models/organi
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test, after } from "node:test";
-import { db } from "../apps/api/src/http";
+import { db } from "../apps/api/src/domain";
 import { activate, create, reset } from "../apps/api/src/modules/organization/models/staff";
 after(()=>db.$disconnect());
 test("staff setup expires, rotates and grants a credential once; removal preserves actor history",async()=>{

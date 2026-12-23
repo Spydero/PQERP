@@ -1,8 +1,8 @@
-import { db } from "../../apps/api/src/http";
+import { db } from "../../apps/api/src/domain";
 import {
   connection,
   processOrder,
-} from "../../apps/api/src/modules/commerce/intake";
+} from "../../apps/api/src/modules/commerce/models/intake";
 
 const [connectionId, external, point] = process.argv.slice(2);
 async function pause(at: string) {

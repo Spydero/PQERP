@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type Context, label, localDate, Problem } from "../../../http";
+import { type Context, label, localDate, Problem } from "../../../domain";
 
 // Include zero-stock SKUs without exposing the full catalogue record.
 export function stockSkus({ tx, orgId }: Context) {

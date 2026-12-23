@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test, after } from "node:test";
-import { db, type Context } from "../apps/api/src/http";
+import { db, type Context } from "../apps/api/src/domain";
 import {
   businessDate,
   post,

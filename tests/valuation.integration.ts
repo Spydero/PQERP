@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
-import { db } from "../apps/api/src/http";
-import { valuation } from "../apps/api/src/modules/valuation/report";
+import { db } from "../apps/api/src/domain";
+import { valuation } from "../apps/api/src/modules/valuation/models/report";
 after(() => db.$disconnect());
 
 test("legacy opening with absent cost blocks sign-off and identifies the original database entry", async () => {

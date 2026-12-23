@@ -40,6 +40,10 @@ export const status = scoped("warehouseStatus", (ctx, req) =>
   org.warehouseStatus(ctx, label.parse(req.params.id), z.boolean().parse(req.body.active)),
 );
 
+// Public setup runs after origin validation and before session lookup.
+export const activateStaff: RequestHandler = async (req, res) => {
+  res.set("Cache-Control", "no-store").json(await staff.activate(staff.activation.parse(req.body)));
+};
 export const createStaff = scoped("members", (ctx, req) => staff.create(ctx, staff.input.parse(req.body)));
 export const resetStaff = scoped("members", (ctx, req) => staff.reset(ctx, label.parse(req.params.id)));
 

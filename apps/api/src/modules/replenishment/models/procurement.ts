@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { label, Problem, type Context } from "../../../http";
+import { label, Problem, type Context } from "../../../domain";
 import { lockStock, requireActive } from "../../inventory/models/stock";
 import * as orders from "../../purchasing/models/orders";
 import { planningRows } from "./planning";

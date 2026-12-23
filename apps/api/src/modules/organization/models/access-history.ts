@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import type { Context } from "../../../http";
+import type { Context } from "../../../domain";
 
 // These events identify the affected user by Audit.target. Older accepted
 // invitations identified the invitation as target and the joining user as actor.

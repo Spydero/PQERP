@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { type Context, label, localDate, Problem } from "../../../http";
+import { type Context, label, localDate, Problem } from "../../../domain";
 import * as receipts from "../../inventory/models/receipts";
 import { checkCutoff, lockStock, requireActive } from "../../inventory/models/stock";
 

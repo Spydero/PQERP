@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { label, Problem, type Context } from "../../../http";
+import { label, Problem, type Context } from "../../../domain";
 import { lockStock, requireActive } from "../../inventory/models/stock";
-import { inventory } from "../../reports/inventory";
+import { inventory } from "../../reports/models/inventory";
 import { currentPosition, draftCoverage, type Policy } from "./position";
 
 const units = z.number().int().min(0).max(2147483647);

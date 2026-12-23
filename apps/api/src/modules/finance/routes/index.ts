@@ -1,0 +1,28 @@
+import { Router } from "express";
+import * as c from "../controllers/finance";
+
+const router = Router();
+router.get("/valuation", c.preview);
+router.get("/valuation/portions/:id", c.impact);
+router.get("/valuation/export", c.exportValuation);
+router.post("/valuation/close", c.close);
+router.get("/linked/:id", c.linked);
+router.get("/receipt-evidence", c.receipts);
+router.get("/setup", c.readSetup);
+router.put("/setup", c.saveSetup);
+router.post("/codes", c.addCode);
+router.put("/classification/:id", c.classify);
+router.get("/documents", c.list);
+router.get("/documents/:id", c.read);
+router.post("/documents", c.create);
+router.put("/documents/:id", c.update);
+router.post("/documents/:id/post", c.postDocument);
+router.post("/documents/:id/register", c.registration);
+router.post("/documents/:id/dispatch", c.dispatch);
+router.post("/documents/:id/resolve", c.resolve);
+router.get("/flow", c.flow);
+router.post("/documents/:id/registration-absent", c.absent);
+router.get("/documents/:id/returns", c.returns);
+router.post("/documents/:id/review", c.review);
+router.post("/documents/:id/reconcile", c.reconciliation);
+export default router;

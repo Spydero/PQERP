@@ -6,8 +6,8 @@ In the earlier implementation it did. The handler opened a transaction, took a P
 
 ## Reject early and check again before writing
 
-1. The [webhook route](../apps/api/src/modules/commerce/routes.ts) reads the connection and checks the delivery before requesting an exclusive row lock. A bad signature can fail here.
-2. An authenticated order still needs the [connection lock](../apps/api/src/modules/commerce/intake.ts). Two writes for the same store may have to wait for each other.
+1. The [webhook model](../apps/api/src/modules/commerce/models/webhooks.ts) reads the connection and checks the delivery before requesting an exclusive row lock. A bad signature can fail here.
+2. An authenticated order still needs the [connection lock](../apps/api/src/modules/commerce/models/intake.ts). Two writes for the same store may have to wait for each other.
 3. The handler checks the current connection again under the lock. A key may have changed or the connection may have been paused since the first read. An earlier successful check alone cannot authorize the write.
 
 This costs an initial read. It keeps invalid deliveries out of the write queue while preserving serialization for accepted orders.
