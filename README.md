@@ -1,5 +1,7 @@
 # PQERP
 
+**23 December 2026 · [MVC audit](docs/mvc-audit.md#acceptance-record)** covered Replenishment, Organization access, Finance, Commerce and Reports. The shared HTTP handler now delegates database access to the authorization model. All 168 local checks passed. Hosted CI and review are pending. The production hold continues.
+
 **21 December 2026 · [Frontend fixes verified locally](docs/review/findings/2026-12-21-frontend-issues.md#resolution-history)**. Low-stock results refresh after a minimum changes. Inventory, Reports, Billing, Cash & Bank, Sales and Purchasing offer recovery from incomplete responses. A failed refresh no longer confirms an empty order list, balance or reconciliation queue. Invoice series are checked before submission.
 
 **18 December 2026 · [M11 replenishment and procurement planning](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record)** adds warehouse policies, supply and demand review, grouped purchase drafts and outstanding delivery tracking. The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) for merge. Planning now shows shortages after counts below reservations. Supplier settings reject missing or out-of-scope references. See the [local checks and remaining manual work](docs/m11-replenishment-and-procurement-planning.md#verification-and-release-record). The M8 production hold continues.

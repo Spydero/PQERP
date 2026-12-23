@@ -6,6 +6,8 @@
 
 **7 December 2026.** Implementation `1a6a881` was pushed and verified on `codex/m11`. The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) for merge at tested revision `c3f9aaf`. See the verification record for outstanding checks. See [changes](m11-changes.md) and [fixes](m11-fixes.md). Earlier entries below retain the decisions at their respective stages.
 
+The [23 December MVC audit](mvc-audit.md#acceptance-record) covers the five Replenishment endpoints, the [planning access rules](../apps/api/src/modules/replenishment/models/access.ts) and the history query. Buying rules and permissions remain unchanged.
+
 ## Decision record
 
 **7 December 2026 · Initial decision.** The owner approved the direction and a separate Replenishment section. The initial proposal explored a wider range of options.
@@ -93,7 +95,7 @@ Measure usefulness in a pilot by timing the same buying exercise with reports an
 
 ## Existing behaviour and constraints
 
-Baseline GitHub main `82d44ea`. [M6](m6-dashboards-and-analysis.md) reports current shortages. [Report implementation](../apps/api/src/modules/reports/inventory.ts) and [UI](../apps/web/src/views/reports/Reports.tsx) distinguish Below minimum, Needs stock and Incoming stock. A floor is optional per organisation, warehouse and SKU. Equality clears the current warning. Available equals on hand less held and reserved. Incoming remains separate. [M3](m3-purchasing-and-sales.md) owns purchasing, explicit allocation, shipments and returns. [Purchasing implementation](../apps/api/src/modules/purchasing/models/orders.ts) and [schema](../apps/api/prisma/schema.prisma) already distinguish draft, confirmation and outstanding quantities. PO lines have quantities and prices but no promised arrival schedule. A quantity comparison alone cannot promise a delivery date.
+Baseline GitHub main `82d44ea`. [M6](m6-dashboards-and-analysis.md) reports current shortages. [Report implementation](../apps/api/src/modules/reports/models/inventory.ts) and [UI](../apps/web/src/views/reports/Reports.tsx) distinguish Below minimum, Needs stock and Incoming stock. A floor is optional per organisation, warehouse and SKU. Equality clears the current warning. Available equals on hand less held and reserved. Incoming remains separate. [M3](m3-purchasing-and-sales.md) owns purchasing, explicit allocation, shipments and returns. [Purchasing implementation](../apps/api/src/modules/purchasing/models/orders.ts) and [schema](../apps/api/prisma/schema.prisma) already distinguish draft, confirmation and outstanding quantities. PO lines have quantities and prices but no promised arrival schedule. A quantity comparison alone cannot promise a delivery date.
 
 Preserve all these definitions, count and arrival reviews, immediate transfer rules, explicit sales allocation, commerce draft and replay rules, M9 delegated grants, M10 restricted selectors and all Finance approvals. No new stock ledger, external order transmission, payment, reservation, receipt, tax, COGS, valuation or signed-close effect from planning. Existing PO confirmation, receipt and downstream evidence continue unchanged.
 

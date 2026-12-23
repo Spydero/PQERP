@@ -1,6 +1,6 @@
 import { type Prisma } from "@prisma/client";
 import { z } from "zod";
-import { type Context, label, localDate, Problem } from "../../../http";
+import { type Context, label, localDate, Problem } from "../../../domain";
 import { requireActive, checkCutoff, businessDate, lockStock, checkAvailable } from "./stock";
 
 export const draft = z.object({

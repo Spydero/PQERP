@@ -50,7 +50,7 @@ A user reviewing replenishment needs can miss an item even after the minimum has
 
 **Observed.** Chromium reported an invalid pattern and accepted all four values in the browser. The backend rejected the last three with HTTP 422 and preserved `A-12`. No invalid value was saved.
 
-**Proposed fix.** Escape the hyphen in the [invoice series input](../../../apps/web/src/views/finance/Setup.tsx) so it enforces the [API rule](../../../apps/api/src/modules/finance/input.ts) of 1–10 uppercase letters, digits or hyphens.
+**Proposed fix.** Escape the hyphen in the [invoice series input](../../../apps/web/src/views/finance/Setup.tsx) so it enforces the [API rule](../../../apps/api/src/modules/finance/models/input.ts) of 1–10 uppercase letters, digits or hyphens.
 
 **Close when** browser tests accept valid examples including a hyphen, block invalid submissions before sending a request and show no pattern error in the console. Confirm the API still rejects invalid values.
 

@@ -1,18 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { db, type Context } from "../apps/api/src/http";
-import { comparison } from "../apps/api/src/modules/commerce/comparison";
-import { sealInstallation, wooTransport, saveReadAccess, readInstallation } from "../apps/api/src/modules/commerce/woo-installation";
-import { queueScan, scanOnce } from "../apps/api/src/modules/commerce/scan";
-import { accept, processOrder } from "../apps/api/src/modules/commerce/intake";
-import { wooOrder } from "../apps/api/src/modules/commerce/woocommerce";
+import { db, type Context } from "../apps/api/src/domain";
+import { comparison } from "../apps/api/src/modules/commerce/models/comparison";
+import { sealInstallation, wooTransport, saveReadAccess, readInstallation } from "../apps/api/src/modules/commerce/models/woo-installation";
+import { queueScan, scanOnce } from "../apps/api/src/modules/commerce/models/scan";
+import { accept, processOrder } from "../apps/api/src/modules/commerce/models/intake";
+import { wooOrder } from "../apps/api/src/modules/commerce/models/woocommerce";
 import { allocate, cancel } from "../apps/api/src/modules/sales/models/orders";
 import {
   commerceDemand,
   commerceAmounts,
   commerceStock,
-} from "../apps/api/src/modules/reports/commerce";
+} from "../apps/api/src/modules/reports/models/commerce";
 
 test("WooCommerce comparison resumes and reconciles late delivery without posting", async (t) => {
   const user = await db.user.create({

@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { after, test } from "node:test";
-import { db, type Context, AfterCommit } from "../apps/api/src/http";
+import { db, type Context, AfterCommit } from "../apps/api/src/domain";
 import {
   prepare,
   post,
   dispatch,
-} from "../apps/api/src/modules/finance/posting";
-import { document, profile } from "../apps/api/src/modules/finance/input";
-import { register } from "../apps/api/src/modules/finance/registration";
-import { json } from "../apps/api/src/modules/finance/ledger";
+} from "../apps/api/src/modules/finance/models/posting";
+import { document, profile } from "../apps/api/src/modules/finance/models/input";
+import { register } from "../apps/api/src/modules/finance/models/registration";
+import { json } from "../apps/api/src/modules/finance/models/ledger";
 
 after(() => db.$disconnect());
 

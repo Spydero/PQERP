@@ -1,7 +1,7 @@
 import { requireActive, checkCutoff, businessDate, lockStock } from "./stock";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { type Context, label, localDate, Problem } from "../../../http";
+import { type Context, label, localDate, Problem } from "../../../domain";
 export const revision = z.number().int().positive();
 export const draft = z.object({
   skuId: label,

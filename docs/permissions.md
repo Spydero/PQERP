@@ -60,7 +60,7 @@ The [Fieldstone rehearsal](m8-acceptance.md#opening-ledger-and-cutover) exercise
 - Reversing an eligible order-linked receipt also reopens its fulfilled quantity. Previously cancelled units stay cancelled. Delivery retries require current posting permission.
 - Removing staff access preserves the identity on earlier postings and access events. Only the Owner can review staffing events under **Members → Access history**.
 
-The implementation defines the grants and target-role checks. The M2 plan records the decisions and acceptance cases. [API grants](../apps/api/src/http.ts) · [Staff setup and reset](../apps/api/src/modules/organization/models/staff.ts) · [Role changes and removal](../apps/api/src/modules/organization/models/organizations.ts) · [M2 stock control rules](plan.md#m2-warehouse-control-rules)
+The implementation defines the grants and target-role checks. The M2 plan records the decisions and acceptance cases. [API grants and membership checks](../apps/api/src/modules/organization/models/authorization.ts) · [Planning access](../apps/api/src/modules/replenishment/models/access.ts) · [Staff setup and reset](../apps/api/src/modules/organization/models/staff.ts) · [Role changes and removal](../apps/api/src/modules/organization/models/organizations.ts) · [M2 stock control rules](plan.md#m2-warehouse-control-rules)
 
 Shipment reversals reopen the line and reserve up to the restored quantity available at that warehouse. Cancellation releases waiting demand first. A physical count can reveal a shortage against reservations. Resolve the shortage by replenishing or cancelling demand before spending the affected stock.
 

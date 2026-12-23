@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { label, type Context } from "../../../http";
+import { label, type Context } from "../../../domain";
 export const skuInput = z.object({ name: label, code: label.toUpperCase() });
 export function list({ tx, orgId }: Context) {
   return tx.sku.findMany({

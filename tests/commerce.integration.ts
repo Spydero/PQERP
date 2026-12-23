@@ -3,7 +3,7 @@ import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { promisify } from "node:util";
 import { test } from "node:test";
-import { db } from "../apps/api/src/http";
+import { db } from "../apps/api/src/domain";
 
 const exec = promisify(execFile);
 test("commerce recovery and webhook admission run in a disposable database", async () => {

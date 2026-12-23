@@ -2,8 +2,8 @@ import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { hashPassword } from "better-auth/crypto";
 import { z } from "zod";
-import { type Context, db, label, Problem } from "../../../http";
-import { audit } from "../../finance/ledger";
+import { type Context, db, label, Problem } from "../../../domain";
+import { audit } from "../../finance/models/ledger";
 import { assignableRole } from "./organizations";
 
 const staffCode = z.string().trim().toLowerCase()

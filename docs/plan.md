@@ -1,5 +1,7 @@
 # PQERP central project plan
 
+**23 December 2026 · [MVC audit](mvc-audit.md#acceptance-record)** covered Replenishment, Organization access, Finance, Commerce and Reports. The shared HTTP handler now delegates database access to the authorization model. All 168 local checks passed. Hosted CI and review are pending. The production hold continues.
+
 **21 December 2026 · [Local frontend verification](review/findings/2026-12-21-frontend-issues.md#resolution-history)** covers report refresh after a minimum change, recovery from incomplete data and invoice-series validation. All 164 tests passed locally and in [hosted CI](node24-upgrade-log.md#hosted-verification). The M8 production hold continues.
 
 **18 December 2026 · [M11 replenishment and procurement planning](m11-replenishment-and-procurement-planning.md#verification-and-release-record)** adds warehouse policies, supply and demand review, grouped purchase drafts and outstanding delivery tracking. The owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) for merge. Planning now shows shortages after counts below reservations. Supplier settings reject missing or out-of-scope references. See the [local checks and remaining manual work](m11-replenishment-and-procurement-planning.md#verification-and-release-record). The M8 production hold continues.
@@ -56,6 +58,7 @@ Build a unified ERP around a business workflow that starts with a product and en
 | **[M9 · Review findings](m9-review.md)** | Closed on 6 December. [Acceptance and follow-ups](m9-review.md#owner-acceptance). | All 18 focused tests and both type checks passed. The owner verified staff history, delegated returns and Finance. Protected approvals remain unchanged. |
 | **[M10 · Inventory visibility and webhook locking](m10-inventory-and-webhooks.md)** | Closed on 7 December 2026. [Owner acceptance and verification](m10-inventory-and-webhooks.md#owner-acceptance). | Entitled staff can select stock without extra catalogue grants. Invalid deliveries finish while the connection is locked. Valid writes honour current credentials and serialise safely. |
 | **[M11 · Replenishment and procurement planning](m11-replenishment-and-procurement-planning.md#approved-buying-rules)** | Scope approved. Overview, Planning, Procurement, Policies and History cover quantity recommendations, warehouse alternatives, supplier preferences, order constraints and grouped Purchasing drafts. | Owner approved [PR #7](https://github.com/Spydero/PQERP/pull/7) for merge. [Checks and open release work](m11-replenishment-and-procurement-planning.md#verification-and-release-record). Count shortages and supplier reference errors fixed and verified locally on 18 December. |
+| **[MVC architecture review](mvc-audit.md)** | Separate routes, controllers, authorization and transactional models across business modules. Preserve permissions, timeouts and transaction behaviour. | [Local verification](mvc-audit.md#acceptance-record) passed. Hosted CI and review pending. |
 
 ### Finance controls milestone map
 

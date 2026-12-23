@@ -1,7 +1,7 @@
 import { replenishment } from "./modules/replenishment/routes";
 import { reports } from "./modules/reports/routes";
 import finance from "./modules/finance/routes";
-import { activate, activation } from "./modules/organization/models/staff";
+import { staffSetup } from "./modules/organization/routes/staff";
 import express, { type ErrorRequestHandler } from "express";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
@@ -9,7 +9,7 @@ import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import { Prisma } from "@prisma/client";
 import { ZodError } from "zod";
 import { checkDatabase } from "./database-readiness";
-import { db, Problem } from "./http";
+import { db, Problem } from "./domain";
 import organizations from "./modules/organization/routes/organizations";
 import catalog from "./modules/catalog/routes/skus";
 import inventory from "./modules/inventory/routes/receipts";
@@ -19,8 +19,8 @@ import sales from "./modules/sales/routes/orders";
 import purchasing from "./modules/purchasing/routes/orders";
 
 import { commerce, hooks } from "./modules/commerce/routes";
-import { startWooScanner } from "./modules/commerce/scan";
-import { startWorker } from "./modules/commerce/intake";
+import { startWooScanner } from "./modules/commerce/models/scan";
+import { startWorker } from "./modules/commerce/models/intake";
 
 const origin = new URL(process.env.BETTER_AUTH_URL!).origin;
 const auth = betterAuth({
@@ -45,10 +45,10 @@ app.use("/api", express.json(), async (req, res, next) => {
   ) {
     throw new Problem(403, "Request origin or content type rejected.");
   }
-  if (req.method === "POST" && req.path === "/staff/activate") {
-    res.set("Cache-Control", "no-store").json(await activate(activation.parse(req.body)));
-    return;
-  }
+  next();
+});
+app.use("/api", staffSetup);
+app.use("/api", async (req, res, next) => {
   const session = await auth.api.getSession({
     headers: fromNodeHeaders(req.headers),
   });

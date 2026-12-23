@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
-import { db, type Context } from "../apps/api/src/http";
+import { db, type Context } from "../apps/api/src/domain";
 import {
   planningRows,
   savePolicy,
 } from "../apps/api/src/modules/replenishment/models/planning";
-import { requirePlanning } from "../apps/api/src/modules/replenishment/routes";
+import { requirePlanning } from "../apps/api/src/modules/replenishment/models/access";
 
 after(() => db.$disconnect());
 

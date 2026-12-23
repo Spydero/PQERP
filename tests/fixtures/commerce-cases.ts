@@ -5,12 +5,12 @@ import { after, test } from "node:test";
 import express from "express";
 import { fork } from "node:child_process";
 import { once } from "node:events";
-import { db, Problem } from "../../apps/api/src/http";
+import { db, Problem } from "../../apps/api/src/domain";
 import { commerce, hooks } from "../../apps/api/src/modules/commerce/routes";
 import {
   connection,
   processOrder,
-} from "../../apps/api/src/modules/commerce/intake";
+} from "../../apps/api/src/modules/commerce/models/intake";
 import { allocate, ship } from "../../apps/api/src/modules/sales/models/orders";
 after(() => db.$disconnect());
 

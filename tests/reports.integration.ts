@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
-import { db } from "../apps/api/src/http";
-import { dispatches } from "../apps/api/src/modules/reports/orders";
+import { db } from "../apps/api/src/domain";
+import { dispatches } from "../apps/api/src/modules/reports/models/orders";
 after(() => db.$disconnect());
 
 test("legacy shipment with no pre-dispatch evidence stays in the excluded cohort", async () => {

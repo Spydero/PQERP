@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import express from "express";
 import { Prisma } from "@prisma/client";
-import { db, Problem } from "../../apps/api/src/http";
+import { db, Problem } from "../../apps/api/src/domain";
 import { hooks } from "../../apps/api/src/modules/commerce/routes";
 
 test("reject invalid deliveries before locking and check current authority after waiting", async (t) => {

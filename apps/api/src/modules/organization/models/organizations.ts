@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { db, label, Problem, type Context } from "../../../http";
+import { db, label, Problem, type Context } from "../../../domain";
 export const setup = z.object({
   name: label,
   warehouse: label,

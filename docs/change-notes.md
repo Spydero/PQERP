@@ -330,3 +330,11 @@ Pinned the development and CI runtime via `.nvmrc`. The Reports browser test now
 ## 21 December 2026 · Hosted Node and frontend checks
 
 [GitHub Actions verified the pinned Node runtime](node24-upgrade-log.md#hosted-verification) and all 164 tests on `d580fc7`. The M8 production hold continues.
+
+## MVC audit · 23 December 2026
+
+Separated request handling and database work in Replenishment, Organization access, Finance, Commerce and Reports. Moved staff activation handling into the organization controller and retained the existing public setup path. Added three architecture tests. The [audit and acceptance record](mvc-audit.md#acceptance-record) covers 88 route comparisons, the production build, type checks and all 167 passing local tests. Hosted CI and review remain pending. [Roadmap](plan.md#mvc-structure) · [M11 buying rules](m11-replenishment-and-procurement-planning.md#approved-buying-rules)
+
+## MVC follow-up · 23 December 2026
+
+Moved membership checks, isolation and valuation retries into the authorization model. Separated planning access rules, webhook admission and the staff activation route from HTTP request handling. The [acceptance record](mvc-audit.md#acceptance-record) covers the production build, type checks, route comparison and 168 passing local tests, including a new staff routing check. Hosted CI and review remain pending. [Roadmap](plan.md#mvc-structure)
